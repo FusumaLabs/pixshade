@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/pixshade"]
+resolver = "2"
+# Built by cargo-gpu (rust-gpu, its own nightly), never with the main workspace.
+exclude = ["tools/kernels"]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2021"
+license      = "MIT"
+rust-version = "1.85"
