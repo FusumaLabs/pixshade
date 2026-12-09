@@ -31,10 +31,12 @@ pub mod th_ghibli;
 pub mod th_jedi;
 pub mod th_lunar;
 pub mod th_matrix;
+pub mod th_minecraft;
 pub mod th_missions;
 pub mod th_moebius;
 pub mod th_noir;
 pub mod th_retroterminal;
+pub mod th_supermario;
 pub mod th_synthwave;
 pub mod th_turbotransform;
 pub mod th_winter;
@@ -43,7 +45,7 @@ pub mod th_winter;
 use crate::Info;
 
 /// The tables of every file, in catalogue order (families together).
-pub const TABLES: [&[Info]; 31] = [
+pub const TABLES: [&[Info]; 33] = [
     cyberpunk::SHADERS,
     blade::SHADERS,
     ghibli::SHADERS,
@@ -76,5 +78,7 @@ pub const TABLES: [&[Info]; 31] = [
     th_turbotransform::SHADERS,
     th_missions::SHADERS,
     th_jedi::SHADERS,
+    th_supermario::SHADERS,
+    th_minecraft::SHADERS,
     // @end
 ];

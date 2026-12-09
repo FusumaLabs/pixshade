@@ -116,6 +116,10 @@ pub mod th_turbotransform;
 pub mod th_missions;
 #[path = "../../../src/shaders/th_jedi.rs"]
 pub mod th_jedi;
+#[path = "../../../src/shaders/th_supermario.rs"]
+pub mod th_supermario;
+#[path = "../../../src/shaders/th_minecraft.rs"]
+pub mod th_minecraft;
 // @end
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.

@@ -439,3 +439,55 @@ THEMES["cyberpunk"]["programs"] += [
                         desc="The same city under rain and low cloud",
                         u=weather(cloud=0.9, dark=0.4, rain=0.8, daylight=0.0))]),
 ]
+
+
+# ---------------------------------------------------------------- batch 6: pixel worlds without the interactive state
+
+_PIXEL = dict(params2="vec4((c.h as f32 / 90.0).max(1.0), 0.0, 0.0, 0.0)", params="vec4(0.0, 0.0, 0.0, c.h as f32 * 0.12)")
+
+THEMES["supermario"] = {
+    "title": "Super Mario: a pixel-art overworld that runs by itself.",
+    "bg": 0x5C94FC,
+    "programs": [
+        dict(id="mario_sky", mod="p_pixel_back", name="Pixel sky", kind="gen", main="supermario/pixel.agsl",
+             define={"LAYER_VALUE": "0.0"},
+             desc="A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather",
+             u=dict(tint=hx(0xFFF3B0), tint2=hx(0xFFC72C), **_PIXEL, **weather(daylight=1.0)),
+             variants=[dict(id="mario_sky"),
+                       dict(id="mario_sky_night", name="Pixel sky (night)", desc="The same sky at night, with stars",
+                            u=weather(daylight=0.0)),
+                       dict(id="mario_sky_rain", name="Pixel sky (rain)", desc="The same sky under rain",
+                            u=weather(cloud=0.9, dark=0.4, rain=0.8))]),
+        dict(id="mario_clouds", mod="p_pixel_mid", name="Pixel clouds", kind="post", main="supermario/pixel.agsl",
+             define={"LAYER_VALUE": "1.0"}, desc="Blocky clouds and the weather drifting in front of a scene",
+             u=dict(tint=hx(0xFFF3B0), tint2=hx(0xFFC72C), **_PIXEL, **weather(cloud=0.6, daylight=1.0))),
+        dict(id="mario_runner", mod="p_pixel_front", name="Mario runner", kind="post", main="supermario/pixel.agsl",
+             define={"LAYER_VALUE": "2.0"}, desc="Mario runs along the ground in front of the picture, in pixels",
+             u=dict(tint=hx(0xFFF3B0), tint2=hx(0xFFC72C), **{**_PIXEL,
+                    "params": "vec4((c.time * 0.12 % 1.2 - 0.1) * c.w as f32, 0.0, c.time * 8.0, c.h as f32 * 0.12)"},
+                    params11="vec4(0.0, 1.0, 0.0, 0.0)", params14="vec4(0.0, 0.0, 0.0, 1.0)",
+                    **weather(daylight=1.0))),
+    ],
+}
+
+THEMES["minecraft"] = {
+    "title": "Minecraft: a blocky overworld.",
+    "bg": 0x5C94FC,
+    "programs": [
+        dict(id="mc_sky", mod="p_minecraft_back", name="Blocky sky", kind="gen", main="minecraft/minecraft.agsl",
+             define={"LAYER_VALUE": "0.0"},
+             desc="A blocky sky: square sun and moon, stars and square clouds, with the weather",
+             u=dict(tint=hx(0xFFFFFF), tint2=hx(0xFFFFFF), **_PIXEL, **weather(daylight=1.0)),
+             variants=[dict(id="mc_sky"),
+                       dict(id="mc_sky_night", name="Blocky sky (night)", desc="The same sky at night",
+                            u=weather(daylight=0.0)),
+                       dict(id="mc_sky_rain", name="Blocky sky (rain)", desc="The same sky under rain",
+                            u=weather(cloud=0.9, dark=0.4, rain=0.8))]),
+        dict(id="mc_clouds", mod="p_minecraft_sky", name="Blocky clouds", kind="post", main="minecraft/minecraft.agsl",
+             define={"LAYER_VALUE": "1.0"}, desc="Square clouds and the weather over a picture",
+             u=dict(tint=hx(0xFFFFFF), tint2=hx(0xFFFFFF), **_PIXEL, **weather(cloud=0.6, daylight=1.0))),
+        dict(id="mc_ground", mod="p_minecraft_scene", name="Blocky ground", kind="post", main="minecraft/minecraft.agsl",
+             define={"LAYER_VALUE": "2.0"}, desc="Grass and dirt blocks along the bottom of the picture",
+             u=dict(tint=hx(0xFFFFFF), tint2=hx(0xFFFFFF), **_PIXEL, **weather(daylight=1.0))),
+    ],
+}

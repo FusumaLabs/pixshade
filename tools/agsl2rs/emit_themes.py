@@ -76,8 +76,8 @@ def program_module(prog, pre):
         files.append(("extra", prog["extra"]))
     have = prog.get("files") or C.compose(main)[0]
     for f in have:
-        t = C.text_of(f, main)
-        for k, v in prog.get("define", {}).items():
+        t = C.TEXT[f]
+        for k, v in {**C.DEFINES.get(main, {}), **prog.get("define", {})}.items():
             t = re.sub(r"\b%s\b" % k, v, t)
         files.append((f, t))
     external = {"funcs": pre[0].funcs, "consts": {}, "uniforms": pre[0].uniforms}
