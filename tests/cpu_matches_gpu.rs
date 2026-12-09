@@ -45,7 +45,11 @@ fn cpu_and_gpu_render_the_same_picture() {
         }
         // Hard edges and chaotic shaders may differ in a few pixels, never in most. A few hash every pixel by a floored
         // float, so one rounding step on the other side of an integer sends that cell a different way: they get more.
-        let (max_mean, max_big) = if CHAOTIC.contains(&info.id) { (12.0, 0.2) } else { (6.0, 0.08) };
+        let (max_mean, max_big) = if CHAOTIC.contains(&info.id) {
+            (12.0, 0.2)
+        } else {
+            (6.0, 0.08)
+        };
         if mean > max_mean || big > max_big {
             bad.push(format!(
                 "{} (mean {mean:.2}, off {:.1}%)",

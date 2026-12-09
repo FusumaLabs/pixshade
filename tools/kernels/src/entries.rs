@@ -140,6 +140,8 @@ gen_kernel!(blade_city_clear, th_bladerunner::blade_city_clear);
 gen_kernel!(turbo_city, th_turbotransform::turbo_city);
 gen_kernel!(mission_s_lines, th_missions::mission_s_lines);
 gen_kernel!(mission_s_lines_light, th_missions::mission_s_lines_light);
+gen_kernel!(jedi_battle, th_jedi::jedi_battle);
+gen_kernel!(jedi_battle_resistance, th_jedi::jedi_battle_resistance);
 gen_kernel!(mario_pixel_sky, th_supermario::mario_pixel_sky);
 gen_kernel!(mario_pixel_sky_night, th_supermario::mario_pixel_sky_night);
 gen_kernel!(mario_pixel_sky_rain, th_supermario::mario_pixel_sky_rain);

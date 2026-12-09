@@ -307,6 +307,7 @@ pub fn group(s: &Info) -> Option<&'static str> {
         .iter()
         .find(|(_, list)| list.contains(&s.id))
         .map(|(g, _)| *g)
+        .or_else(|| crate::th_groups::group(s.id))
 }
 
 /// Shaders worth seeing first; a gallery lists them at the top of their group.

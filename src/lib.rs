@@ -51,6 +51,7 @@ mod renderer;
               here, long straight-line functions); what they draw is documented in the catalogue"
 )]
 mod shaders;
+mod th_groups;
 // The shader sources refer to each other as `crate::matrix` etc. (also in the GPU build).
 use shaders::{matrix, pixel, retro2};
 
