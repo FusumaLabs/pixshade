@@ -49,6 +49,12 @@ def main [--skip-fmt, --skip-test, --skip-nu] {
         rustup target add thumbv7em-none-eabihf
         cargo clippy --lib --no-default-features --features libm --target thumbv7em-none-eabihf -- -D warnings
     }) and $ok
+    # A firmware takes only the families it draws: some, one and none must build too.
+    for set in ["libm,cyberpunk,retro" "libm,matrix" "libm"] {
+        $ok = (run_step $"no_std with features ($set)" {
+            cargo check --lib --no-default-features --features $set --target thumbv7em-none-eabihf
+        }) and $ok
+    }
     if not $skip_test {
         $ok = (run_step "cargo test --workspace" { cargo test --workspace --all-features }) and $ok
     }

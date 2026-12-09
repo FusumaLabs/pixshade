@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Pixel;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mario_pixel_sky",
         "Pixel sky",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather",
         mario_pixel_sky,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mario_pixel_sky_night",
         "Pixel sky (night)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same sky at night, with stars",
         mario_pixel_sky_night,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mario_pixel_sky_rain",
         "Pixel sky (rain)",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "The same sky under rain",
         mario_pixel_sky_rain,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "mario_pixel_clouds",
         "Pixel clouds",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Blocky clouds and the weather drifting in front of a scene",
         mario_pixel_clouds,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "mario_runner",
         "Mario runner",

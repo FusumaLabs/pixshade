@@ -8,6 +8,7 @@ use crate::{Family, Info};
 const F: Family = Family::Nature;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "starfield",
         "Starfield warp",
@@ -15,6 +16,7 @@ pub const SHADERS: &[Info] = &[
         "Stars streaming past in a hyperspace tunnel",
         starfield,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "galaxy",
         "Spiral galaxy",
@@ -22,6 +24,7 @@ pub const SHADERS: &[Info] = &[
         "Rotating arms of dust and stars",
         galaxy,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "fireworks",
         "Fireworks",
@@ -29,6 +32,7 @@ pub const SHADERS: &[Info] = &[
         "Rockets bursting into fading sparks",
         fireworks,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "plasma",
         "Plasma",
@@ -36,6 +40,7 @@ pub const SHADERS: &[Info] = &[
         "Classic sine-sum demoscene plasma",
         plasma,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "caustics",
         "Water caustics",
@@ -43,6 +48,7 @@ pub const SHADERS: &[Info] = &[
         "Rippling light networks on a pool floor",
         caustics,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "ocean",
         "Ocean waves",
@@ -50,6 +56,7 @@ pub const SHADERS: &[Info] = &[
         "Layered waves under a moon path",
         ocean,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "aurora",
         "Aurora",
@@ -57,7 +64,9 @@ pub const SHADERS: &[Info] = &[
         "Curtains of light over a night sky",
         aurora,
     ),
+    #[cfg(feature = "nature")]
     Info::generator("snow", "Snowfall", F, "Parallax flakes drifting down", snow),
+    #[cfg(feature = "nature")]
     Info::generator(
         "lava_lamp",
         "Lava lamp",
@@ -65,6 +74,7 @@ pub const SHADERS: &[Info] = &[
         "Metaballs rising and merging",
         lava_lamp,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "embers",
         "Fire & embers",
@@ -72,6 +82,7 @@ pub const SHADERS: &[Info] = &[
         "Flame body with sparks floating up",
         embers,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "interference",
         "Sine interference",
@@ -79,6 +90,7 @@ pub const SHADERS: &[Info] = &[
         "Moiré rings from moving emitters",
         interference,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "gradient_flow",
         "Animated gradient",
@@ -86,6 +98,7 @@ pub const SHADERS: &[Info] = &[
         "Slowly flowing palette gradient",
         gradient_flow,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "spotlight",
         "Spotlight",
@@ -93,6 +106,7 @@ pub const SHADERS: &[Info] = &[
         "A roaming light cone over a dark floor",
         spotlight,
     ),
+    #[cfg(feature = "nature")]
     Info::generator("smoke", "Smoke", F, "Domain-warped noise plumes", smoke),
 ];
 

@@ -38,6 +38,7 @@ mod chain;
 #[cfg(feature = "std")]
 pub mod cpu;
 mod ctx;
+mod enums;
 mod frame;
 #[cfg(feature = "gpu")]
 pub mod gpu;
@@ -55,6 +56,7 @@ mod renderer;
     clippy::cognitive_complexity,
     clippy::too_many_arguments,
     unused_imports,
+    dead_code,
     unused_qualifications,
     clippy::allow_attributes_without_reason,
     reason = "shader sources: written for rust-gpu as much as for the host (glob imports of the maths, a prelude that is empty \
@@ -63,7 +65,6 @@ mod renderer;
 mod shaders;
 #[cfg(feature = "std")]
 mod th_groups;
-mod typed;
 // The shader sources refer to each other as `crate::matrix` etc. (also in the GPU build).
 use shaders::{matrix, pixel, retro2};
 
@@ -76,13 +77,13 @@ pub use pixshade_radiance as radiance;
 #[cfg(feature = "std")]
 pub use chain::{Chain, ChainError};
 pub use ctx::{Ctx, ShaderPalette};
+pub use enums::{Effect, Generator};
 pub use frame::Frame;
 pub use math::{Vec2, Vec3, vec2, vec3};
 #[cfg(feature = "std")]
 pub use presets::Preset;
 #[cfg(feature = "std")]
 pub use renderer::{CPU_MAX_PIXELS, Renderer};
-pub use typed::{Effect, Generator};
 
 /// The look a shader belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -105,13 +106,11 @@ pub enum Family {
     Ghibli,
     /// Sacred geometry, hyperspace tunnels and visionary-art effects.
     Dmt,
-    /// The shader backgrounds and foregrounds of the legendary Porsche app themes, each in its own colours.
-    Legendary,
 }
 
 impl Family {
     /// Every family, in catalogue order.
-    pub const ALL: [Family; 10] = [
+    pub const ALL: [Family; 9] = [
         Family::Cyberpunk,
         Family::Material3,
         Family::Matrix,
@@ -121,7 +120,6 @@ impl Family {
         Family::Ghostty,
         Family::Ghibli,
         Family::Dmt,
-        Family::Legendary,
     ];
     /// A name to show.
     pub fn name(self) -> &'static str {
@@ -135,7 +133,6 @@ impl Family {
             Family::Ghostty => "Ghostty",
             Family::Ghibli => "Ghibli",
             Family::Dmt => "DMT Hyperspace",
-            Family::Legendary => "Legendary themes",
         }
     }
     /// The id of a generator that makes a good input for this family's post effects.
@@ -146,7 +143,6 @@ impl Family {
             Family::Matrix | Family::Retro | Family::Ghostty => "terminal_scene",
             Family::Ghibli => "gh_meadow",
             Family::Dmt => "dmt_flower_of_life",
-            Family::Legendary => "winter_snow_back",
             Family::Pixel => "platformer",
             Family::Nature => "plasma",
         }
@@ -161,7 +157,6 @@ impl Family {
             Family::Pixel => ShaderPalette::metroidvania(),
             Family::Ghibli => ShaderPalette::ghibli(),
             Family::Dmt => ShaderPalette::hyperspace(),
-            Family::Legendary => ShaderPalette::cyberpunk(),
         }
     }
 }

@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Cyberpunk;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "synthwave_tape",
         "Synthwave tape",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Tape noise, tracking lines and pink and cyan edges",
         synthwave_tape,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "synthwave_scene",
         "Synthwave scene",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "A slit sun, a neon ridge and a rolling perspective grid",
         synthwave_scene,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "synthwave_filter",
         "Synthwave lens",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A soft pink and cyan vignette, a warm light leak and a faint anamorphic streak",
         synthwave_filter,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "synthwave_surge",
         "Synthwave surge",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Code rains down and turns the screen from pink to blue and back",
         synthwave_surge,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "synthwave_hacker_title",
         "Synthwave hacker title",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "Letters flicker into code and settle, in blue metal",
         synthwave_hacker_title,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "synthwave_screen_glitch",
         "Synthwave screen glitch",

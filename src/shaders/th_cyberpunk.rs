@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Cyberpunk;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "cyberpunk_scan",
         "Cyberpunk scan",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Cyan and magenta scan lines, flicker and a glitch band over everything",
         cyberpunk_scan,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "cyberpunk_glitch_title",
         "Cyberpunk glitch title",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Rows tear sideways and ghost in hot red and cool cyan, on a five second beat",
         cyberpunk_glitch_title,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "cyberpunk_component_glitch",
         "Cyberpunk component glitch",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "Blocks of the interface break up with hot and cool ghosts",
         cyberpunk_component_glitch,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "cyberpunk_night_city",
         "Night City",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "A skyline of towers in three layers with blinking aircraft lights, a moon, comets and flyers",
         cyberpunk_night_city,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "cyberpunk_night_city_cyan",
         "Night City (cyan)",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "The same city in cyan with a yellow accent",
         cyberpunk_night_city_cyan,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "cyberpunk_night_city_rain",
         "Night City (rain)",

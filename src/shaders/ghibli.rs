@@ -20,6 +20,7 @@ use crate::{Family, Info};
 const F: Family = Family::Ghibli;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_sea",
         "Painted sea",
@@ -27,6 +28,7 @@ pub const SHADERS: &[Info] = &[
         "Rolling cel-shaded waves with foam, glints and a little sailboat",
         gh_sea,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_soot",
         "Soot sprites",
@@ -34,6 +36,7 @@ pub const SHADERS: &[Info] = &[
         "Fuzzy black dust bunnies bouncing in a warm room",
         gh_soot,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_night_train",
         "Night train",
@@ -41,6 +44,7 @@ pub const SHADERS: &[Info] = &[
         "A lit train gliding over a still moonlit sea",
         gh_night_train,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_laputa",
         "Floating island",
@@ -48,6 +52,7 @@ pub const SHADERS: &[Info] = &[
         "3D cel-shaded sky island with castle, giant tree and ink outlines",
         gh_laputa,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_pod",
         "Landed pod",
@@ -55,6 +60,7 @@ pub const SHADERS: &[Info] = &[
         "3D cel-shaded round capsule ship on a green island by the sea",
         gh_pod,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_painted",
         "Painted cel",
@@ -62,6 +68,7 @@ pub const SHADERS: &[Info] = &[
         "Paper grain, soft colour and ink lines on the edges",
         gh_painted,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_dream",
         "Dreamy glow",

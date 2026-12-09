@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::post(
         "jedi_front_red",
         "Jedi scan (Empire)",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A thin holo scan band and a few ships flying in front of the interface, in red kyber",
         jedi_front_red,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "jedi_front_green",
         "Jedi scan (Resistance)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same, in green kyber with the Resistance ships",
         jedi_front_green,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "jedi_title",
         "Jedi hologram title",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "Letters flicker in as a hologram, then turn to gold",
         jedi_title,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "jedi_hologram",
         "Jedi hologram",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "The picture is projected as a scan-lined blue hologram",
         jedi_hologram,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "jedi_battle",
         "Jedi battle",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "A fleet above a fiery planet: star destroyers, X-wings, a Death Star charging its superlaser, explosions, and a jump to hyperspace",
         jedi_battle,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "jedi_battle_resistance",
         "Jedi battle (Resistance)",

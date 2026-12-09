@@ -8,7 +8,7 @@
 //! assert_eq!(chain.text(), "neon_grid|crt|vignette");
 //! ```
 //!
-//! The variants are generated from the catalogue (`just typed`); a test fails while they are out of date.
+//! The variants are generated from the catalogue (`just enums`); a test fails while they are out of date.
 
 #[cfg(feature = "std")]
 use crate::Chain;
@@ -16,7 +16,7 @@ use crate::{Family, Info, by_id};
 
 mod ids {
     //! Generated: the enums.
-    include!("typed_ids.rs");
+    include!("enum_ids.rs");
 }
 pub use ids::{Effect, Generator};
 
@@ -142,11 +142,11 @@ mod tests {
             .map(|s| s.id);
         assert!(
             gens.eq(Generator::ALL.iter().map(|g| g.id())),
-            "src/typed_ids.rs is stale: run `just typed`"
+            "src/enum_ids.rs is stale: run `just enums`"
         );
         assert!(
             effects.eq(Effect::ALL.iter().map(|e| e.id())),
-            "src/typed_ids.rs is stale: run `just typed`"
+            "src/enum_ids.rs is stale: run `just enums`"
         );
     }
 
@@ -157,7 +157,7 @@ mod tests {
         assert_eq!(Effect::Crt.info().kind, Kind::Post);
         assert_eq!(Generator::from_id("neon_grid"), Some(Generator::NeonGrid));
         assert_eq!(Generator::from_id("crt"), None);
-        assert!(Generator::of(Family::Legendary).count() > 10);
+        assert!(Generator::of(Family::Nature).count() > 10);
     }
 
     #[test]

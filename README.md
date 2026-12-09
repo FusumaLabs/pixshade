@@ -48,7 +48,7 @@ let chain = Generator::NeonGrid.then(Effect::Crt).then(Effect::Vignette);
 ```
 
 `Generator` (background generators) and `Effect` (post effects) list the whole catalogue; each has `ALL`, `id()`,
-`info()`, `name()`, `family()` and `of(family)`. `just typed` regenerates them after the catalogue changes (a test fails
+`info()`, `name()`, `family()` and `of(family)`. `just enums` regenerates them after the catalogue changes (a test fails
 while they are stale). Strings still work: `Chain::parse("neon_grid|crt")`.
 
 ## `no_std`: shaders on a microcontroller
@@ -59,6 +59,15 @@ bare-metal chip (the gate builds it for `thumbv7em-none-eabihf`):
 ```toml
 pixshade = { version = "0.3", default-features = false, features = ["libm"] }
 ```
+
+Take only the looks you draw, one feature per family (`cyberpunk`, `material3`, `matrix`, `retro`, `pixel`, `nature`,
+`ghostty`, `ghibli`, `dmt`; `families` is all of them and on by default):
+
+```toml
+pixshade = { version = "0.3", default-features = false, features = ["libm", "retro", "matrix"] }
+```
+
+A family left out takes its shaders, its `Generator` and `Effect` variants and its catalogue entries with it.
 
 You keep the shaders, `Generator`, `Effect`, `Info`, `by_id` and `all()`, and draw pixel by pixel:
 `Generator::NeonGrid.info().generate(uv, &ctx)` (`Info::apply` for a post effect over a `Frame` you hold). Chains, the

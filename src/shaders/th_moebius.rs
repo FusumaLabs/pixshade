@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Ghibli;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "moebius_desert",
         "Moebius desert",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Flat colour, thin ink lines, pen hatching and stipple: mesas, spires, a flock and a huge moon",
         moebius_desert,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "moebius_desert_night",
         "Moebius desert (night)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same desert under a glowing moon and stars",
         moebius_desert_night,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "moebius_desert_storm",
         "Moebius desert (storm)",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "The same desert under a storm: dark cloud, rain and lightning",
         moebius_desert_storm,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "moebius_paper",
         "Moebius paper",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "The grain of the paper and a few seeds drifting up, all in ink",
         moebius_paper,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "moebius_rain",
         "Moebius rain",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "Pen-drawn rain streaks over the picture",
         moebius_rain,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "moebius_snow",
         "Moebius snow",

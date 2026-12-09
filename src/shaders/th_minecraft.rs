@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Pixel;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mc_sky",
         "Blocky sky",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A blocky sky: square sun and moon, stars and square clouds, with the weather",
         mc_sky,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mc_sky_night",
         "Blocky sky (night)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same sky at night",
         mc_sky_night,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mc_sky_rain",
         "Blocky sky (rain)",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "The same sky under rain",
         mc_sky_rain,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "mc_clouds",
         "Blocky clouds",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Square clouds and the weather over a picture",
         mc_clouds,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "mc_ground",
         "Blocky ground",

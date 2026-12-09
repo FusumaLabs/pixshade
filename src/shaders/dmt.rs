@@ -17,6 +17,7 @@ const F: Family = Family::Dmt;
 const TAU: f32 = std::f32::consts::TAU;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "mandelbrot_zoom",
         "Mandelbrot zoom",
@@ -24,6 +25,7 @@ pub const SHADERS: &[Info] = &[
         "An endless dive into the seahorse valley, smooth-coloured, looping",
         mandelbrot_zoom,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_breakthrough",
         "Breakthrough",
@@ -31,6 +33,7 @@ pub const SHADERS: &[Info] = &[
         "A twelve-fold geometric tunnel opening onto a white core",
         dmt_breakthrough,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_machine_elves",
         "Machine elves",
@@ -38,6 +41,7 @@ pub const SHADERS: &[Info] = &[
         "Folded lattices of neon light, endlessly unfolding",
         dmt_machine_elves,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_flower_of_life",
         "Flower of life",
@@ -45,6 +49,7 @@ pub const SHADERS: &[Info] = &[
         "The overlapping-circle lattice, breathing and slowly turning",
         dmt_flower_of_life,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_metatron",
         "Metatron's cube",
@@ -52,6 +57,7 @@ pub const SHADERS: &[Info] = &[
         "Thirteen circles joined by every line, rotating in light",
         dmt_metatron,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_sri_yantra",
         "Yantra",
@@ -59,6 +65,7 @@ pub const SHADERS: &[Info] = &[
         "Interlocking triangles inside lotus petals, a gate and a bindu",
         dmt_sri_yantra,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_merkaba",
         "Merkaba",
@@ -66,6 +73,7 @@ pub const SHADERS: &[Info] = &[
         "Two counter-rotating tetrahedra in 3D, a star tetrahedron",
         dmt_merkaba,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_platonic",
         "Platonic solids",
@@ -73,6 +81,7 @@ pub const SHADERS: &[Info] = &[
         "A cube nested in an octahedron inside a sphere, all turning",
         dmt_platonic,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_lotus_mandala",
         "Lotus mandala",
@@ -80,6 +89,7 @@ pub const SHADERS: &[Info] = &[
         "Seven layers of counter-turning petals around a glowing seed",
         dmt_lotus_mandala,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_energy_body",
         "Energy body",
@@ -87,6 +97,7 @@ pub const SHADERS: &[Info] = &[
         "A seated figure in layered auras, with a spine and seven chakras",
         dmt_energy_body,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_third_eye",
         "Third eye",
@@ -94,6 +105,7 @@ pub const SHADERS: &[Info] = &[
         "A radiant eye: fractal iris, halo contours and rays",
         dmt_third_eye,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_julia_mandala",
         "Julia mandala",
@@ -101,6 +113,7 @@ pub const SHADERS: &[Info] = &[
         "Six-fold mirrored Julia set, orbit-trapped in neon",
         dmt_julia_mandala,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_apollonian",
         "Apollonian",
@@ -108,6 +121,7 @@ pub const SHADERS: &[Info] = &[
         "Circle-inversion fractal: tangent circles within circles",
         dmt_apollonian,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_sierpinski",
         "Sierpinski",
@@ -115,6 +129,7 @@ pub const SHADERS: &[Info] = &[
         "Nested triangle holes, folded to infinity and slowly turning",
         dmt_sierpinski,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_phyllotaxis",
         "Phyllotaxis",
@@ -122,6 +137,7 @@ pub const SHADERS: &[Info] = &[
         "Golden-angle seed spiral, as in a sunflower",
         dmt_phyllotaxis,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_tree_of_life",
         "Tree of life",
@@ -129,6 +145,7 @@ pub const SHADERS: &[Info] = &[
         "Ten spheres joined by twenty-two paths",
         dmt_tree_of_life,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_chakra_wheels",
         "Chakra wheels",
@@ -136,6 +153,7 @@ pub const SHADERS: &[Info] = &[
         "Seven petalled wheels on a braided central channel",
         dmt_chakra_wheels,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_sacred_mirror",
         "Sacred mirror",
@@ -143,6 +161,7 @@ pub const SHADERS: &[Info] = &[
         "A standing figure seen through skin: skeleton, organs, nerves and aura",
         dmt_sacred_mirror,
     ),
+    #[cfg(feature = "dmt")]
     Info::generator(
         "dmt_indras_net",
         "Indra's net",
@@ -150,6 +169,7 @@ pub const SHADERS: &[Info] = &[
         "A web of jewel-eyes, each reflecting all the others",
         dmt_indras_net,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_kaleidoscope",
         "Kaleidoscope",
@@ -157,6 +177,7 @@ pub const SHADERS: &[Info] = &[
         "Mirrors the picture into a turning six-fold symmetry",
         dmt_kaleidoscope,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_breath",
         "Breathing",
@@ -164,6 +185,7 @@ pub const SHADERS: &[Info] = &[
         "The image swells and ebbs with a prismatic colour split",
         dmt_breath,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_tracers",
         "Tracers",
@@ -171,6 +193,7 @@ pub const SHADERS: &[Info] = &[
         "Spectral echoes trail every bright shape",
         dmt_tracers,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_aura",
         "Aura",
@@ -178,6 +201,7 @@ pub const SHADERS: &[Info] = &[
         "Outlines every edge in drifting rainbow light and a soft halo",
         dmt_aura,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_liquid",
         "Liquid drift",
@@ -185,6 +209,7 @@ pub const SHADERS: &[Info] = &[
         "Slow domain-warped flow, as if the picture were underwater",
         dmt_liquid,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_sacred_overlay",
         "Sacred overlay",
@@ -192,6 +217,7 @@ pub const SHADERS: &[Info] = &[
         "A glowing flower-of-life lattice laid over the picture",
         dmt_sacred_overlay,
     ),
+    #[cfg(feature = "dmt")]
     Info::post(
         "dmt_hue_flow",
         "Hue flow",

@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::post(
         "mission_screen",
         "Mission S screen burn",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Cards are burned away by a running light, tile by tile, and drawn again in lines",
         mission_screen,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "mission_title",
         "Mission S title",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away",
         mission_title,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "mission_s_lines",
         "Mission S lines",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "Silky red lines flow along the roof, belt and sill of the car, unite into the profile of a racing circuit, rise to its plan with a light racing round it and flow away again",
         mission_s_lines,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "mission_s_lines_light",
         "Mission S lines (light)",

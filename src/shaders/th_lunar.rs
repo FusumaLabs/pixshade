@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "lunar_petals_back",
         "Blossom petals (back)",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Red and blossom-white petals drifting behind the interface",
         lunar_petals_back,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "lunar_petals_front",
         "Blossom petals (front)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Big petals and a ribbon of them in front, with a gust now and then",
         lunar_petals_front,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "lunar_gommage",
         "Lunar petal burn",

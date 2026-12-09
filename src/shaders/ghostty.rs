@@ -23,6 +23,7 @@ use std::f32::consts::{PI, TAU};
 const GT: Family = Family::Ghostty;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_retro_terminal",
         "Retro terminal",
@@ -30,6 +31,7 @@ pub const SHADERS: &[Info] = &[
         "Warped glass, scanlines and a teal tint",
         gt_retro_terminal,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_better_crt",
         "Better CRT",
@@ -37,6 +39,7 @@ pub const SHADERS: &[Info] = &[
         "The same curved tube with the tint removed",
         gt_better_crt,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_crt_lottes",
         "Lottes CRT",
@@ -44,6 +47,7 @@ pub const SHADERS: &[Info] = &[
         "Beam-shaped scanlines, RGB mask, curvature, bloom",
         gt_crt_lottes,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_in_game_crt",
         "In-game CRT",
@@ -51,6 +55,7 @@ pub const SHADERS: &[Info] = &[
         "Fringing, ghosting, grille, flicker, noise, vignette",
         gt_in_game_crt,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_glow_rgb",
         "Glow + RGB split",
@@ -58,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Twitchy channel split and a perceptual (Oklab) glow",
         gt_glow_rgb,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_drunkard",
         "Drunkard",
@@ -65,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Fractal noise wobble with chromatic aberration",
         gt_drunkard,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_glitchy",
         "Glitchy",
@@ -72,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A loop that calm-waits, then tears the picture",
         gt_glitchy,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_underwater",
         "Underwater",
@@ -79,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Sun rays through the dark parts of the screen",
         gt_underwater,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_cubes",
         "Cubes",
@@ -86,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "A field of tumbling cubes behind the text",
         gt_cubes,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_sparks",
         "Sparks from fire",
@@ -93,6 +103,7 @@ pub const SHADERS: &[Info] = &[
         "Glowing embers drifting up past the text",
         gt_sparks,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_smoke",
         "Smoke",
@@ -100,6 +111,7 @@ pub const SHADERS: &[Info] = &[
         "Wisps rising from every glyph",
         gt_smoke,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_lava",
         "Cine lava",
@@ -107,6 +119,7 @@ pub const SHADERS: &[Info] = &[
         "Slow colour-cycling lava blobs in the background",
         gt_lava,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_gradient_bg",
         "Gradient background",
@@ -114,6 +127,7 @@ pub const SHADERS: &[Info] = &[
         "A diagonal gradient where the screen is dark",
         gt_gradient_bg,
     ),
+    #[cfg(feature = "ghostty")]
     Info::post(
         "gt_animated_gradient",
         "Animated gradient",
@@ -121,6 +135,7 @@ pub const SHADERS: &[Info] = &[
         "The same, slowly cycling through three colours",
         gt_animated_gradient,
     ),
+    #[cfg(feature = "ghostty")]
     Info::generator(
         "gt_gears",
         "Gears and belts",
@@ -128,6 +143,7 @@ pub const SHADERS: &[Info] = &[
         "Meshing gears of alternating spin",
         gt_gears,
     ),
+    #[cfg(feature = "ghostty")]
     Info::generator(
         "gt_inside_matrix",
         "Inside the Matrix",
@@ -135,6 +151,7 @@ pub const SHADERS: &[Info] = &[
         "Flying through layers of falling runes",
         gt_inside_matrix,
     ),
+    #[cfg(feature = "ghostty")]
     Info::generator(
         "gt_noise_flow",
         "Noise flow",

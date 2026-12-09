@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Cyberpunk;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "turbo_city",
         "Turbo city",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A metal city at night: towers in three layers, skyways with traffic, searchlights and hexagon plating, with a red car that changes into a robot every thirty seconds",
         turbo_city,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "turbo_screen",
         "Turbo screen change",

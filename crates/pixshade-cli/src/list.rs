@@ -110,7 +110,7 @@ mod tests {
         });
         assert_eq!(all.len(), catalog().len());
         let gens = select(&Filter {
-            family: Some("legend".into()),
+            family: Some("cyber".into()),
             kind: Some(Kind::Generator),
             group: None,
         });
@@ -118,7 +118,7 @@ mod tests {
             !gens.is_empty()
                 && gens
                     .iter()
-                    .all(|s| s.is_generator() && s.family.name().contains("Legend"))
+                    .all(|s| s.is_generator() && s.family.name().contains("Cyber"))
         );
         let none = select(&Filter {
             family: Some("no such family".into()),

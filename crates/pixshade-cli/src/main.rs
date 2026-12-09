@@ -63,7 +63,7 @@ enum KindArg {
 enum Cmd {
     /// List the shaders (or the presets).
     List {
-        /// Part of a family name, like `legend` or `matrix`.
+        /// Part of a family name, like `cyber` or `matrix`.
         #[arg(long, short)]
         family: Option<String>,
         /// Only generators or only post effects.

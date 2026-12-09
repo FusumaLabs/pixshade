@@ -8,6 +8,7 @@ use crate::{Family, Info};
 const F: Family = Family::Matrix;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "matrix")]
     Info::generator(
         "digital_rain",
         "Digital rain",
@@ -15,6 +16,7 @@ pub const SHADERS: &[Info] = &[
         "Falling glyph columns with a bright head and fading tail",
         digital_rain,
     ),
+    #[cfg(feature = "matrix")]
     Info::generator(
         "matrix_hallway",
         "Code hallway",
@@ -22,6 +24,7 @@ pub const SHADERS: &[Info] = &[
         "Rain wrapped into a tunnel of glyph walls",
         matrix_hallway,
     ),
+    #[cfg(feature = "matrix")]
     Info::generator(
         "matrix_wall",
         "Glyph wall",
@@ -29,6 +32,7 @@ pub const SHADERS: &[Info] = &[
         "Dense flickering glyph field with travelling brightness",
         matrix_wall,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_vision",
         "Matrix vision",

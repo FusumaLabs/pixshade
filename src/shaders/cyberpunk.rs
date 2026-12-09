@@ -8,6 +8,7 @@ use crate::{Family, Info};
 const F: Family = Family::Cyberpunk;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "neon_grid",
         "Neon grid",
@@ -15,6 +16,7 @@ pub const SHADERS: &[Info] = &[
         "Synthwave sun over a perspective grid",
         neon_grid,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "glow_waves",
         "Glow waves",
@@ -22,6 +24,7 @@ pub const SHADERS: &[Info] = &[
         "Ten stacked sine curves glowing on nothing, made to lay over anything",
         glow_waves,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "hex_pulse",
         "Hex pulse",
@@ -29,6 +32,7 @@ pub const SHADERS: &[Info] = &[
         "Hex cells with expanding energy rings",
         hex_pulse,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "circuit",
         "Circuit board",
@@ -36,6 +40,7 @@ pub const SHADERS: &[Info] = &[
         "Traces with data pulses running along them",
         circuit,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "hud_radar",
         "HUD radar",
@@ -43,6 +48,7 @@ pub const SHADERS: &[Info] = &[
         "Sweeping radar with blips and corner brackets",
         hud_radar,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "data_corrupt",
         "Data corruption",
@@ -50,6 +56,7 @@ pub const SHADERS: &[Info] = &[
         "Displaced colour bands and RGB tearing",
         data_corrupt,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "kv_glitch",
         "Key-art glitch",
@@ -57,6 +64,7 @@ pub const SHADERS: &[Info] = &[
         "Yellow washing into red, vertical streaks, dark skyline",
         kv_glitch,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "phantom_liberty",
         "Phantom Liberty",

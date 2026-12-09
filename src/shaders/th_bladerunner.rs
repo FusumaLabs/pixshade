@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Cyberpunk;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "blade_city",
         "Blade Runner city",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A rainy night city of towers and traffic lights, raymarched, with flying spinners",
         blade_city,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "blade_city_clear",
         "Blade Runner city (clear)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same city on a dry night",
         blade_city_clear,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "blade_hud",
         "Blade Runner HUD",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A holographic HUD grid, a rolling line, phosphor tint, mains flicker and glitch slices",
         blade_hud,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "blade_title",
         "Blade Runner title",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "The letters shear and jitter in strips, then settle in warm light",
         blade_title,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "blade_screen",
         "Blade Runner screen glitch",

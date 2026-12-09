@@ -10,7 +10,7 @@ use ../gitea_run.nu [dispatch_url]
 use ../ci/fuzz_all.nu [fuzz_args toolchains FALLBACK_DAYS]
 use ../gen-kernels.nu [rows entries]
 use ../themes.nu [agsl2rs-dir script]
-use ../gen-typed.nu [pascal doc]
+use ../gen-enums.nu [pascal doc]
 
 def "test remotes: all hosts, github first" [] {
     assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "codeberg"]

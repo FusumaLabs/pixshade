@@ -36,10 +36,22 @@ name = "pixshade"
 path = "src/lib.rs"
 
 [features]
-default = ["std"]
+default = ["std", "families"]
 # The host layer: the catalogue as a list, chains, presets, groups, the CPU renderer and the light solver. Without it the
 # crate is `no_std` and has no allocator: the shader functions, `Info`, `Generator`, `Effect` and `by_id`, for a microcontroller.
 std = ["dep:pixshade-radiance"]
+# The shader families, one feature each. Leave one out and its shaders, enum variants and catalogue entries are gone, so a
+# firmware carries only what it draws. `families` turns them all on.
+cyberpunk = []
+material3 = []
+matrix = []
+retro = []
+pixel = []
+nature = []
+ghostty = []
+ghibli = []
+dmt = []
+families = ["cyberpunk", "material3", "matrix", "retro", "pixel", "nature", "ghostty", "ghibli", "dmt"]
 # no_std: the float functions come from the `libm` crate (use with `default-features = false`).
 libm = ["pixshade-math/libm"]
 # Run a chain on the GPU through wgpu (`gpu::Gpu`).

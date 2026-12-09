@@ -12,6 +12,7 @@ use crate::{Family, Info};
 const F: Family = Family::Pixel;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_ocean",
         "Sunset sea",
@@ -19,6 +20,7 @@ pub const SHADERS: &[Info] = &[
         "Striped retro sun, dithered sky, glittering sea and gulls",
         px_ocean,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_city",
         "Rainy skyline",
@@ -26,6 +28,7 @@ pub const SHADERS: &[Info] = &[
         "Three parallax skyline layers, blinking windows, moon and neon rain",
         px_city,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_forest",
         "Pine forest",
@@ -33,6 +36,7 @@ pub const SHADERS: &[Info] = &[
         "Scrolling pine layers at dawn with mist and fireflies",
         px_forest,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_space",
         "Space shooter",
@@ -40,6 +44,7 @@ pub const SHADERS: &[Info] = &[
         "Starfield, ringed planet, a ship firing at aliens",
         px_space,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_dungeon",
         "Torch dungeon",
@@ -47,6 +52,7 @@ pub const SHADERS: &[Info] = &[
         "Brick walls, tiles, flickering torch light, a knight and slimes",
         px_dungeon,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_campfire",
         "Campfire",
@@ -54,6 +60,7 @@ pub const SHADERS: &[Info] = &[
         "Night camp: pixel flames, sparks, tent and pines in warm light",
         px_campfire,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_snow",
         "Snow village",
@@ -61,6 +68,7 @@ pub const SHADERS: &[Info] = &[
         "Cosy lit houses, smoke, mountains and layered snowfall",
         px_snow,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "px_reef",
         "Underwater reef",
@@ -68,6 +76,7 @@ pub const SHADERS: &[Info] = &[
         "Caustics, light shafts, swaying weed, fish and bubbles",
         px_reef,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "px_outline",
         "Pixel outline",
@@ -75,6 +84,7 @@ pub const SHADERS: &[Info] = &[
         "Dark outline on the pixel grid where a bright shape meets a darker one",
         px_outline,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "px_posterize",
         "Posterize",
@@ -82,6 +92,7 @@ pub const SHADERS: &[Info] = &[
         "A few colour levels per channel with ordered dither",
         px_posterize,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "px_duotone",
         "Palette ramp",

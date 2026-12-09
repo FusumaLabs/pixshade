@@ -6,6 +6,7 @@ use crate::prelude::*;
 use crate::{Family, Info};
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "bloom",
         "Neon bloom",
@@ -13,6 +14,7 @@ pub const SHADERS: &[Info] = &[
         "Wide additive glow from bright areas",
         bloom,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "glitch",
         "Glitch",
@@ -20,6 +22,7 @@ pub const SHADERS: &[Info] = &[
         "Block displacement, RGB split and flicker",
         glitch,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "chromatic",
         "Chromatic aberration",
@@ -27,6 +30,7 @@ pub const SHADERS: &[Info] = &[
         "Radial colour fringing",
         chromatic,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "neon_edges",
         "Neon edges",
@@ -34,6 +38,7 @@ pub const SHADERS: &[Info] = &[
         "Sobel outline glowing in the accent colour",
         neon_edges,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "energy_rise",
         "Energy rise",
@@ -41,6 +46,7 @@ pub const SHADERS: &[Info] = &[
         "Bands of light that rise through the picture, bending with noise and brightest in bright areas",
         energy_rise,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "dither",
         "1-bit dither",
@@ -48,6 +54,7 @@ pub const SHADERS: &[Info] = &[
         "Ordered dither between background and foreground",
         dither,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "negative",
         "Negative",
@@ -55,6 +62,7 @@ pub const SHADERS: &[Info] = &[
         "Inverts colours",
         negative,
     ),
+    #[cfg(feature = "material3")]
     Info::post(
         "m3_scrim",
         "Tonal scrim",
@@ -62,6 +70,7 @@ pub const SHADERS: &[Info] = &[
         "Surface-tint wash and soft vignette like an M3 modal scrim",
         m3_scrim,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "water_warp",
         "Water warp",
@@ -69,6 +78,7 @@ pub const SHADERS: &[Info] = &[
         "Rippling refraction",
         water_warp,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "heat_haze",
         "Heat haze",
@@ -76,6 +86,7 @@ pub const SHADERS: &[Info] = &[
         "Rising shimmer",
         heat_haze,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "kaleidoscope",
         "Kaleidoscope",

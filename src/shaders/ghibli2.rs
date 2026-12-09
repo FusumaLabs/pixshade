@@ -15,6 +15,7 @@ use crate::{Family, Info};
 const F: Family = Family::Ghibli;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_meadow",
         "Windy meadow",
@@ -22,6 +23,7 @@ pub const SHADERS: &[Info] = &[
         "Rolling hills with wind-swept grass, flowers, a lone tree and cumulus",
         gh_meadow,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_clouds",
         "Cumulus sky",
@@ -29,6 +31,7 @@ pub const SHADERS: &[Info] = &[
         "Clean cel-shaded billowing clouds in three depths with drifting birds",
         gh_clouds,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_forest",
         "Spirit forest",
@@ -36,6 +39,7 @@ pub const SHADERS: &[Info] = &[
         "Mossy trunks, scalloped canopies, god rays, mist and fireflies",
         gh_forest,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_sunset",
         "Golden hour",
@@ -43,6 +47,7 @@ pub const SHADERS: &[Info] = &[
         "A low sun over layered mountains and a glittering lake",
         gh_sunset,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_rain_stop",
         "Rainy night stop",
@@ -50,6 +55,7 @@ pub const SHADERS: &[Info] = &[
         "A lamp and a bus sign in the rain, puddle ripples and wet road glow",
         gh_rain_stop,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_lanterns",
         "Sky lanterns",
@@ -57,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Warm paper lanterns drifting up over a dark river",
         gh_lanterns,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_wheat",
         "Wheat sea",
@@ -64,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Gusts rolling over a golden field under big clouds",
         gh_wheat,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_snow_cabin",
         "Snowy cabin",
@@ -71,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A lit cabin, chimney smoke, pines and soft snowfall at dusk",
         gh_snow_cabin,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "gh_sakura",
         "Cherry blossoms",
@@ -78,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "A blossoming branch with petals drifting on the breeze",
         gh_sakura,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_watercolor",
         "Watercolour wash",
@@ -85,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "Wobbly edges, colour bleed, pooled pigment and paper fibres",
         gh_watercolor,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_godrays",
         "Golden rays",
@@ -92,6 +103,7 @@ pub const SHADERS: &[Info] = &[
         "Sunbeams streaming in from the upper left",
         gh_godrays,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_petals",
         "Falling petals",
@@ -99,6 +111,7 @@ pub const SHADERS: &[Info] = &[
         "Blossom petals tumbling over the picture",
         gh_petals,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_rain",
         "Rain",
@@ -106,6 +119,7 @@ pub const SHADERS: &[Info] = &[
         "Slanted rain streaks with a cool, damp grade",
         gh_rain,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "gh_cinema",
         "Cinema frame",

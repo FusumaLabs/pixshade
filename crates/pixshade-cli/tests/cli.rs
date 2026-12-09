@@ -40,7 +40,7 @@ fn list_ids_prints_one_known_id_per_line() {
 
 #[test]
 fn list_filters_by_family_and_kind() {
-    let o = pixshade(&["list", "--ids", "-f", "legend", "-k", "post"]);
+    let o = pixshade(&["list", "--ids", "-f", "cyber", "-k", "post"]);
     assert!(o.status.success());
     let all = text(&pixshade(&["list", "--ids"]));
     let some = text(&o);
@@ -49,7 +49,7 @@ fn list_filters_by_family_and_kind() {
 
 #[test]
 fn list_json_is_an_array_of_objects() {
-    let t = text(&pixshade(&["list", "--json", "-f", "legend"]));
+    let t = text(&pixshade(&["list", "--json", "-f", "cyber"]));
     assert!(t.starts_with('[') && t.trim_end().ends_with(']'));
     assert!(t.contains("\"id\":\"") && t.contains("\"family\":"));
 }

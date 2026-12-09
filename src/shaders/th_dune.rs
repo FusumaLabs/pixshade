@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "dune_desert",
         "Dune desert",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Dunes, haze and the suns and moons of the hour",
         dune_desert,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "dune_sand",
         "Dune sand",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "Gusts of sand streaming across the picture",
         dune_sand,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "dune_storm",
         "Dune sandstorm",

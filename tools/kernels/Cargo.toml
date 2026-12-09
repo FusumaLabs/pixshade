@@ -12,6 +12,18 @@ publish      = false
 [lints.rust]
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spirv"))'] }
 
+[features]
+default = ["cyberpunk", "material3", "matrix", "retro", "pixel", "nature", "ghostty", "ghibli", "dmt"]
+cyberpunk = []
+material3 = []
+matrix = []
+retro = []
+pixel = []
+nature = []
+ghostty = []
+ghibli = []
+dmt = []
+
 [dependencies]
 spirv-std = "0.11.0"
 glam      = { version = "0.34", default-features = false, features = ["bytemuck"] }

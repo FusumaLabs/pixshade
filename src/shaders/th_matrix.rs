@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Matrix;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_rain_front",
         "Matrix rain (front)",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Rune rain in front of the interface, bright heads and fading tails",
         matrix_rain_front,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_rain_mid",
         "Matrix rain (mid)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The mid layer of falling runes, dimmer and slower than the front",
         matrix_rain_mid,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_surge",
         "Matrix surge",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A wave of code that sweeps the screen now and then",
         matrix_surge,
     ),
+    #[cfg(feature = "matrix")]
     Info::generator(
         "matrix_flight",
         "Matrix flight",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Flying through endless walls of falling code",
         matrix_flight,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_glitch",
         "Matrix glitch",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "Rows slide sideways and break into code, then settle",
         matrix_glitch,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_screen_glitch",
         "Matrix screen glitch",

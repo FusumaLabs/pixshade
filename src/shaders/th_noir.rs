@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Retro;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "retro")]
     Info::post(
         "noir_film",
         "Noir film",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Jumping fine grain, lamp flicker, scratches, dust and a vignette: white light on the dark look",
         noir_film,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "noir_film_paper",
         "Noir film (paper)",

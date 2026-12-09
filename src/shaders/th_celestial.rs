@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "celestial_sky",
         "Celestial sky",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A raymarched volume of cloud and light that goes from day to night",
         celestial_sky,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "celestial_clouds",
         "Celestial clouds",

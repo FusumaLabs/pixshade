@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Ghibli;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "ghibli_valley",
         "Valley of the Wind",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Pen and ink: windmills on green hills, thatched cottages, drifting clouds and a glider",
         ghibli_valley,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "ghibli_valley_night",
         "Valley of the Wind (night)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The valley under the moon, with glowing windows",
         ghibli_valley_night,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "ghibli_jungle",
         "Toxic Jungle",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "Towers of giant fungus in fog, glowing mushrooms and an Ohmu with blue eyes",
         ghibli_jungle,
     ),
+    #[cfg(feature = "ghibli")]
     Info::generator(
         "ghibli_valley_rain",
         "Valley of the Wind (rain)",
@@ -83,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "The valley under a rain cloud",
         ghibli_valley_rain,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "ghibli_paper",
         "Ghibli paper",
@@ -90,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "The grain of the paper and seeds on the wind, or glowing spores in the jungle",
         ghibli_paper,
     ),
+    #[cfg(feature = "ghibli")]
     Info::post(
         "ghibli_spores",
         "Ghibli spores",

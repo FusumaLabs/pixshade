@@ -15,6 +15,7 @@ const PX: Family = Family::Pixel;
 const NA: Family = Family::Nature;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "synthwave",
         "Synthwave sunset",
@@ -22,6 +23,7 @@ pub const SHADERS: &[Info] = &[
         "Striped sun, mountains and a racing grid",
         synthwave,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "rain_glass",
         "Neon rain glass",
@@ -29,6 +31,7 @@ pub const SHADERS: &[Info] = &[
         "Bokeh city lights behind a rain-streaked window",
         rain_glass,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "neon_signs",
         "Neon signs",
@@ -36,6 +39,7 @@ pub const SHADERS: &[Info] = &[
         "Flickering rounded tubes with a halo",
         neon_signs,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "hologram",
         "Hologram",
@@ -43,6 +47,7 @@ pub const SHADERS: &[Info] = &[
         "Cyan projection: scan bands, jitter and fresnel edge",
         hologram,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_mesh",
         "Mesh gradient",
@@ -50,6 +55,7 @@ pub const SHADERS: &[Info] = &[
         "Four drifting colour blobs blended smoothly",
         m3_mesh,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_dots",
         "Dot wave",
@@ -57,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "A dot matrix swelling in rings",
         m3_dots,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_loader",
         "Shape loader",
@@ -64,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "A rotating, morphing loading indicator",
         m3_loader,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_bars",
         "Tonal bars",
@@ -71,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "Rounded equaliser bars in tonal steps",
         m3_bars,
     ),
+    #[cfg(feature = "material3")]
     Info::post(
         "m3_blur",
         "Frosted blur",
@@ -78,6 +87,7 @@ pub const SHADERS: &[Info] = &[
         "Glass-like blur with a tonal tint",
         frosted_blur,
     ),
+    #[cfg(feature = "matrix")]
     Info::generator(
         "matrix_depth",
         "Rain in depth",
@@ -85,6 +95,7 @@ pub const SHADERS: &[Info] = &[
         "Three parallax layers of falling code",
         matrix_depth,
     ),
+    #[cfg(feature = "matrix")]
     Info::post(
         "matrix_tint",
         "Green screen",
@@ -92,6 +103,7 @@ pub const SHADERS: &[Info] = &[
         "Monochrome phosphor from any source",
         green_screen,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "oscilloscope",
         "Oscilloscope",
@@ -99,6 +111,7 @@ pub const SHADERS: &[Info] = &[
         "Lissajous trace on a phosphor graticule",
         oscilloscope,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "teletext",
         "Teletext",
@@ -106,6 +119,7 @@ pub const SHADERS: &[Info] = &[
         "Chunky mosaic blocks in the eight classic colours",
         teletext,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "crt_boot",
         "CRT power-on",
@@ -113,6 +127,7 @@ pub const SHADERS: &[Info] = &[
         "Dot, line, then the picture swells open, on a loop",
         crt_boot,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "roll_bar",
         "Vertical roll",
@@ -120,6 +135,7 @@ pub const SHADERS: &[Info] = &[
         "Slipping vertical hold and a bright bar",
         roll_bar,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "halftone",
         "Halftone",
@@ -127,6 +143,7 @@ pub const SHADERS: &[Info] = &[
         "Print dots sized by brightness",
         halftone,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "ascii_art",
         "ASCII art",
@@ -134,6 +151,7 @@ pub const SHADERS: &[Info] = &[
         "Brightness mapped to character-like cells",
         ascii_art,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "cga",
         "CGA",
@@ -141,9 +159,13 @@ pub const SHADERS: &[Info] = &[
         "Cyan, magenta, white and black with dithering",
         cga,
     ),
+    #[cfg(feature = "retro")]
     Info::post("vignette", "Vignette", RT, "Darkened corners", vignette),
+    #[cfg(feature = "retro")]
     Info::post("film_grain", "Film grain", RT, "Animated grain", film_grain),
+    #[cfg(feature = "retro")]
     Info::post("sepia", "Sepia", RT, "Warm monochrome", sepia),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "forest_parallax",
         "Pine forest",
@@ -151,6 +173,7 @@ pub const SHADERS: &[Info] = &[
         "Layered silhouettes drifting past at dusk",
         forest_parallax,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "pixel_sea",
         "Sunset sea",
@@ -158,6 +181,7 @@ pub const SHADERS: &[Info] = &[
         "Banded water and a broken sun reflection",
         pixel_sea,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "mario_sky",
         "Block sky",
@@ -165,6 +189,7 @@ pub const SHADERS: &[Info] = &[
         "Clouds, hills, bricks and floating ? blocks",
         mario_sky,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "invaders",
         "Invaders",
@@ -172,6 +197,7 @@ pub const SHADERS: &[Info] = &[
         "A marching grid of two-frame sprites",
         invaders,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "posterize",
         "Posterize",
@@ -179,6 +205,7 @@ pub const SHADERS: &[Info] = &[
         "Few tone levels per channel",
         posterize,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "voronoi",
         "Voronoi cells",
@@ -186,7 +213,9 @@ pub const SHADERS: &[Info] = &[
         "Moving cells with glowing borders",
         voronoi,
     ),
+    #[cfg(feature = "nature")]
     Info::generator("clouds", "Clouds", NA, "Drifting fractal clouds", clouds),
+    #[cfg(feature = "nature")]
     Info::generator(
         "tunnel",
         "Tunnel",
@@ -194,6 +223,7 @@ pub const SHADERS: &[Info] = &[
         "Flying down a patterned tube",
         tunnel,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "metaballs",
         "Metaballs",
@@ -201,6 +231,7 @@ pub const SHADERS: &[Info] = &[
         "Blobs that merge and split",
         metaballs,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "julia",
         "Julia set",
@@ -208,6 +239,7 @@ pub const SHADERS: &[Info] = &[
         "Fractal with an orbiting parameter",
         julia,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "lightning",
         "Lightning storm",
@@ -215,6 +247,7 @@ pub const SHADERS: &[Info] = &[
         "Forked bolts and sky flashes",
         lightning,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "rain_drops",
         "Rain on water",
@@ -222,6 +255,7 @@ pub const SHADERS: &[Info] = &[
         "Expanding ripples",
         rain_drops,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "sine_waves",
         "Sine waves",

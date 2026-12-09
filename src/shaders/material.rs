@@ -9,6 +9,7 @@ use crate::{Family, Info};
 const F: Family = Family::Material3;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_blobs",
         "Dynamic colour",
@@ -16,6 +17,7 @@ pub const SHADERS: &[Info] = &[
         "Soft tonal blobs drifting over a surface, like Material You wallpapers",
         m3_blobs,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_ripple",
         "Touch ripple",
@@ -23,6 +25,7 @@ pub const SHADERS: &[Info] = &[
         "Ink ripples with a state-layer wash",
         m3_ripple,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_waves",
         "Tonal waves",
@@ -30,6 +33,7 @@ pub const SHADERS: &[Info] = &[
         "Layered sine bands in primary tones",
         m3_waves,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_elevation",
         "Tonal elevation",
@@ -37,6 +41,7 @@ pub const SHADERS: &[Info] = &[
         "Five elevation levels: shadow plus tonal overlay",
         m3_elevation,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_morph",
         "Shape morph",
@@ -44,6 +49,7 @@ pub const SHADERS: &[Info] = &[
         "Expressive shape morphing: circle, squircle, flower",
         m3_morph,
     ),
+    #[cfg(feature = "material3")]
     Info::generator(
         "m3_stripes",
         "Loading indicator",

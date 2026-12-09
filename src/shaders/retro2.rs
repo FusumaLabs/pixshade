@@ -10,6 +10,7 @@ use std::f32::consts::{PI, TAU};
 const RT: Family = Family::Retro;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "retro")]
     Info::post(
         "amber_monitor",
         "Amber monitor",
@@ -17,6 +18,7 @@ pub const SHADERS: &[Info] = &[
         "Curved amber-phosphor tube with scanlines and halo",
         amber_monitor,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "green_phosphor",
         "Green phosphor (P1)",
@@ -24,6 +26,7 @@ pub const SHADERS: &[Info] = &[
         "Long-persistence green glow and mild flicker",
         green_phosphor,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "paper_white",
         "Paper-white mono",
@@ -31,6 +34,7 @@ pub const SHADERS: &[Info] = &[
         "Black ink on a warm 1-bit paper screen",
         paper_white,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "trinitron",
         "Trinitron",
@@ -38,6 +42,7 @@ pub const SHADERS: &[Info] = &[
         "Aperture-grille stripes, damper wires and a bright tube",
         trinitron,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "shadow_mask",
         "Shadow-mask tube",
@@ -45,6 +50,7 @@ pub const SHADERS: &[Info] = &[
         "Staggered RGB triads like a colour TV",
         shadow_mask,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "dot_matrix",
         "Dot matrix",
@@ -52,6 +58,7 @@ pub const SHADERS: &[Info] = &[
         "Round dots on a dark grid",
         dot_matrix,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "vector_glow",
         "Vector display",
@@ -59,6 +66,7 @@ pub const SHADERS: &[Info] = &[
         "Only the outlines, drawn as bright phosphor lines",
         vector_glow,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "c64",
         "Commodore 64",
@@ -66,6 +74,7 @@ pub const SHADERS: &[Info] = &[
         "The 16 colours, dithered, inside a light-blue border",
         c64,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "apple_ii",
         "Apple ][ hi-res",
@@ -73,6 +82,7 @@ pub const SHADERS: &[Info] = &[
         "Six colours with artifact fringes",
         apple_ii,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "zx_spectrum",
         "ZX Spectrum",
@@ -80,6 +90,7 @@ pub const SHADERS: &[Info] = &[
         "Two colours per 8×8 attribute block",
         zx_spectrum,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "ega",
         "EGA",
@@ -87,6 +98,7 @@ pub const SHADERS: &[Info] = &[
         "16-colour EGA palette with ordered dither",
         ega,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "composite_ntsc",
         "Composite NTSC",
@@ -94,6 +106,7 @@ pub const SHADERS: &[Info] = &[
         "Chroma smear and dot crawl",
         composite_ntsc,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "analog_tracking",
         "Tracking error",
@@ -101,6 +114,7 @@ pub const SHADERS: &[Info] = &[
         "VCR tracking band with noise and shift",
         analog_tracking,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "crt_degauss",
         "Degauss",
@@ -108,6 +122,7 @@ pub const SHADERS: &[Info] = &[
         "A colourful wobble that settles every few seconds",
         crt_degauss,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "phosphor_radar",
         "Phosphor radar",
@@ -115,6 +130,7 @@ pub const SHADERS: &[Info] = &[
         "Sweep with afterglow and fading blips",
         phosphor_radar,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "vga_text",
         "DOS text mode",
@@ -122,6 +138,7 @@ pub const SHADERS: &[Info] = &[
         "Blue 80×25 screen with a dialog and blinking cursor",
         vga_text,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "c64_screen",
         "C64 READY.",
@@ -129,6 +146,7 @@ pub const SHADERS: &[Info] = &[
         "Blue screen, light border, blinking cursor",
         c64_screen,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "zx_loading",
         "ZX loading",
@@ -136,6 +154,7 @@ pub const SHADERS: &[Info] = &[
         "Red/cyan border stripes while the screen paints in",
         zx_loading,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "smpte_bars",
         "Colour bars",

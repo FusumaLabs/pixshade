@@ -14,6 +14,7 @@ use std::f32::consts::TAU;
 const F: Family = Family::Cyberpunk;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "neon_city",
         "Rain city",
@@ -21,6 +22,7 @@ pub const SHADERS: &[Info] = &[
         "Five-layer skyline in haze, neon signs, a flying car, wet street with ripples",
         neon_city,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "br_city",
         "Replicant city",
@@ -28,6 +30,7 @@ pub const SHADERS: &[Info] = &[
         "Orange smog, searchlights, billboards and a spinner over a rainy megacity",
         br_city,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "br_street",
         "Rainy alley",
@@ -35,6 +38,7 @@ pub const SHADERS: &[Info] = &[
         "Street-level canyon of neon signs, wet road, umbrellas and steam",
         br_street,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "br_tyrell",
         "Corporate pyramid",
@@ -42,6 +46,7 @@ pub const SHADERS: &[Info] = &[
         "Stepped ziggurat glowing through smog with searchlights",
         br_tyrell,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "br_off_world",
         "Refinery fires",
@@ -49,6 +54,7 @@ pub const SHADERS: &[Info] = &[
         "Smoggy orange sky over smokestacks venting flame",
         br_off_world,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::generator(
         "br_eye",
         "Empathy test",
@@ -56,6 +62,7 @@ pub const SHADERS: &[Info] = &[
         "A scanning iris with a breathing pupil and data read-outs",
         br_eye,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_rain",
         "Heavy rain",
@@ -63,6 +70,7 @@ pub const SHADERS: &[Info] = &[
         "Three layers of slanted rain that refract the picture",
         br_rain,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_grade",
         "Teal & orange",
@@ -70,6 +78,7 @@ pub const SHADERS: &[Info] = &[
         "Teal shadows, orange highlights, halation around lights",
         br_grade,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_anamorphic",
         "Anamorphic flares",
@@ -77,6 +86,7 @@ pub const SHADERS: &[Info] = &[
         "Horizontal blue streaks from bright lights",
         br_anamorphic,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_wet",
         "Wet pavement",
@@ -84,6 +94,7 @@ pub const SHADERS: &[Info] = &[
         "Rippled reflection of the picture in a rain-soaked street",
         br_wet,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_smog",
         "Smog & shafts",
@@ -91,6 +102,7 @@ pub const SHADERS: &[Info] = &[
         "Drifting haze that glows around the bright parts",
         br_smog,
     ),
+    #[cfg(feature = "cyberpunk")]
     Info::post(
         "br_searchlights",
         "Searchlights",

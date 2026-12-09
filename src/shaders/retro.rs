@@ -10,6 +10,7 @@ use crate::{Family, Info};
 const F: Family = Family::Retro;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "retro")]
     Info::generator(
         "bars",
         "Bars",
@@ -17,6 +18,7 @@ pub const SHADERS: &[Info] = &[
         "Palette colours as bars, drifting sideways",
         bars,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "terminal_scene",
         "Terminal screen",
@@ -24,6 +26,7 @@ pub const SHADERS: &[Info] = &[
         "Text, prompt and a blinking cursor: a source for the effects below",
         terminal_scene,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "test_pattern",
         "Test pattern",
@@ -31,6 +34,7 @@ pub const SHADERS: &[Info] = &[
         "SMPTE-style colour bars",
         test_pattern,
     ),
+    #[cfg(feature = "retro")]
     Info::generator(
         "tv_snow",
         "TV snow",
@@ -38,6 +42,7 @@ pub const SHADERS: &[Info] = &[
         "Analogue static with a rolling bar",
         tv_snow,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "crt",
         "CRT",
@@ -45,6 +50,7 @@ pub const SHADERS: &[Info] = &[
         "Curvature, scanlines, shadow mask, bloom, vignette, flicker",
         crt,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "phosphor",
         "Phosphor monitor",
@@ -52,6 +58,7 @@ pub const SHADERS: &[Info] = &[
         "Mono phosphor tube in the palette colour with glow and persistence streaks",
         phosphor,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "vhs",
         "VHS",
@@ -59,6 +66,7 @@ pub const SHADERS: &[Info] = &[
         "Tracking noise, line jitter, chroma bleed and tape grain",
         vhs,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "tft",
         "TFT subpixels",
@@ -66,6 +74,7 @@ pub const SHADERS: &[Info] = &[
         "LCD RGB stripes and pixel gaps",
         tft,
     ),
+    #[cfg(feature = "retro")]
     Info::post(
         "static_noise",
         "Static",

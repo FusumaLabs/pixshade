@@ -39,7 +39,6 @@ pub enum Family {
     Ghostty,
     Ghibli,
     Dmt,
-    Legendary,
 }
 pub struct Info;
 impl Info {

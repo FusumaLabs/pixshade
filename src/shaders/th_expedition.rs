@@ -24,7 +24,7 @@ use crate::math::glsl::*;
 use crate::math::{Vec2, Vec3, vec2, vec3};
 use crate::{Family, Info};
 
-const F: Family = Family::Legendary;
+const F: Family = Family::Nature;
 
 /// A colour as the `half4` tint of a shader.
 fn col(c: Vec3) -> Vec4 {
@@ -55,6 +55,7 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "nature")]
     Info::generator(
         "expedition_petals_back",
         "Gommage petals (back)",
@@ -62,6 +63,7 @@ pub const SHADERS: &[Info] = &[
         "Crimson, dark and pale petals and streams of them blowing behind the interface",
         expedition_petals_back,
     ),
+    #[cfg(feature = "nature")]
     Info::generator(
         "expedition_petals_back_light",
         "Gommage petals (back, light)",
@@ -69,6 +71,7 @@ pub const SHADERS: &[Info] = &[
         "The same petals on the light look",
         expedition_petals_back_light,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "expedition_petals_front",
         "Gommage petals (front)",
@@ -76,6 +79,7 @@ pub const SHADERS: &[Info] = &[
         "A few big petals and a thin stream drifting in front, with a gust now and then",
         expedition_petals_front,
     ),
+    #[cfg(feature = "nature")]
     Info::post(
         "expedition_gommage",
         "Gommage",

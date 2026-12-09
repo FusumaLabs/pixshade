@@ -12,6 +12,7 @@ use crate::{Family, Info};
 const F: Family = Family::Pixel;
 
 pub const SHADERS: &[Info] = &[
+    #[cfg(feature = "pixel")]
     Info::generator(
         "platformer",
         "Platformer world",
@@ -19,6 +20,7 @@ pub const SHADERS: &[Info] = &[
         "Scrolling hills, clouds, bricks, ? blocks, a pipe, coins and a running hero",
         platformer,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "metroid_cave",
         "Metroidvania cave",
@@ -26,6 +28,7 @@ pub const SHADERS: &[Info] = &[
         "Parallax brick caverns lit by flickering torches",
         metroid_cave,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "castle_hall",
         "Castle hall",
@@ -33,6 +36,7 @@ pub const SHADERS: &[Info] = &[
         "Gothic arches, stained glass and moon shafts",
         castle_hall,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "pixel_mountains",
         "Night mountains",
@@ -40,6 +44,7 @@ pub const SHADERS: &[Info] = &[
         "Four parallax ridge layers under stars and a moon",
         pixel_mountains,
     ),
+    #[cfg(feature = "pixel")]
     Info::generator(
         "pixel_items",
         "Item sprites",
@@ -47,6 +52,7 @@ pub const SHADERS: &[Info] = &[
         "Heart, coin, key, mushroom, ghost and sword sprites bobbing in a row",
         pixel_items,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "pixelate",
         "Pixelate",
@@ -54,6 +60,7 @@ pub const SHADERS: &[Info] = &[
         "Blocky low-resolution look",
         pixelate,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "gameboy",
         "Game Boy",
@@ -61,6 +68,7 @@ pub const SHADERS: &[Info] = &[
         "Four green shades with ordered dither",
         gameboy,
     ),
+    #[cfg(feature = "pixel")]
     Info::post(
         "pico16",
         "16-colour palette",
