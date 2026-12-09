@@ -3,6 +3,8 @@
 //! The types the pixshade crates share: a [`Vec3`] from `pixshade-radiance` is a [`Vec3`] in `pixshade`. The same file is
 //! compiled by rust-gpu for the GPU kernels, so it stays free of anything a shader cannot do.
 
+pub mod glsl;
+
 #[cfg(target_arch = "spirv")]
 use crate::prelude::*;
 use std::ops::{Add, Div, Mul, Neg, Sub};

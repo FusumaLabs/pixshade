@@ -39,6 +39,7 @@ pub enum Family {
     Ghostty,
     Ghibli,
     Dmt,
+    Legendary,
 }
 pub struct Info;
 impl Info {
@@ -80,6 +81,36 @@ pub mod pixel2;
 pub mod retro;
 #[path = "../../../src/shaders/retro2.rs"]
 pub mod retro2;
+// @themes:mods
+#[path = "../../../src/shaders/th_agsl.rs"]
+pub mod th_agsl;
+#[path = "../../../src/shaders/th_winter.rs"]
+pub mod th_winter;
+#[path = "../../../src/shaders/th_retroterminal.rs"]
+pub mod th_retroterminal;
+#[path = "../../../src/shaders/th_noir.rs"]
+pub mod th_noir;
+#[path = "../../../src/shaders/th_matrix.rs"]
+pub mod th_matrix;
+#[path = "../../../src/shaders/th_cyberpunk.rs"]
+pub mod th_cyberpunk;
+#[path = "../../../src/shaders/th_synthwave.rs"]
+pub mod th_synthwave;
+#[path = "../../../src/shaders/th_expedition.rs"]
+pub mod th_expedition;
+#[path = "../../../src/shaders/th_lunar.rs"]
+pub mod th_lunar;
+#[path = "../../../src/shaders/th_celestial.rs"]
+pub mod th_celestial;
+#[path = "../../../src/shaders/th_dune.rs"]
+pub mod th_dune;
+#[path = "../../../src/shaders/th_moebius.rs"]
+pub mod th_moebius;
+#[path = "../../../src/shaders/th_ghibli.rs"]
+pub mod th_ghibli;
+#[path = "../../../src/shaders/th_bladerunner.rs"]
+pub mod th_bladerunner;
+// @end
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.
 #[repr(C)]

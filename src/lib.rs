@@ -86,11 +86,13 @@ pub enum Family {
     Ghibli,
     /// Sacred geometry, hyperspace tunnels and visionary-art effects.
     Dmt,
+    /// The shader backgrounds and foregrounds of the legendary Porsche app themes, each in its own colours.
+    Legendary,
 }
 
 impl Family {
     /// Every family, in catalogue order.
-    pub const ALL: [Family; 9] = [
+    pub const ALL: [Family; 10] = [
         Family::Cyberpunk,
         Family::Material3,
         Family::Matrix,
@@ -100,6 +102,7 @@ impl Family {
         Family::Ghostty,
         Family::Ghibli,
         Family::Dmt,
+        Family::Legendary,
     ];
     /// A name to show.
     pub fn name(self) -> &'static str {
@@ -113,6 +116,7 @@ impl Family {
             Family::Ghostty => "Ghostty",
             Family::Ghibli => "Ghibli",
             Family::Dmt => "DMT Hyperspace",
+            Family::Legendary => "Legendary themes",
         }
     }
     /// The id of a generator that makes a good input for this family's post effects.
@@ -123,6 +127,7 @@ impl Family {
             Family::Matrix | Family::Retro | Family::Ghostty => "terminal_scene",
             Family::Ghibli => "gh_meadow",
             Family::Dmt => "dmt_flower_of_life",
+            Family::Legendary => "winter_snow_back",
             Family::Pixel => "platformer",
             Family::Nature => "plasma",
         }
@@ -137,6 +142,7 @@ impl Family {
             Family::Pixel => ShaderPalette::metroidvania(),
             Family::Ghibli => ShaderPalette::ghibli(),
             Family::Dmt => ShaderPalette::hyperspace(),
+            Family::Legendary => ShaderPalette::cyberpunk(),
         }
     }
 }

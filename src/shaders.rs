@@ -20,11 +20,27 @@ pub mod pixel;
 pub mod pixel2;
 pub mod retro;
 pub mod retro2;
+// @themes:mods
+pub mod th_agsl;
+pub mod th_bladerunner;
+pub mod th_celestial;
+pub mod th_cyberpunk;
+pub mod th_dune;
+pub mod th_expedition;
+pub mod th_ghibli;
+pub mod th_lunar;
+pub mod th_matrix;
+pub mod th_moebius;
+pub mod th_noir;
+pub mod th_retroterminal;
+pub mod th_synthwave;
+pub mod th_winter;
+// @end
 
 use crate::Info;
 
 /// The tables of every file, in catalogue order (families together).
-pub const TABLES: [&[Info]; 15] = [
+pub const TABLES: [&[Info]; 28] = [
     cyberpunk::SHADERS,
     blade::SHADERS,
     ghibli::SHADERS,
@@ -40,4 +56,19 @@ pub const TABLES: [&[Info]; 15] = [
     extra::SHADERS,
     retro2::SHADERS,
     ghostty::SHADERS,
+    // @themes:tables
+    th_winter::SHADERS,
+    th_retroterminal::SHADERS,
+    th_noir::SHADERS,
+    th_matrix::SHADERS,
+    th_cyberpunk::SHADERS,
+    th_synthwave::SHADERS,
+    th_expedition::SHADERS,
+    th_lunar::SHADERS,
+    th_celestial::SHADERS,
+    th_dune::SHADERS,
+    th_moebius::SHADERS,
+    th_ghibli::SHADERS,
+    th_bladerunner::SHADERS,
+    // @end
 ];
