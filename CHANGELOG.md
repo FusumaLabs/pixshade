@@ -4,6 +4,28 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.4.0](https://github.com/FusumaLabs/pixshade/compare/v0.3.1...v0.4.0) — 2026-12-09
+
+### ✨ Features
+
+- Remove the Porsche-specific and game-branded shaders ([`e6672c7`](https://github.com/FusumaLabs/pixshade/commit/e6672c7b1712169e84597fc8cccf0cb654b7c465))
+- A cargo feature per family, and no Legendary family ([`f815ebb`](https://github.com/FusumaLabs/pixshade/commit/f815ebbd0668909561e1c9ad758df0b3ad46b483))
+- No_std core, the shaders build for a microcontroller ([`ce78d7b`](https://github.com/FusumaLabs/pixshade/commit/ce78d7b2573f035be447e0332a2e892e2fab5532))
+- Typed catalogue, Generator and Effect enums and a string-free chain builder ([`1e73d6c`](https://github.com/FusumaLabs/pixshade/commit/1e73d6c7dadcde51aa322ce6aa8c3b7b40ead9a5))
+
+### 🐛 Bug fixes
+
+- **ci:** Stage the CLI manifest in a bump ([`eb87f54`](https://github.com/FusumaLabs/pixshade/commit/eb87f547ac8fa7ed45f209974626465f9640c438))
+
+### ♻️ Refactor
+
+- Rename metroid_cave to pixel_cave and regenerate the themes without unreachable code ([`f68957f`](https://github.com/FusumaLabs/pixshade/commit/f68957f81429088d22fe113ce0b28fb83239c084))
+
+### 🔧 Chores
+
+- **ci:** Align with gitkraft and flashkraft, and let the bump reach the CLI crate ([`d8cf918`](https://github.com/FusumaLabs/pixshade/commit/d8cf918e8d210ccb051eb4e1c036d2e0e58341a0))
+- Stop tracking the radiance kernels' build directory (205 build artifacts) ([`a3bc272`](https://github.com/FusumaLabs/pixshade/commit/a3bc272315001147001b8125c4ee519f8d7cab16))
+
 ## [0.3.1](https://github.com/FusumaLabs/pixshade/compare/v0.3.0...v0.3.1) — 2026-12-09
 
 ### ✨ Features
