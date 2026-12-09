@@ -72,6 +72,10 @@ dependencies = [
 [[package]]
 name = "pixshade"
 version = "0.2.1"
+dependencies = [
+ "pixshade-math",
+ "pixshade-radiance",
+]
 
 [[package]]
 name = "pixshade-fuzz"
@@ -79,6 +83,17 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "pixshade",
+]
+
+[[package]]
+name = "pixshade-math"
+version = "0.2.1"
+
+[[package]]
+name = "pixshade-radiance"
+version = "0.2.1"
+dependencies = [
+ "pixshade-math",
 ]
 
 [[package]]

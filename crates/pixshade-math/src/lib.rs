@@ -1,4 +1,7 @@
 //! Tiny GLSL-flavoured maths: vectors, hashes, noise, easing. No dependencies.
+//!
+//! The types the pixshade crates share: a [`Vec3`] from `pixshade-radiance` is a [`Vec3`] in `pixshade`. The same file is
+//! compiled by rust-gpu for the GPU kernels, so it stays free of anything a shader cannot do.
 
 #[cfg(target_arch = "spirv")]
 use crate::prelude::*;
@@ -336,3 +339,8 @@ mod tests {
         assert!(v[0] < 0.05 && v[15] > 0.95);
     }
 }
+
+/// The README's examples, run as tests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;

@@ -1,19 +1,35 @@
-# A single library crate at the repo root; `just bump X.Y.Z` edits the version
-# (and EXTRA_MANIFESTS).
-[package]
-name = "pixshade"
+# The pixshade family: one crate per technique, each usable alone, and `pixshade` (the repo root) with the shader chain
+# on top. `just bump X.Y.Z` edits the one version every crate inherits.
+[workspace]
+members = ["crates/pixshade-math", "crates/pixshade-radiance"]
+resolver = "3"
+
+[workspace.package]
 version = "0.2.1"
-description = "Per-pixel shaders written once in Rust: CPU as plain code, GPU via rust-gpu to WGSL"
 edition = "2024"
 rust-version = "1.90"
 license = "MIT"
 authors = ["Sorin Albu-Irimies"]
 repository = "https://github.com/FusumaLabs/pixshade"
+
+[workspace.dependencies]
+pixshade-math     = { path = "crates/pixshade-math", version = "0.2.1" }
+pixshade-radiance = { path = "crates/pixshade-radiance", version = "0.2.1" }
+
+[package]
+name = "pixshade"
+version.workspace = true
+description = "Per-pixel shaders written once in Rust: CPU as plain code, GPU via rust-gpu to WGSL"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
 documentation = "https://docs.rs/pixshade"
 readme = "README.md"
 keywords = ["shader", "wgsl", "rust-gpu", "pixel", "graphics"]
 categories = ["graphics", "rendering"]
-exclude = ["tools/", ".cargo/", ".github/", ".gitea/", "scripts/", "fuzz/", "justfile", "cliff.toml", "deny.toml"]
+exclude = ["crates/", "tools/", ".cargo/", ".github/", ".gitea/", "scripts/", "fuzz/", "justfile", "cliff.toml", "deny.toml"]
 
 [lib]
 name = "pixshade"
@@ -25,6 +41,8 @@ default = []
 gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
 
 [dependencies]
+pixshade-math.workspace = true
+pixshade-radiance.workspace = true
 wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
 pollster = { version = "1", optional = true }
 bytemuck = { version = "1.24", optional = true, features = ["derive"] }
@@ -32,7 +50,10 @@ bytemuck = { version = "1.24", optional = true, features = ["derive"] }
 [package.metadata.docs.rs]
 all-features = true
 
-[lints.rust]
+[lints]
+workspace = true
+
+[workspace.lints.rust]
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spirv"))'] }
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
@@ -45,7 +66,7 @@ unused_macro_rules = "warn"
 trivial_casts = "warn"
 trivial_numeric_casts = "warn"
 
-[lints.clippy]
+[workspace.lints.clippy]
 dbg_macro = "warn"
 todo = "warn"
 unwrap_used = "warn"

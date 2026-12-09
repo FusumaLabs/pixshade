@@ -1,6 +1,6 @@
 //! Times `radiance::solve` by scene size and layout, and measures how far each is from the brute-force `reference`.
-use pixshade::radiance::{Cascades, Cell, Merge, Scene, Solver, reference};
-use pixshade::vec3;
+use pixshade_radiance::vec3;
+use pixshade_radiance::{Cascades, Cell, Merge, Scene, Solver, reference};
 use std::time::Instant;
 
 fn scene(n: u32) -> Scene {

@@ -469,8 +469,21 @@ name = "pixshade"
 version = "0.2.1"
 dependencies = [
  "bytemuck",
+ "pixshade-math",
+ "pixshade-radiance",
  "pollster",
  "wgpu",
+]
+
+[[package]]
+name = "pixshade-math"
+version = "0.2.1"
+
+[[package]]
+name = "pixshade-radiance"
+version = "0.2.1"
+dependencies = [
+ "pixshade-math",
 ]
 
 [[package]]

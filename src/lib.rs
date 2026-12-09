@@ -31,10 +31,13 @@ mod ctx;
 mod frame;
 #[cfg(feature = "gpu")]
 pub mod gpu;
-pub mod math;
 mod prelude;
-pub mod radiance;
 pub mod shaders;
+
+/// The maths the shaders are written in: the crate [`pixshade_math`].
+pub use pixshade_math as math;
+/// Light with soft shadows (radiance cascades): the crate [`pixshade_radiance`].
+pub use pixshade_radiance as radiance;
 
 pub use ctx::{Ctx, ShaderPalette};
 pub use frame::Frame;

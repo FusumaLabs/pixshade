@@ -18,7 +18,7 @@ use spirv_std::spirv;
 #[path = "../../../src/ctx.rs"]
 pub mod ctx;
 pub mod frame;
-#[path = "../../../src/math.rs"]
+#[path = "../../../crates/pixshade-math/src/lib.rs"]
 pub mod math;
 pub use ctx::ShaderPalette;
 pub mod prelude {

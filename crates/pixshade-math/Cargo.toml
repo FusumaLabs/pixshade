@@ -1,0 +1,18 @@
+[package]
+name = "pixshade-math"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/pixshade-math"
+description = "Tiny GLSL-flavoured maths for pixels: vectors, colours, hashes, noise, easing. No dependencies; the types the pixshade crates share."
+readme = "README.md"
+keywords = ["shader", "vec3", "noise", "graphics", "math"]
+categories = ["graphics", "mathematics"]
+
+[dependencies]
+
+[lints]
+workspace = true

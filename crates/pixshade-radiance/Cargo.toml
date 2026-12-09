@@ -1,0 +1,19 @@
+[package]
+name = "pixshade-radiance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/pixshade-radiance"
+description = "Radiance cascades on the CPU: 2D global illumination with soft shadows from lights, walls and coloured glow. No GPU, no toolkit."
+readme = "README.md"
+keywords = ["radiance-cascades", "global-illumination", "lighting", "shadows", "2d"]
+categories = ["graphics", "rendering", "game-development"]
+
+[dependencies]
+pixshade-math.workspace = true
+
+[lints]
+workspace = true

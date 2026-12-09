@@ -180,8 +180,7 @@
 //! The light map can be refreshed at a lower rate than the screen.
 //!
 //! ```
-//! use pixshade::radiance::{solve, Cascades, Cell, Scene};
-//! use pixshade::vec3;
+//! use pixshade_radiance::{solve, vec3, Cascades, Cell, Scene};
 //!
 //! let mut scene = Scene::new(64, 64);
 //! scene.fill_disc(12.0, 32.0, 4.0, Cell::light(vec3(1.0, 0.8, 0.4)));
@@ -192,7 +191,7 @@
 //! assert!(light[32 * 64 + 52].x < light[(32 - 20) * 64 + 28].x);
 //! ```
 
-use crate::math::{Vec3, vec3};
+pub use pixshade_math::{Vec3, vec3};
 use std::f32::consts::TAU;
 
 /// Absorption of [`Cell::wall`] and [`Cell::light`] per pixel: `e^(−64)`, so nothing gets through.
@@ -449,8 +448,7 @@ pub fn solve_on(threads: usize, scene: &Scene, cascades: &Cascades) -> Vec<Vec3>
 /// of the same size allocates nothing.
 ///
 /// ```
-/// use pixshade::radiance::{Cascades, Cell, Scene, Solver};
-/// use pixshade::vec3;
+/// use pixshade_radiance::{vec3, Cascades, Cell, Scene, Solver};
 ///
 /// let mut scene = Scene::new(32, 32);
 /// let mut solver = Solver::new();
@@ -1418,3 +1416,8 @@ mod tests {
         }
     }
 }
+
+/// The README's examples, run as tests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
