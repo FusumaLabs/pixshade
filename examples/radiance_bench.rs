@@ -1,5 +1,5 @@
 //! Times `radiance::solve` by scene size and layout, and measures how far each is from the brute-force `reference`.
-use pixshade::radiance::{Cascades, Cell, Scene, reference, solve_on};
+use pixshade::radiance::{Cascades, Cell, Merge, Scene, Solver, reference};
 use pixshade::vec3;
 use std::time::Instant;
 
@@ -33,9 +33,17 @@ fn main() {
             },
         ),
         (
-            "step 1.0",
+            "merge: Bilinear",
             Cascades {
-                step: 1.0,
+                merge: Merge::Bilinear,
+                ..Cascades::default()
+            },
+        ),
+        (
+            "spacing: 2, merge: Bilinear",
+            Cascades {
+                spacing: 2,
+                merge: Merge::Bilinear,
                 ..Cascades::default()
             },
         ),
@@ -52,9 +60,15 @@ fn main() {
             None
         };
         for (name, c) in &layouts {
-            let t = Instant::now();
-            let light = solve_on(THREADS.with(|t| *t), &sc, c);
-            let ms = t.elapsed().as_secs_f64() * 1e3;
+            // a kept solver, as a UI would have, and the best of a few runs
+            let mut solver = Solver::with_threads(THREADS.with(|t| *t));
+            let mut ms = f64::MAX;
+            for _ in 0..10 {
+                let t = Instant::now();
+                solver.solve(&sc, c);
+                ms = ms.min(t.elapsed().as_secs_f64() * 1e3);
+            }
+            let light = solver.solve(&sc, c);
             let err = truth.as_ref().map(|r| {
                 let (mut num, mut den) = (0.0f32, 0.0f32);
                 for (a, b) in light.iter().zip(r) {

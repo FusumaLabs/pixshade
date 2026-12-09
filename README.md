@@ -12,6 +12,9 @@ and a time, get BGRA pixels. A **chain** is one generator and then post effects,
 
 **Radiance cascades** (`pixshade::radiance`): 2D light with soft shadows, from lights, walls and coloured glow in a `Scene`,
 solved in a few passes (Osborne and Sannikov, arXiv:2408.14425). CPU, host only; runs on one core where there are no threads (wasm).
+The default is the cheapest solve (96 x 96 in about 1.5 ms on a laptop, 3.6 ms on one core); what costs more is asked for:
+`Merge::Bilinear` (the paper's bilinear fix: fainter rings, no light through thin walls, about 4x the time) and `ambient` (light from
+beyond the edge). Keep a `Solver` to solve every frame without allocating.
 
 Generators: `plasma`, `neon_grid`, `tv_snow`, `bars`. Post effects: `vignette`, `crt`, `negative`, `dither`.
 
