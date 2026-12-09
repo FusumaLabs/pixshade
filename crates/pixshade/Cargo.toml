@@ -1,0 +1,48 @@
+[package]
+name = "pixshade"
+version.workspace = true
+description = "Per-pixel shaders written once in Rust: CPU as plain code, GPU via rust-gpu to WGSL"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/pixshade"
+readme = "README.md"
+keywords = ["shader", "wgsl", "rust-gpu", "pixel", "graphics"]
+categories = ["graphics", "rendering"]
+
+[features]
+default = ["std", "families"]
+# The host layer: the catalogue as a list, chains, presets, groups, the CPU renderer and the light solver. Without it the
+# crate is `no_std` and has no allocator: the shader functions, `Info`, `Generator`, `Effect` and `by_id`, for a microcontroller.
+std = ["dep:pixshade-radiance"]
+# The shader families, one feature each. Leave one out and its shaders, enum variants and catalogue entries are gone, so a
+# firmware carries only what it draws. `families` turns them all on.
+cyberpunk = []
+material3 = []
+matrix = []
+retro = []
+pixel = []
+nature = []
+ghostty = []
+ghibli = []
+dmt = []
+families = ["cyberpunk", "material3", "matrix", "retro", "pixel", "nature", "ghostty", "ghibli", "dmt"]
+# no_std: the float functions come from the `libm` crate (use with `default-features = false`).
+libm = ["pixshade-math/libm"]
+# Run a chain on the GPU through wgpu (`gpu::Gpu`).
+gpu = ["std", "dep:wgpu", "dep:pollster", "dep:bytemuck", "pixshade-radiance/gpu"]
+
+[dependencies]
+pixshade-math.workspace = true
+pixshade-radiance = { workspace = true, optional = true }
+wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
+pollster = { version = "1", optional = true }
+bytemuck = { version = "1.24", optional = true, features = ["derive"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

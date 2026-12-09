@@ -15,7 +15,7 @@ extern crate core as std;
 use glam::{UVec3, Vec2 as GVec2, Vec4};
 use spirv_std::spirv;
 
-#[path = "../../../src/ctx.rs"]
+#[path = "../../../crates/pixshade/src/ctx.rs"]
 pub mod ctx;
 pub mod frame;
 #[path = "../../../crates/pixshade-math/src/lib.rs"]
@@ -50,70 +50,70 @@ impl Info {
     }
 }
 
-#[path = "../../../src/shaders/blade.rs"]
+#[path = "../../../crates/pixshade/src/shaders/blade.rs"]
 pub mod blade;
-#[path = "../../../src/shaders/cyberpunk.rs"]
+#[path = "../../../crates/pixshade/src/shaders/cyberpunk.rs"]
 pub mod cyberpunk;
-#[path = "../../../src/shaders/dmt.rs"]
+#[path = "../../../crates/pixshade/src/shaders/dmt.rs"]
 pub mod dmt;
-#[path = "../../../src/shaders/extra.rs"]
+#[path = "../../../crates/pixshade/src/shaders/extra.rs"]
 pub mod extra;
-#[path = "../../../src/shaders/fx.rs"]
+#[path = "../../../crates/pixshade/src/shaders/fx.rs"]
 pub mod fx;
-#[path = "../../../src/shaders/ghibli.rs"]
+#[path = "../../../crates/pixshade/src/shaders/ghibli.rs"]
 pub mod ghibli;
-#[path = "../../../src/shaders/ghibli2.rs"]
+#[path = "../../../crates/pixshade/src/shaders/ghibli2.rs"]
 pub mod ghibli2;
-#[path = "../../../src/shaders/ghostty.rs"]
+#[path = "../../../crates/pixshade/src/shaders/ghostty.rs"]
 pub mod ghostty;
-#[path = "../../../src/shaders/material.rs"]
+#[path = "../../../crates/pixshade/src/shaders/material.rs"]
 pub mod material;
-#[path = "../../../src/shaders/matrix.rs"]
+#[path = "../../../crates/pixshade/src/shaders/matrix.rs"]
 pub mod matrix;
-#[path = "../../../src/shaders/nature.rs"]
+#[path = "../../../crates/pixshade/src/shaders/nature.rs"]
 pub mod nature;
-#[path = "../../../src/shaders/pixel.rs"]
+#[path = "../../../crates/pixshade/src/shaders/pixel.rs"]
 pub mod pixel;
-#[path = "../../../src/shaders/pixel2.rs"]
+#[path = "../../../crates/pixshade/src/shaders/pixel2.rs"]
 pub mod pixel2;
-#[path = "../../../src/shaders/retro.rs"]
+#[path = "../../../crates/pixshade/src/shaders/retro.rs"]
 pub mod retro;
-#[path = "../../../src/shaders/retro2.rs"]
+#[path = "../../../crates/pixshade/src/shaders/retro2.rs"]
 pub mod retro2;
 // @themes:mods
-#[path = "../../../src/shaders/th_agsl.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_agsl.rs"]
 pub mod th_agsl;
-#[path = "../../../src/shaders/th_winter.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_winter.rs"]
 pub mod th_winter;
-#[path = "../../../src/shaders/th_retroterminal.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_retroterminal.rs"]
 pub mod th_retroterminal;
-#[path = "../../../src/shaders/th_noir.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_noir.rs"]
 pub mod th_noir;
-#[path = "../../../src/shaders/th_matrix.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_matrix.rs"]
 pub mod th_matrix;
-#[path = "../../../src/shaders/th_cyberpunk.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_cyberpunk.rs"]
 pub mod th_cyberpunk;
-#[path = "../../../src/shaders/th_synthwave.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_synthwave.rs"]
 pub mod th_synthwave;
-#[path = "../../../src/shaders/th_expedition.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_expedition.rs"]
 pub mod th_expedition;
-#[path = "../../../src/shaders/th_lunar.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_lunar.rs"]
 pub mod th_lunar;
-#[path = "../../../src/shaders/th_celestial.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_celestial.rs"]
 pub mod th_celestial;
-#[path = "../../../src/shaders/th_dune.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_dune.rs"]
 pub mod th_dune;
-#[path = "../../../src/shaders/th_moebius.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_moebius.rs"]
 pub mod th_moebius;
-#[path = "../../../src/shaders/th_ghibli.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_ghibli.rs"]
 pub mod th_ghibli;
-#[path = "../../../src/shaders/th_bladerunner.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_bladerunner.rs"]
 pub mod th_bladerunner;
-#[path = "../../../src/shaders/th_jedi.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_jedi.rs"]
 pub mod th_jedi;
-#[path = "../../../src/shaders/th_pixelsky.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_pixelsky.rs"]
 pub mod th_pixelsky;
-#[path = "../../../src/shaders/th_blocky.rs"]
+#[path = "../../../crates/pixshade/src/shaders/th_blocky.rs"]
 pub mod th_blocky;
 // @end
 

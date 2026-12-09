@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # Regenerates the GPU entry points and compiles the shaders to WGSL (rust-gpu via cargo-gpu):
-# `kernels.wgsl` for the shader chains and `crates/pixshade-radiance/kernels.wgsl` for the radiance solver.
+# `crates/pixshade/kernels.wgsl` for the shader chains and `crates/pixshade-radiance/kernels.wgsl` for the radiance solver.
 # Needs `cargo install cargo-gpu`; the first run installs rust-gpu's own nightly toolchain.
 
 def main [] {
@@ -8,7 +8,7 @@ def main [] {
     ^nu ($root | path join scripts gen-kernels.nu)
     cd ($root | path join tools kernels)
     ^cargo gpu build --shader-crate . --output-dir ../../target/kernels --auto-install-rust-toolchain --target spirv-unknown-naga-wgsl
-    cp ($root | path join target kernels pixshade_kernels.wgsl) ($root | path join kernels.wgsl)
+    cp ($root | path join target kernels pixshade_kernels.wgsl) ($root | path join crates pixshade kernels.wgsl)
 
     # trace.rs of pixshade-radiance, compiled the same way
     cd ($root | path join tools radiance-kernels)

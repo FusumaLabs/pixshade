@@ -142,11 +142,11 @@ mod tests {
             .map(|s| s.id);
         assert!(
             gens.eq(Generator::ALL.iter().map(|g| g.id())),
-            "src/enum_ids.rs is stale: run `just enums`"
+            "crates/pixshade/src/enum_ids.rs is stale: run `just enums`"
         );
         assert!(
             effects.eq(Effect::ALL.iter().map(|e| e.id())),
-            "src/enum_ids.rs is stale: run `just enums`"
+            "crates/pixshade/src/enum_ids.rs is stale: run `just enums`"
         );
     }
 

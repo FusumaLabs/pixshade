@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # Regenerates tools/kernels/src/entries.rs (one GPU entry point per shader) from the
-# `Info::generator` / `Info::post` tables in src/shaders/*.rs. The host catalogue
+# `Info::generator` / `Info::post` tables in crates/pixshade/src/shaders/*.rs. The host catalogue
 # reads the same tables at run time, so there is nothing else to keep in step.
 
 # The shader files, in the order their entry points are written (stable, so a new shader adds lines and moves none).
@@ -26,10 +26,10 @@ export def entries [rows: table]: nothing -> string {
 
 def main [] {
     let root = ($env.FILE_PWD | path dirname)
-    let src = ($root | path join src shaders)
+    let src = ($root | path join crates pixshade src shaders)
     let found = ($src | path join "*.rs" | into glob | ls $in | get name | path parse | get stem | sort)
     if $found != ($MODS | sort) {
-        error make {msg: $"scripts/gen-kernels.nu: MODS lists ($MODS | sort | str join ' '), src/shaders has ($found | str join ' ')"}
+        error make {msg: $"scripts/gen-kernels.nu: MODS lists ($MODS | sort | str join ' '), crates/pixshade/src/shaders has ($found | str join ' ')"}
     }
     let all = ($MODS | each {|m| rows (open --raw ($src | path join $"($m).rs")) | insert mod $m } | flatten)
     entries $all | save --force ($root | path join tools kernels src entries.rs)

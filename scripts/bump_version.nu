@@ -100,7 +100,7 @@ export def set_extension_version [text: string, version: string]: nothing -> str
 use ci/check_versions.nu [EXTRA_MANIFESTS]
 use version.nu [cargo_version]
 
-const TOUCHED = ["Cargo.toml" "crates/pixshade-cli/Cargo.toml" "Cargo.lock" "fuzz/Cargo.lock" "CHANGELOG.md"]
+const TOUCHED = ["Cargo.toml" "Cargo.lock" "fuzz/Cargo.lock" "CHANGELOG.md"]
 
 # The files to commit: those that exist and that git does not ignore (`git add`
 # refuses an ignored file; some repos ignore fuzz/Cargo.lock).
@@ -174,10 +174,6 @@ def main [
 
     try {
         set_workspace_version (open Cargo.toml --raw) $new_version | save --force Cargo.toml
-        # The command line crate names the library by path and version.
-        open crates/pixshade-cli/Cargo.toml --raw
-            | str replace --regex '(pixshade = \{ path = "\.\./\.\.", version = )"[^"]*"' $'${1}"($new_version)"'
-            | save --force crates/pixshade-cli/Cargo.toml
         for f in $EXTRA_MANIFESTS {
             set_extension_version (open $f --raw) $new_version | save --force $f
         }

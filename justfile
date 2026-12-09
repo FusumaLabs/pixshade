@@ -29,7 +29,7 @@ kernels:
 themes:
     nu scripts/themes.nu
 
-# Regenerate the typed catalogue (src/enum_ids.rs) after adding or removing a shader
+# Regenerate the typed catalogue (crates/pixshade/src/enum_ids.rs) after adding or removing a shader
 enums:
     nu scripts/gen-enums.nu
 
@@ -49,11 +49,11 @@ build-release:
 
 # Run an example with every feature on (e.g. just example basic); list them with just examples
 example name *args:
-    cargo run -q --all-features --example {{ name }} -- {{ args }}
+    cargo run -q -p pixshade --all-features --example {{ name }} -- {{ args }}
 
 # List the examples (their [[example]] names, which can differ from the file names)
 examples:
-    @do { ^cargo run -q --example } | complete | get stderr | lines | where {|l| $l starts-with "    " } | str trim | str join (char nl)
+    @do { ^cargo run -q -p pixshade --example } | complete | get stderr | lines | where {|l| $l starts-with "    " } | str trim | str join (char nl)
 
 # ── Test & quality ────────────────────────────────────────────────────────────
 

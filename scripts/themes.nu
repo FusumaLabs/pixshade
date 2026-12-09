@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Regenerates the theme effects (src/shaders/th_*.rs, src/th_groups.rs, the registration in src/shaders.rs,
+# Regenerates the theme effects (crates/pixshade/src/shaders/th_*.rs, th_groups.rs, the registration in shaders.rs,
 # tools/kernels and scripts/gen-kernels.nu) with agsl2rs, the AGSL to Rust translator
 # (https://github.com/FusumaLabs/agsl2rs). Needs a checkout of it (AGSL2RS_DIR, default ~/Projects/agsl2rs) and the
 # app's AGSL directory (AGSL_ROOT, see agsl2rs). After it: `just kernels` and `just check-all`.

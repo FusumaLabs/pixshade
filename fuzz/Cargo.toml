@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-pixshade = { path = ".." }
+pixshade = { path = "../crates/pixshade" }
 
 # Not part of the main workspace (needs nightly).
 [workspace]

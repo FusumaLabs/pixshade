@@ -22,7 +22,7 @@ default = ["gpu"]
 gpu = ["pixshade/gpu"]
 
 [dependencies]
-pixshade = { path = "../..", version = "0.4.0" }
+pixshade.workspace = true
 clap = { version = "4", features = ["derive"] }
 png = "0.18"
 

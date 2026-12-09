@@ -41,18 +41,18 @@ def main [--skip-fmt, --skip-test, --skip-nu] {
         cargo clippy --workspace --all-targets --all-features -- -D warnings
     }) and $ok
     # Users may turn the default features off: the library alone must still build clean.
-    $ok = (run_step "cargo clippy --lib --no-default-features -- -D warnings" {
-        cargo clippy --lib --no-default-features -- -D warnings
+    $ok = (run_step "cargo clippy -p pixshade --lib --no-default-features -- -D warnings" {
+        cargo clippy -p pixshade --lib --no-default-features -- -D warnings
     }) and $ok
     # The shader core is no_std with no allocator: it must build for a bare-metal chip.
     $ok = (run_step "no_std build for thumbv7em-none-eabihf (libm)" {
         rustup target add thumbv7em-none-eabihf
-        cargo clippy --lib --no-default-features --features libm --target thumbv7em-none-eabihf -- -D warnings
+        cargo clippy -p pixshade --lib --no-default-features --features libm --target thumbv7em-none-eabihf -- -D warnings
     }) and $ok
     # A firmware takes only the families it draws: some, one and none must build too.
     for set in ["libm,cyberpunk,retro" "libm,matrix" "libm"] {
         $ok = (run_step $"no_std with features ($set)" {
-            cargo check --lib --no-default-features --features $set --target thumbv7em-none-eabihf
+            cargo check -p pixshade --lib --no-default-features --features $set --target thumbv7em-none-eabihf
         }) and $ok
     }
     if not $skip_test {

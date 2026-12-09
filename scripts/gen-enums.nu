@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Writes src/enum_ids.rs: one enum variant per generator (`Generator`) and per post effect (`Effect`), from the
+# Writes crates/pixshade/src/enum_ids.rs: one enum variant per generator (`Generator`) and per post effect (`Effect`), from the
 # catalogue (`pixshade list --json`). Run it after adding or removing a shader: `just enums`. A test in src/typed.rs fails
 # while the file is stale.
 
@@ -61,7 +61,7 @@ const STUB = "// Placeholder while `just enums` runs.\n#[derive(Clone, Copy, Deb
 
 def main [] {
     let root = ($env.FILE_PWD | path dirname)
-    let file = ($root | path join src enum_ids.rs)
+    let file = ($root | path join crates pixshade src enum_ids.rs)
     let keep = (if ($file | path exists) { open --raw $file } else { "" })
     $STUB | save --force $file
     let rows = try {
