@@ -97,12 +97,12 @@ pub fn dune_sand(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Dune sandstorm: The picture shears and fills with sand in a storm that comes and goes
 pub fn dune_storm(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_dune_storm_content::U::new(src);
+    let mut u = p_dune_storm_content::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xE8B070);
     u.tint2 = hexc(0xFFE6B8);
-    let o = p_dune_storm_content::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_dune_storm_content::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x1A0E08))
 }
 
@@ -466,36 +466,34 @@ pub mod p_dune_storm_content {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn stormEnv(uni_: &U<'_>, mut xn: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn stormEnv(uni_: &U, src_: &Frame, mut xn: f32) -> f32 {
         let mut tl: f32 = ((modulo(uni_.time, 10.0) / 6.5) - (xn * 0.08));
         let mut build: f32 = smoothstep(0.0, 0.62, tl);
         return ((build * build) * (1.0 - smoothstep(0.7, 0.92, tl)));
     }
 
-    pub fn stormDust(uni_: &U<'_>, mut fc: Vec2, mut R: f32, mut env: f32) -> f32 {
+    pub fn stormDust(uni_: &U, src_: &Frame, mut fc: Vec2, mut R: f32, mut env: f32) -> f32 {
         let mut q: Vec2 = vec2(
             (((fc.x / R) * 2.2) - (uni_.time * 3.2)),
             ((fc.y / R) * 14.0),
@@ -509,29 +507,33 @@ pub mod p_dune_storm_content {
         return smoothstep((0.75 - (0.5 * env)), (0.97 - (0.12 * env)), d);
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut R: f32 = uni_.resolution.x;
-        let mut env: f32 = stormEnv(uni_, (fc.x / R));
+        let mut env: f32 = stormEnv(uni_, src_, (fc.x / R));
         if (env < 0.004) {
-            return uni_.eval_content(fc);
+            return eval_content(src_, uni_, fc);
         }
-        let mut dens: f32 = (stormDust(uni_, fc, R, env) * env);
+        let mut dens: f32 = (stormDust(uni_, src_, fc, R, env) * env);
         let mut row: f32 = floor((fc.y / (R * 0.012)));
         let mut shove: f32 =
             ((((hash11((row + floor((uni_.time * 12.0)))) - 0.35) * R) * 0.05) * dens);
         let mut smear: f32 = ((R * 0.04) * dens);
-        let mut c: Vec4 = uni_.eval_content(fc);
+        let mut c: Vec4 = eval_content(src_, uni_, fc);
         if (dens > 0.01) {
             c = Vec4::splat(0.0);
             for i in 0..5 {
-                c = (c + uni_.eval_content(vec2(
-                    clamp(
-                        ((fc.x - shove) - ((smear * (i as f32)) / 4.0)),
-                        0.0,
-                        (R - 1.0),
+                c = (c + eval_content(
+                    src_,
+                    uni_,
+                    vec2(
+                        clamp(
+                            ((fc.x - shove) - ((smear * (i as f32)) / 4.0)),
+                            0.0,
+                            (R - 1.0),
+                        ),
+                        fc.y,
                     ),
-                    fc.y,
-                )));
+                ));
             }
             c = (c / 5.0);
         }

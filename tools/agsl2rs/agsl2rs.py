@@ -385,6 +385,8 @@ class Unit:
         self.const_out = []
         self.used = set()
         self.all_pure = False
+        self.frame_children = set()   # children read from the picture below (pass `src_` everywhere)
+        self.baked = set()
         self.pure = set()      # external functions that take no uniforms
         self.external = external or {"funcs": {}, "consts": {}}
         self.warn = []
@@ -512,7 +514,9 @@ class Emit:
             if e[1][0] == "var" and e[1][1] in self.unit.children and e[2] == "eval":
                 c, t = self.ex(e[3][0])
                 self.unit.used.add("child:" + e[1][1])
-                return f"uni_.eval_{rsname(e[1][1])}({c})", "vec4"
+                if e[1][1] in self.unit.baked:
+                    return f"uni_.eval_{rsname(e[1][1])}({c})", "vec4"
+                return f"eval_{rsname(e[1][1])}(src_, uni_, {c})", "vec4"
             self.err(e[4], f"method {e[2]}")
         self.err(0, f"unsupported expression {k}")
 
@@ -695,7 +699,8 @@ class Emit:
                 else:
                     out.append(self.lvalue_ref(a, line))
             pure = self.unit.all_pure or (name in self.unit.pure and name not in self.unit.funcs)
-            return f"{rname}({', '.join(([] if pure else ['uni_']) + out)})", ret
+            extra = [] if pure else ['uni_'] + (['src_'] if self.unit.frame_children else [])
+            return f"{rname}({', '.join(extra + out)})", ret
         # child shader
         if name in self.unit.children or (name == "eval"):
             self.err(line, "child shader call")
@@ -1056,7 +1061,7 @@ def emit_funcs(unit, items, mains, pure=False):
         seen.add((name, fname, tuple(p[1] for p in params)))
         em = Emit(unit, f"{name}")
         em.ret = ret
-        ps = [] if pure else ["uni_: &U"]
+        ps = [] if pure else ["uni_: &U"] + (["src_: &Frame"] if unit.frame_children else [])
         for mode, pty, pname in params:
             if mode == "in":
                 em.sc.put(pname, pty)

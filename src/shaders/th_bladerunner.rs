@@ -133,24 +133,24 @@ pub fn blade_hud(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Blade Runner title: The letters shear and jitter in strips, then settle in warm light
 pub fn blade_title(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_blade_title::U::new(src);
+    let mut u = p_blade_title::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xFFA43A);
     u.tint2 = hexc(0xFF003C);
     u.params = hexc(0x2FD6D0);
-    let o = p_blade_title::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_blade_title::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x050A0B))
 }
 
 /// Blade Runner screen glitch: Strips of the screen shear sideways with hot and cool ghosts
 pub fn blade_screen(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_blade_screen::U::new(src);
+    let mut u = p_blade_screen::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint2 = hexc(0xFF003C);
     u.params = hexc(0x2FD6D0);
-    let o = p_blade_screen::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_blade_screen::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x050A0B))
 }
 
@@ -1282,32 +1282,30 @@ pub mod p_blade_title {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut t: f32 = clamp((modulo((uni_.time - 5.6), 7.0) / 1.3), 0.0, 1.0);
         let mut e: f32 = sin((3.14159 * t));
         e = (smoothstep(0.0, 0.5, e) * (0.8 + (0.2 * hash11(floor((uni_.time * 24.0))))));
@@ -1322,11 +1320,11 @@ pub mod p_blade_title {
         let mut keep: f32 = (1.0
             - (smoothstep(0.35, 1.0, e)
                 * step(0.35, hash21(vec2(row, floor(((p.x / rowH) * 0.7)))))));
-        let mut src: Vec4 = uni_.eval_content(p);
+        let mut src: Vec4 = eval_content(src_, uni_, p);
         let mut a: f32 = (src.w * keep);
         let mut fr: f32 = (uni_.resolution.y * (0.025 + (0.06 * e)));
-        let mut ar: f32 = ((uni_.eval_content((p + vec2(fr, 0.0)))).w * keep);
-        let mut ab: f32 = ((uni_.eval_content((p - vec2(fr, 0.0)))).w * keep);
+        let mut ar: f32 = ((eval_content(src_, uni_, (p + vec2(fr, 0.0)))).w * keep);
+        let mut ab: f32 = ((eval_content(src_, uni_, (p - vec2(fr, 0.0)))).w * keep);
         let mut vy: f32 = (fc.y / uni_.resolution.y);
         let mut warm: Vec3 = mix(
             vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
@@ -1349,8 +1347,8 @@ pub mod p_blade_title {
             let mut o: f32 = (((i as f32) * uni_.resolution.y) * 0.35);
             let mut w: f32 = exp(((-(i as f32)) * 0.5));
             streak = (streak
-                + (((uni_.eval_content((p + vec2(o, 0.0)))).w
-                    + (uni_.eval_content((p - vec2(o, 0.0)))).w)
+                + (((eval_content(src_, uni_, (p + vec2(o, 0.0)))).w
+                    + (eval_content(src_, uni_, (p - vec2(o, 0.0)))).w)
                     * w));
         }
         streak = ((streak * 0.16) * (1.0 - a));
@@ -1372,30 +1370,28 @@ pub mod p_blade_screen {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut t: f32 = clamp((modulo((uni_.time - 5.6), 7.0) / 1.3), 0.0, 1.0);
         let mut e: f32 = (smoothstep(0.0, 0.5, sin((3.14159 * t)))
             * (0.8 + (0.2 * hash11(floor((uni_.time * 24.0))))));
@@ -1408,11 +1404,21 @@ pub mod p_blade_screen {
         let mut dx: f32 = (((((dir * (0.3 + rh)) * e) * uni_.resolution.x) * 0.05) * hit);
         let mut fr: f32 = (((uni_.resolution.x * 0.005) * e) * (0.4 + (0.6 * hit)));
         let mut x: f32 = (fc.x - dx);
-        let mut cw: Vec4 =
-            uni_.eval_content(vec2(clamp((x + fr), 0.0, (uni_.resolution.x - 1.0)), fc.y));
-        let mut cm: Vec4 = uni_.eval_content(vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y));
-        let mut cc: Vec4 =
-            uni_.eval_content(vec2(clamp((x - fr), 0.0, (uni_.resolution.x - 1.0)), fc.y));
+        let mut cw: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x + fr), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cm: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cc: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x - fr), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
         let mut keep: f32 = (1.0
             - ((smoothstep(0.35, 1.0, e) * hit)
                 * step(

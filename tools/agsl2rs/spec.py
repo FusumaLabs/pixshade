@@ -374,7 +374,7 @@ THEMES["missions"] = {
              desc="Cards are burned away by a running light, tile by tile, and drawn again in lines",
              pre=_TILES,
              u=dict(tint=hx(0xD0202E), tint2=hx(0xD0202E), params=hx(0xF1BCC0), rects="tiles",
-                    params3="vec4(c.time % 30.0, 6.0, 14.0, 0.0)")),
+                    params3="vec4(c.time % 26.0, 6.0, 14.0, 0.0)")),
         dict(id="mission_title", name="Mission S title", kind="post", main="missions/mission_title.agsl",
              desc="Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away",
              u=dict(tint=hx(0xF4F2F2), tint2=hx(0xD0202E), params=hx(0xEA9BA1))),
@@ -449,16 +449,16 @@ THEMES["supermario"] = {
     "title": "Super Mario: a pixel-art overworld that runs by itself.",
     "bg": 0x5C94FC,
     "programs": [
-        dict(id="mario_sky", mod="p_pixel_back", name="Pixel sky", kind="gen", main="supermario/pixel.agsl",
+        dict(id="mario_pixel_sky", mod="p_pixel_back", name="Pixel sky", kind="gen", main="supermario/pixel.agsl",
              define={"LAYER_VALUE": "0.0"},
              desc="A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather",
              u=dict(tint=hx(0xFFF3B0), tint2=hx(0xFFC72C), **_PIXEL, **weather(daylight=1.0)),
-             variants=[dict(id="mario_sky"),
-                       dict(id="mario_sky_night", name="Pixel sky (night)", desc="The same sky at night, with stars",
+             variants=[dict(id="mario_pixel_sky"),
+                       dict(id="mario_pixel_sky_night", name="Pixel sky (night)", desc="The same sky at night, with stars",
                             u=weather(daylight=0.0)),
-                       dict(id="mario_sky_rain", name="Pixel sky (rain)", desc="The same sky under rain",
+                       dict(id="mario_pixel_sky_rain", name="Pixel sky (rain)", desc="The same sky under rain",
                             u=weather(cloud=0.9, dark=0.4, rain=0.8))]),
-        dict(id="mario_clouds", mod="p_pixel_mid", name="Pixel clouds", kind="post", main="supermario/pixel.agsl",
+        dict(id="mario_pixel_clouds", mod="p_pixel_mid", name="Pixel clouds", kind="post", main="supermario/pixel.agsl",
              define={"LAYER_VALUE": "1.0"}, desc="Blocky clouds and the weather drifting in front of a scene",
              u=dict(tint=hx(0xFFF3B0), tint2=hx(0xFFC72C), **_PIXEL, **weather(cloud=0.6, daylight=1.0))),
         dict(id="mario_runner", mod="p_pixel_front", name="Mario runner", kind="post", main="supermario/pixel.agsl",
@@ -491,3 +491,14 @@ THEMES["minecraft"] = {
              u=dict(tint=hx(0xFFFFFF), tint2=hx(0xFFFFFF), **_PIXEL, **weather(daylight=1.0))),
     ],
 }
+
+
+THEMES["missions"]["programs"].append(
+    dict(id="mission_s_lines", mod="p_mission_s", name="Mission S lines", kind="gen", main="missions/mission_s.agsl",
+         desc="Silky red lines flow along the roof, belt and sill of the car, unite into the profile of a racing circuit, "
+              "rise to its plan with a light racing round it and flow away again",
+         pre="    let m = super::th_missions_sample::sample(c.time);",
+         u=dict(params="vec4(1.0, 0.0, 0.0, 0.0)", pts="m.pts", ext="m.ext", st="m.st", sd="m.sd", rv="m.rv"),
+         variants=[dict(id="mission_s_lines"),
+                   dict(id="mission_s_lines_light", name="Mission S lines (light)", desc="The same lines on the light look",
+                        u=dict(params="vec4(0.0, 0.0, 0.0, 0.0)"))]))

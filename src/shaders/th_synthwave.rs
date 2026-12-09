@@ -151,24 +151,24 @@ pub fn synthwave_surge(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Synthwave hacker title: Letters flicker into code and settle, in blue metal
 pub fn synthwave_hacker_title(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_hacker::U::new(src);
+    let mut u = p_hacker::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0x18E4FF);
     u.tint2 = hexc(0xFF2E97);
     u.params = hexc(0x3D8BFF);
-    let o = p_hacker::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_hacker::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x0B0620))
 }
 
 /// Synthwave screen glitch: Slices of the screen turn to code, blue then pink
 pub fn synthwave_screen_glitch(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_synthwave_screen::U::new(src);
+    let mut u = p_synthwave_screen::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0x18E4FF);
     u.tint2 = hexc(0xFF2E97);
-    let o = p_synthwave_screen::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_synthwave_screen::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x0B0620))
 }
 
@@ -614,32 +614,30 @@ pub mod p_hacker {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn metal(uni_: &U<'_>, mut c: Vec3, mut y: f32) -> Vec3 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn metal(uni_: &U, src_: &Frame, mut c: Vec3, mut y: f32) -> Vec3 {
         let mut lum: f32 = dot(c, vec3(0.3, 0.59, 0.11));
         let mut deep: Vec3 = (vec3(uni_.params.x, uni_.params.y, uni_.params.z) * 0.4);
         let mut mid: Vec3 = vec3(uni_.params.x, uni_.params.y, uni_.params.z);
@@ -657,7 +655,7 @@ pub mod p_hacker {
         return (m * (0.92 + (0.08 * cos((y * 6.2832)))));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut cyc: f32 = modulo(uni_.time, 12.0);
         let mut toBlue: bool = (cyc < 6.0);
         let mut seg: f32 = (if toBlue { cyc } else { (cyc - 6.0) });
@@ -672,9 +670,9 @@ pub mod p_hacker {
             (floor((fc.y / (uni_.resolution.y * 0.14))) + floor((uni_.time * 18.0)));
         let mut off: f32 = ((((hash11(slice) - 0.5) * uni_.resolution.y) * 0.3) * bandW);
         let mut split: f32 = ((uni_.resolution.y * 0.05) * bandW);
-        let mut cr: Vec4 = uni_.eval_content((fc + vec2((off + split), 0.0)));
-        let mut cg: Vec4 = uni_.eval_content((fc + vec2(off, 0.0)));
-        let mut cb: Vec4 = uni_.eval_content((fc + vec2((off - split), 0.0)));
+        let mut cr: Vec4 = eval_content(src_, uni_, (fc + vec2((off + split), 0.0)));
+        let mut cg: Vec4 = eval_content(src_, uni_, (fc + vec2(off, 0.0)));
+        let mut cb: Vec4 = eval_content(src_, uni_, (fc + vec2((off - split), 0.0)));
         let mut src: Vec4 = vec4(cr.x, cg.y, cb.z, max(cr.w, max(cg.w, cb.w)));
         let mut a: f32 = src.w;
         let mut plain: Vec3 = (vec3(src.x, src.y, src.z) / max(a, 0.001));
@@ -688,7 +686,7 @@ pub mod p_hacker {
         let mut blueAmt: f32 = mix(oldBlue, (1.0 - oldBlue), revealed);
         let mut look: Vec3 = mix(
             plain,
-            metal(uni_, plain, (fc.y / uni_.resolution.y)),
+            metal(uni_, src_, plain, (fc.y / uni_.resolution.y)),
             Vec3::splat(blueAmt),
         );
         let mut bit: f32 = step(
@@ -713,7 +711,7 @@ pub mod p_hacker {
         let mut glow: f32 = 0.0;
         for i in 0..6 {
             let mut ang: f32 = ((i as f32) * 1.0472);
-            glow = (glow + (uni_.eval_content((fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
+            glow = (glow + (eval_content(src_, uni_, (fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
         }
         let mut glowBlue: f32 = mix(oldBlue, (1.0 - oldBlue), step(1.0, u));
         let mut gc: Vec3 = mix(
@@ -732,30 +730,28 @@ pub mod p_synthwave_screen {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut cyc: f32 = modulo(uni_.time, 12.0);
         let mut toBlue: bool = (cyc < 6.0);
         let mut seg: f32 = (if toBlue { cyc } else { (cyc - 6.0) });
@@ -771,25 +767,32 @@ pub mod p_synthwave_screen {
         let mut off: f32 = (((((hash11(slice) - 0.5) * uni_.resolution.x) * 0.06) * bandW) * hit);
         let mut split: f32 = ((uni_.resolution.x * 0.006) * bandW);
         let mut x: f32 = (fc.x + off);
-        let mut cr: Vec4 = uni_.eval_content(vec2(
-            clamp((x + split), 0.0, (uni_.resolution.x - 1.0)),
-            fc.y,
-        ));
-        let mut cg: Vec4 = uni_.eval_content(vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y));
-        let mut cb: Vec4 = uni_.eval_content(vec2(
-            clamp((x - split), 0.0, (uni_.resolution.x - 1.0)),
-            fc.y,
-        ));
+        let mut cr: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x + split), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cg: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cb: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x - split), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
         let mut a: f32 = max(cr.w, max(cg.w, cb.w));
         let mut rgb: Vec3 = vec3(cr.x, cg.y, cb.z);
         let mut cell: f32 = (uni_.resolution.x * 0.012);
         let mut id: Vec2 = floor((fc / cell));
         let mut f: Vec2 = fract((fc / cell));
         let mut mid: Vec2 = ((id + 0.5) * cell);
-        let mut c0: Vec4 = uni_.eval_content(vec2(
-            clamp((mid.x + off), 0.0, (uni_.resolution.x - 1.0)),
-            mid.y,
-        ));
+        let mut c0: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((mid.x + off), 0.0, (uni_.resolution.x - 1.0)), mid.y),
+        );
         let mut lum: f32 =
             (dot(vec3(c0.x, c0.y, c0.z), vec3(0.299, 0.587, 0.114)) / max(c0.w, 0.001));
         let mut lit: f32 = (smoothstep(0.25, 0.6, lum) * c0.w);

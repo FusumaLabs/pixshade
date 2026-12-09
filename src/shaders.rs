@@ -33,6 +33,8 @@ pub mod th_lunar;
 pub mod th_matrix;
 pub mod th_minecraft;
 pub mod th_missions;
+pub mod th_missions_sample;
+pub mod th_missions_tracks;
 pub mod th_moebius;
 pub mod th_noir;
 pub mod th_retroterminal;

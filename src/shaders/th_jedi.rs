@@ -108,22 +108,22 @@ pub fn jedi_front_green(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Jedi hologram title: Letters flicker in as a hologram, then turn to gold
 pub fn jedi_title(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_jedi_title_2::U::new(src);
+    let mut u = p_jedi_title_2::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0x6FD2FF);
     u.tint2 = hexc(0xFFE81F);
-    let o = p_jedi_title_2::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_jedi_title_2::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x060A11))
 }
 
 /// Jedi hologram: The picture is projected as a scan-lined blue hologram
 pub fn jedi_hologram(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_jedi_projection_2::U::new(src);
+    let mut u = p_jedi_projection_2::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0x6FD2FF);
-    let o = p_jedi_projection_2::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_jedi_projection_2::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x060A11))
 }
 
@@ -626,17 +626,16 @@ pub mod p_jedi_title_2 {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub params2: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 params2: Vec4::splat(0.0),
@@ -644,16 +643,15 @@ pub mod p_jedi_title_2 {
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn holoEnv(uni_: &U<'_>, mut seg: f32, mut xn: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn holoEnv(uni_: &U, src_: &Frame, mut seg: f32, mut xn: f32) -> f32 {
         let mut t: f32 = ((seg - (xn * 0.5)) / 2.0);
         let mut e: f32 = (smoothstep(0.0, 0.16, t) * (1.0 - smoothstep(0.7, 1.0, t)));
         let mut drop: f32 = step(
@@ -663,14 +661,14 @@ pub mod p_jedi_title_2 {
         return (e * (0.88 + (0.12 * drop)));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut seg: f32 = modulo((uni_.time + uni_.params.w), 10.0);
         let mut xn: f32 = (if (uni_.params2.y > 0.0) {
             ((fc.x + uni_.params2.x) / uni_.params2.y)
         } else {
             (fc.x / uni_.resolution.x)
         });
-        let mut holoAmt: f32 = holoEnv(uni_, seg, xn);
+        let mut holoAmt: f32 = holoEnv(uni_, src_, seg, xn);
         let mut off: f32 = 0.0;
         if (holoAmt > 0.003) {
             let mut row: f32 = floor((fc.y / (uni_.resolution.y * 0.14)));
@@ -678,7 +676,7 @@ pub mod p_jedi_title_2 {
                 * (hash11((row + floor((uni_.time * 9.0)))) - 0.5));
             off = (((holoJit * uni_.resolution.y) * 0.35) * holoAmt);
         }
-        let mut a: f32 = max((uni_.eval_content((fc + vec2(off, 0.0)))).w, 0.0);
+        let mut a: f32 = max((eval_content(src_, uni_, (fc + vec2(off, 0.0)))).w, 0.0);
         let mut vy: f32 = (fc.y / uni_.resolution.y);
         let mut holoLook: Vec3 = mix(
             vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
@@ -699,10 +697,10 @@ pub mod p_jedi_title_2 {
         let mut look: Vec3 = mix(goldLook, holoLook, Vec3::splat(holoAmt));
         let mut rgb: Vec3 = (look * a);
         let mut gr: f32 = (uni_.resolution.y * 0.09);
-        let mut glow: f32 = ((((uni_.eval_content((fc + vec2(gr, 0.0)))).w
-            + (uni_.eval_content((fc + vec2((-gr), 0.0)))).w)
-            + (uni_.eval_content((fc + vec2(0.0, gr)))).w)
-            + (uni_.eval_content((fc + vec2(0.0, (-gr))))).w);
+        let mut glow: f32 = ((((eval_content(src_, uni_, (fc + vec2(gr, 0.0)))).w
+            + (eval_content(src_, uni_, (fc + vec2((-gr), 0.0)))).w)
+            + (eval_content(src_, uni_, (fc + vec2(0.0, gr)))).w)
+            + (eval_content(src_, uni_, (fc + vec2(0.0, (-gr))))).w);
         let mut gc: Vec3 = mix(
             vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z),
             vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
@@ -723,28 +721,26 @@ pub mod p_jedi_projection_2 {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn holoEnv(uni_: &U<'_>, mut seg: f32, mut xn: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn holoEnv(uni_: &U, src_: &Frame, mut seg: f32, mut xn: f32) -> f32 {
         let mut t: f32 = ((seg - (xn * 0.5)) / 2.0);
         let mut e: f32 = (smoothstep(0.0, 0.16, t) * (1.0 - smoothstep(0.7, 1.0, t)));
         let mut drop: f32 = step(
@@ -754,12 +750,12 @@ pub mod p_jedi_projection_2 {
         return (e * (0.88 + (0.12 * drop)));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut R: f32 = uni_.resolution.x;
         let mut seg: f32 = modulo(uni_.time, 10.0);
-        let mut holoAmt: f32 = holoEnv(uni_, seg, (fc.x / R));
+        let mut holoAmt: f32 = holoEnv(uni_, src_, seg, (fc.x / R));
         if (holoAmt < 0.003) {
-            return uni_.eval_content(fc);
+            return eval_content(src_, uni_, fc);
         }
         let mut row: f32 = floor((fc.y / (R * 0.025)));
         let mut tt: f32 = floor((uni_.time * 9.0));
@@ -767,9 +763,9 @@ pub mod p_jedi_projection_2 {
             (step(0.94, hash11(((row * 1.7) + tt))) * (hash11(((row + tt) + 7.0)) - 0.5));
         let mut off: f32 = (((hj * R) * 0.06) * holoAmt);
         let mut split: f32 = ((R * 0.004) * holoAmt);
-        let mut c0: Vec4 = uni_.eval_content((fc + vec2(off, 0.0)));
-        let mut cr: Vec4 = uni_.eval_content((fc + vec2((off + split), 0.0)));
-        let mut cb: Vec4 = uni_.eval_content((fc + vec2((off - split), 0.0)));
+        let mut c0: Vec4 = eval_content(src_, uni_, (fc + vec2(off, 0.0)));
+        let mut cr: Vec4 = eval_content(src_, uni_, (fc + vec2((off + split), 0.0)));
+        let mut cb: Vec4 = eval_content(src_, uni_, (fc + vec2((off - split), 0.0)));
         let mut col: Vec3 = vec3(cr.x, c0.y, cb.z);
         let mut lum: f32 = (1.0 - exp(((-1.5) * dot(col, vec3(0.3, 0.59, 0.11)))));
         let mut vy: f32 = (fc.y / uni_.resolution.y);

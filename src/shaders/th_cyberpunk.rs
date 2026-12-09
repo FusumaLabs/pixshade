@@ -110,24 +110,24 @@ pub fn cyberpunk_scan(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Cyberpunk glitch title: Rows tear sideways and ghost in hot red and cool cyan, on a five second beat
 pub fn cyberpunk_glitch_title(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_glitch_title::U::new(src);
+    let mut u = p_glitch_title::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xFCEE09);
     u.tint2 = hexc(0xFF003C);
     u.params = hexc(0x00F0FF);
-    let o = p_glitch_title::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_glitch_title::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x050505))
 }
 
 /// Cyberpunk component glitch: Blocks of the interface break up with hot and cool ghosts
 pub fn cyberpunk_component_glitch(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_cyberpunk_component::U::new(src);
+    let mut u = p_cyberpunk_component::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xFF003C);
     u.tint2 = hexc(0x00F0FF);
-    let o = p_cyberpunk_component::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_cyberpunk_component::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x050505))
 }
 
@@ -284,32 +284,30 @@ pub mod p_glitch_title {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut cyc: f32 = modulo(uni_.time, 5.0);
         let mut burst: f32 = pow(sin((3.14159 * clamp(((cyc - 3.7) / 1.0), 0.0, 1.0))), 0.5);
         let mut e: f32 = burst;
@@ -319,15 +317,15 @@ pub mod p_glitch_title {
             * step(0.35, hash11((rowId + 3.0))));
         let mut split: f32 = (uni_.resolution.y * (0.02 + (0.14 * e)));
         let mut p: Vec2 = (fc + vec2(shift, 0.0));
-        let mut src: Vec4 = uni_.eval_content(p);
+        let mut src: Vec4 = eval_content(src_, uni_, p);
         let mut a: f32 = src.w;
         let mut lum: f32 = dot(
             (vec3(src.x, src.y, src.z) / max(a, 0.001)),
             vec3(0.3, 0.59, 0.11),
         );
         let mut neon: Vec3 = (vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * (0.82 + (0.18 * lum)));
-        let mut ga: f32 = (uni_.eval_content((p + vec2(split, 0.0)))).w;
-        let mut gb: f32 = (uni_.eval_content((p - vec2(split, 0.0)))).w;
+        let mut ga: f32 = (eval_content(src_, uni_, (p + vec2(split, 0.0)))).w;
+        let mut gb: f32 = (eval_content(src_, uni_, (p - vec2(split, 0.0)))).w;
         let mut rgb: Vec3 = (neon * a);
         rgb = (rgb
             + ((((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * ga)
@@ -338,7 +336,7 @@ pub mod p_glitch_title {
         let mut id: Vec2 = floor((p / cell));
         let mut pick: f32 = hash21((id + slot));
         let mut centre: Vec2 = ((id + 0.5) * cell);
-        let mut blockA: f32 = (uni_.eval_content(centre)).w;
+        let mut blockA: f32 = (eval_content(src_, uni_, centre)).w;
         let mut swap: f32 = (step(pick, (e * 0.85)) * blockA);
         let mut bcol: Vec3 = (if (pick < (e * 0.28)) {
             Vec3::splat(1.0)
@@ -368,7 +366,7 @@ pub mod p_glitch_title {
         let mut glow: f32 = 0.0;
         for i in 0..6 {
             let mut ang: f32 = ((i as f32) * 1.0472);
-            glow = (glow + (uni_.eval_content((fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
+            glow = (glow + (eval_content(src_, uni_, (fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
         }
         glow = (((glow / 6.0) * (1.0 - a)) * (0.55 + (0.4 * e)));
         let mut gc: Vec3 = mix(
@@ -395,94 +393,96 @@ pub mod p_cyberpunk_component {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn solidAt(uni_: &U<'_>, mut p: Vec2, mut r: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn solidAt(uni_: &U, src_: &Frame, mut p: Vec2, mut r: f32) -> f32 {
         let mut hi: Vec2 = (uni_.resolution - 1.0);
-        let mut m: f32 = (uni_.eval_content(clamp(p, Vec2::splat(0.0), hi))).w;
+        let mut m: f32 = (eval_content(src_, uni_, clamp(p, Vec2::splat(0.0), hi))).w;
         m = min(
             m,
-            (uni_.eval_content(clamp((p + vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
+            (eval_content(src_, uni_, clamp((p + vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
         );
         m = min(
             m,
-            (uni_.eval_content(clamp((p - vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
+            (eval_content(src_, uni_, clamp((p - vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
         );
         m = min(
             m,
-            (uni_.eval_content(clamp((p + vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
+            (eval_content(src_, uni_, clamp((p + vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
         );
         m = min(
             m,
-            (uni_.eval_content(clamp((p - vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
+            (eval_content(src_, uni_, clamp((p - vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
         );
         return smoothstep(0.06, 0.25, m);
     }
 
-    pub fn lineAt(uni_: &U<'_>, mut p: Vec2, mut r: f32) -> f32 {
+    pub fn lineAt(uni_: &U, src_: &Frame, mut p: Vec2, mut r: f32) -> f32 {
         let mut hi: Vec2 = (uni_.resolution - 1.0);
-        let mut c: f32 = (uni_.eval_content(clamp(p, Vec2::splat(0.0), hi))).w;
+        let mut c: f32 = (eval_content(src_, uni_, clamp(p, Vec2::splat(0.0), hi))).w;
         let mut v: f32 = min(
             c,
             min(
-                (uni_.eval_content(clamp((p + vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
-                (uni_.eval_content(clamp((p - vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
+                (eval_content(src_, uni_, clamp((p + vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
+                (eval_content(src_, uni_, clamp((p - vec2(0.0, r)), Vec2::splat(0.0), hi))).w,
             ),
         );
         let mut h: f32 = min(
             c,
             min(
-                (uni_.eval_content(clamp((p + vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
-                (uni_.eval_content(clamp((p - vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
+                (eval_content(src_, uni_, clamp((p + vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
+                (eval_content(src_, uni_, clamp((p - vec2(r, 0.0)), Vec2::splat(0.0), hi))).w,
             ),
         );
         return smoothstep(0.1, 0.5, max(v, h));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut cyc: f32 = modulo(uni_.time, 5.0);
         let mut eAll: f32 = pow(sin((3.14159 * clamp(((cyc - 3.7) / 1.0), 0.0, 1.0))), 0.5);
         let mut slot: f32 = floor((uni_.time * 14.0));
         let mut maxX: f32 = (uni_.resolution.x - 1.0);
         let mut probe: f32 = clamp((uni_.resolution.y * 0.05), 6.0, 12.0);
-        let mut e: f32 =
-            (eAll * (1.0 - max(solidAt(uni_, fc, probe), lineAt(uni_, fc, (probe * 4.0)))));
+        let mut e: f32 = (eAll
+            * (1.0
+                - max(
+                    solidAt(uni_, src_, fc, probe),
+                    lineAt(uni_, src_, fc, (probe * 4.0)),
+                )));
         let mut rowId: f32 = (floor((fc.y / clamp((uni_.resolution.y * 0.09), 10.0, 36.0))) + slot);
         let mut shift: f32 = ((((hash11(rowId) - 0.5) * min((uni_.resolution.x * 0.22), 140.0))
             * e)
             * step(0.4, hash11((rowId + 3.0))));
         let mut split: f32 = (clamp((uni_.resolution.y * 0.07), 3.0, 16.0) * e);
         let mut away: f32 = max(
-            solidAt(uni_, vec2((fc.x + shift), fc.y), probe),
-            lineAt(uni_, vec2((fc.x + shift), fc.y), (probe * 4.0)),
+            solidAt(uni_, src_, vec2((fc.x + shift), fc.y), probe),
+            lineAt(uni_, src_, vec2((fc.x + shift), fc.y), (probe * 4.0)),
         );
         shift = (shift * (1.0 - away));
         split = (split * (1.0 - away));
         let mut x: f32 = (fc.x + shift);
-        let mut cr: Vec4 = uni_.eval_content(vec2(clamp((x + split), 0.0, maxX), fc.y));
-        let mut cg: Vec4 = uni_.eval_content(vec2(clamp(x, 0.0, maxX), fc.y));
-        let mut cb: Vec4 = uni_.eval_content(vec2(clamp((x - split), 0.0, maxX), fc.y));
+        let mut cr: Vec4 = eval_content(src_, uni_, vec2(clamp((x + split), 0.0, maxX), fc.y));
+        let mut cg: Vec4 = eval_content(src_, uni_, vec2(clamp(x, 0.0, maxX), fc.y));
+        let mut cb: Vec4 = eval_content(src_, uni_, vec2(clamp((x - split), 0.0, maxX), fc.y));
         let mut a: f32 = max(cg.w, max(cr.w, cb.w));
         let mut rgb: Vec3 = vec3(cr.x, cg.y, cb.z);
         let mut crInk: f32 = smoothstep(0.55, 0.9, cr.w);
@@ -499,12 +499,16 @@ pub mod p_cyberpunk_component {
         let mut blockA: f32 = (smoothstep(
             0.55,
             0.9,
-            (uni_.eval_content(vec2(
-                clamp(centre.x, 0.0, maxX),
-                clamp(centre.y, 0.0, (uni_.resolution.y - 1.0)),
-            )))
+            (eval_content(
+                src_,
+                uni_,
+                vec2(
+                    clamp(centre.x, 0.0, maxX),
+                    clamp(centre.y, 0.0, (uni_.resolution.y - 1.0)),
+                ),
+            ))
             .w,
-        ) * (1.0 - solidAt(uni_, centre, (cell * 0.45))));
+        ) * (1.0 - solidAt(uni_, src_, centre, (cell * 0.45))));
         let mut inside: f32 = (step(abs((fract((x / cell)) - 0.5)), 0.46)
             * step(abs((fract((fc.y / cell)) - 0.5)), 0.46));
         let mut swap: f32 = ((step(pick, (eAll * 0.12)) * blockA) * inside);

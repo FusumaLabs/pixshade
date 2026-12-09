@@ -53,32 +53,32 @@ fn over(o: Vec4, below: Vec3) -> Vec3 {
 /// The effects of this theme.
 pub const SHADERS: &[Info] = &[
     Info::generator(
-        "mario_sky",
+        "mario_pixel_sky",
         "Pixel sky",
         F,
         "A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather",
-        mario_sky,
+        mario_pixel_sky,
     ),
     Info::generator(
-        "mario_sky_night",
+        "mario_pixel_sky_night",
         "Pixel sky (night)",
         F,
         "The same sky at night, with stars",
-        mario_sky_night,
+        mario_pixel_sky_night,
     ),
     Info::generator(
-        "mario_sky_rain",
+        "mario_pixel_sky_rain",
         "Pixel sky (rain)",
         F,
         "The same sky under rain",
-        mario_sky_rain,
+        mario_pixel_sky_rain,
     ),
     Info::post(
-        "mario_clouds",
+        "mario_pixel_clouds",
         "Pixel clouds",
         F,
         "Blocky clouds and the weather drifting in front of a scene",
-        mario_clouds,
+        mario_pixel_clouds,
     ),
     Info::post(
         "mario_runner",
@@ -90,7 +90,7 @@ pub const SHADERS: &[Info] = &[
 ];
 
 /// Pixel sky: A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather
-pub fn mario_sky(uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn mario_pixel_sky(uv: Vec2, c: &Ctx) -> Vec3 {
     let mut u = p_pixel_back::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
@@ -105,7 +105,7 @@ pub fn mario_sky(uv: Vec2, c: &Ctx) -> Vec3 {
 }
 
 /// Pixel sky (night): The same sky at night, with stars
-pub fn mario_sky_night(uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn mario_pixel_sky_night(uv: Vec2, c: &Ctx) -> Vec3 {
     let mut u = p_pixel_back::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
@@ -120,7 +120,7 @@ pub fn mario_sky_night(uv: Vec2, c: &Ctx) -> Vec3 {
 }
 
 /// Pixel sky (rain): The same sky under rain
-pub fn mario_sky_rain(uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn mario_pixel_sky_rain(uv: Vec2, c: &Ctx) -> Vec3 {
     let mut u = p_pixel_back::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
@@ -135,7 +135,7 @@ pub fn mario_sky_rain(uv: Vec2, c: &Ctx) -> Vec3 {
 }
 
 /// Pixel clouds: Blocky clouds and the weather drifting in front of a scene
-pub fn mario_clouds(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn mario_pixel_clouds(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
     let mut u = p_pixel_mid::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;

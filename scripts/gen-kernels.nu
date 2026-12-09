@@ -4,7 +4,7 @@
 # reads the same tables at run time, so there is nothing else to keep in step.
 
 # The shader files, in the order their entry points are written (stable, so a new shader adds lines and moves none).
-const MODS = [cyberpunk blade ghibli ghibli2 dmt material matrix retro retro2 pixel pixel2 nature fx extra ghostty th_agsl th_winter th_retroterminal th_noir th_matrix th_cyberpunk th_synthwave th_expedition th_lunar th_celestial th_dune th_moebius th_ghibli th_bladerunner th_turbotransform th_missions th_jedi th_supermario th_minecraft] # @themes:mods
+const MODS = [cyberpunk blade ghibli ghibli2 dmt material matrix retro retro2 pixel pixel2 nature fx extra ghostty th_agsl th_missions_tracks th_missions_sample th_winter th_retroterminal th_noir th_matrix th_cyberpunk th_synthwave th_expedition th_lunar th_celestial th_dune th_moebius th_ghibli th_bladerunner th_turbotransform th_missions th_jedi th_supermario th_minecraft] # @themes:mods
 
 # The `Info` rows of one shader file's text: kind (generator|post), id and function name.
 export def rows [text: string]: nothing -> table {

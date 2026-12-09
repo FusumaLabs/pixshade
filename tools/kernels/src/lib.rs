@@ -84,6 +84,10 @@ pub mod retro2;
 // @themes:mods
 #[path = "../../../src/shaders/th_agsl.rs"]
 pub mod th_agsl;
+#[path = "../../../src/shaders/th_missions_tracks.rs"]
+pub mod th_missions_tracks;
+#[path = "../../../src/shaders/th_missions_sample.rs"]
+pub mod th_missions_sample;
 #[path = "../../../src/shaders/th_winter.rs"]
 pub mod th_winter;
 #[path = "../../../src/shaders/th_retroterminal.rs"]

@@ -66,6 +66,20 @@ pub const SHADERS: &[Info] = &[
         "Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away",
         mission_title,
     ),
+    Info::generator(
+        "mission_s_lines",
+        "Mission S lines",
+        F,
+        "Silky red lines flow along the roof, belt and sill of the car, unite into the profile of a racing circuit, rise to its plan with a light racing round it and flow away again",
+        mission_s_lines,
+    ),
+    Info::generator(
+        "mission_s_lines_light",
+        "Mission S lines (light)",
+        F,
+        "The same lines on the light look",
+        mission_s_lines_light,
+    ),
 ];
 
 /// Mission S screen burn: Cards are burned away by a running light, tile by tile, and drawn again in lines
@@ -83,25 +97,59 @@ pub fn mission_screen(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
         );
         t += 1;
     }
-    let mut u = p_mission_screen::U::new(src);
+    let mut u = p_mission_screen::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.tint = hexc(0xD0202E);
     u.params = hexc(0xF1BCC0);
     u.rects = tiles;
-    u.params3 = vec4(c.time % 30.0, 6.0, 14.0, 0.0);
-    let o = p_mission_screen::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    u.params3 = vec4(c.time % 26.0, 6.0, 14.0, 0.0);
+    let o = p_mission_screen::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x0B0708))
 }
 
 /// Mission S title: Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away
 pub fn mission_title(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_mission_title::U::new(src);
+    let mut u = p_mission_title::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xF4F2F2);
     u.tint2 = hexc(0xD0202E);
     u.params = hexc(0xEA9BA1);
-    let o = p_mission_title::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_mission_title::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    over(o, hex3(0x0B0708))
+}
+
+/// Mission S lines: Silky red lines flow along the roof, belt and sill of the car, unite into the profile of a racing circuit, rise to its plan with a light racing round it and flow away again
+pub fn mission_s_lines(uv: Vec2, c: &Ctx) -> Vec3 {
+    let m = super::th_missions_sample::sample(c.time);
+    let mut u = p_mission_s::U::new();
+    u.resolution = vec2(c.w as f32, c.h as f32);
+    u.time = c.time;
+    u.intensity = c.intensity;
+    u.params = vec4(1.0, 0.0, 0.0, 0.0);
+    u.pts = m.pts;
+    u.ext = m.ext;
+    u.st = m.st;
+    u.sd = m.sd;
+    u.rv = m.rv;
+    let o = p_mission_s::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    over(o, hex3(0x0B0708))
+}
+
+/// Mission S lines (light): The same lines on the light look
+pub fn mission_s_lines_light(uv: Vec2, c: &Ctx) -> Vec3 {
+    let m = super::th_missions_sample::sample(c.time);
+    let mut u = p_mission_s::U::new();
+    u.resolution = vec2(c.w as f32, c.h as f32);
+    u.time = c.time;
+    u.intensity = c.intensity;
+    u.params = vec4(0.0, 0.0, 0.0, 0.0);
+    u.pts = m.pts;
+    u.ext = m.ext;
+    u.st = m.st;
+    u.sd = m.sd;
+    u.rv = m.rv;
+    let o = p_mission_s::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x0B0708))
 }
 
@@ -110,17 +158,16 @@ pub mod p_mission_screen {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub params2: Vec4,
         pub params3: Vec4,
         pub rects: [Vec4; 12],
         pub resolution: Vec2,
         pub tint: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 params2: Vec4::splat(0.0),
@@ -128,16 +175,15 @@ pub mod p_mission_screen {
                 rects: [Vec4::splat(0.0); 12],
                 resolution: Vec2::splat(0.0),
                 tint: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut q: Vec2 = fc;
         let mut d: Vec2 = (fc - vec2(uni_.params2.x, uni_.params2.y));
         let mut r: f32 = (length(d) / uni_.resolution.y);
@@ -198,7 +244,7 @@ pub mod p_mission_screen {
         q = (q
             + ((((vec2(hz, (hz * 0.7)) * exp(((-abs(best)) / 26.0))) * found) * present)
                 * (0.3 + min(light, 1.0))));
-        let mut c: Vec4 = uni_.eval_content(q);
+        let mut c: Vec4 = eval_content(src_, uni_, q);
         let mut a: f32 = c.w;
         let mut red: Vec3 = vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z);
         let mut hot: Vec3 = vec3(uni_.params.x, uni_.params.y, uni_.params.z);
@@ -225,32 +271,30 @@ pub mod p_mission_title {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn letterJitter(uni_: &U<'_>, mut x: f32, mut cellW: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn letterJitter(uni_: &U, src_: &Frame, mut x: f32, mut cellW: f32) -> f32 {
         let mut c: f32 = (x / cellW);
         let mut f: f32 = fract(c);
         return mix(
@@ -260,19 +304,19 @@ pub mod p_mission_title {
         );
     }
 
-    pub fn beamAt(uni_: &U<'_>, mut vy: f32, mut ys: f32) -> f32 {
+    pub fn beamAt(uni_: &U, src_: &Frame, mut vy: f32, mut ys: f32) -> f32 {
         let mut on: f32 = (step(0.001, ys) * step(ys, 0.999));
         let mut d: f32 = (vy - ys);
         return (exp((((-d) * d) / 0.0028)) * on);
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut vy: f32 = (fc.y / uni_.resolution.y);
         let mut ux: f32 = (fc.x / uni_.resolution.x);
         let mut p: Vec2 = vec2((fc.x + (((vy - 0.5) * uni_.resolution.y) * 0.18)), fc.y);
-        let mut a: f32 = (uni_.eval_content(p)).w;
+        let mut a: f32 = (eval_content(src_, uni_, p)).w;
         let mut cyc: f32 = modulo(uni_.time, 9.0);
-        let mut jit: f32 = (0.2 * letterJitter(uni_, p.x, (uni_.resolution.y * 0.55)));
+        let mut jit: f32 = (0.2 * letterJitter(uni_, src_, p.x, (uni_.resolution.y * 0.55)));
         let mut ysF: f32 = clamp(((((cyc - 0.25) - (ux * 1.5)) - jit) / 0.75), 0.0, 1.0);
         let mut ysV: f32 = clamp(((((cyc - 6.2) - (ux * 1.5)) - jit) / 0.75), 0.0, 1.0);
         let mut vis: f32 = (smoothstep(0.0, 0.02, (ysF - vy)) * smoothstep(0.0, 0.02, (vy - ysV)));
@@ -281,16 +325,16 @@ pub mod p_mission_title {
             a,
             max(
                 max(
-                    (uni_.eval_content((p + vec2(w, 0.0)))).w,
-                    (uni_.eval_content((p - vec2(w, 0.0)))).w,
+                    (eval_content(src_, uni_, (p + vec2(w, 0.0)))).w,
+                    (eval_content(src_, uni_, (p - vec2(w, 0.0)))).w,
                 ),
                 (max(
-                    (uni_.eval_content((p + vec2((2.0 * w), 0.0)))).w,
-                    (uni_.eval_content((p - vec2((2.0 * w), 0.0)))).w,
+                    (eval_content(src_, uni_, (p + vec2((2.0 * w), 0.0)))).w,
+                    (eval_content(src_, uni_, (p - vec2((2.0 * w), 0.0)))).w,
                 ) * 0.6),
             ),
         );
-        let mut beam: f32 = (beamAt(uni_, vy, ysF) + beamAt(uni_, vy, ysV));
+        let mut beam: f32 = (beamAt(uni_, src_, vy, ysF) + beamAt(uni_, src_, vy, ysV));
         let mut wideBeam: f32 =
             (((exp((((-(vy - ysF)) * (vy - ysF)) / 0.012)) * step(0.001, ysF)) * step(ysF, 0.999))
                 + ((exp((((-(vy - ysV)) * (vy - ysV)) / 0.012)) * step(0.001, ysV))
@@ -304,7 +348,8 @@ pub mod p_mission_title {
         let mut body: Vec3 = mix(letters, hot, Vec3::splat(clamp(heat, 0.0, 1.0)));
         let mut rgb: Vec3 = (body * al);
         let mut edge: f32 =
-            ((((uni_.eval_content((p + vec2(0.0, (uni_.resolution.y * 0.035))))).w * (1.0 - a))
+            ((((eval_content(src_, uni_, (p + vec2(0.0, (uni_.resolution.y * 0.035))))).w
+                * (1.0 - a))
                 * vis)
                 * 0.3);
         rgb = (rgb + (red * edge));
@@ -324,5 +369,497 @@ pub mod p_mission_title {
         rgb = (rgb + (red * shim));
         let mut outA: f32 = clamp((((al + edge) + laser) + bloom), 0.0, 1.0);
         return vec4(rgb.x, rgb.y, rgb.z, outA);
+    }
+}
+
+pub mod p_mission_s {
+    use super::super::th_agsl::*;
+    use crate::math::glsl::*;
+    use crate::math::{Vec2, Vec3, vec2, vec3};
+    pub struct U {
+        pub ext: Vec2,
+        pub intensity: f32,
+        pub params: Vec4,
+        pub params2: Vec4,
+        pub pts: [Vec2; 97],
+        pub resolution: Vec2,
+        pub rv: Vec4,
+        pub sd: Vec4,
+        pub st: Vec4,
+        pub time: f32,
+    }
+    impl U {
+        pub fn new() -> Self {
+            Self {
+                ext: Vec2::splat(0.0),
+                intensity: 0.0,
+                params: Vec4::splat(0.0),
+                params2: Vec4::splat(0.0),
+                pts: [Vec2::splat(0.0); 97],
+                resolution: Vec2::splat(0.0),
+                rv: Vec4::splat(0.0),
+                sd: Vec4::splat(0.0),
+                st: Vec4::splat(0.0),
+                time: 0.0,
+            }
+        }
+    }
+    pub fn cr(uni_: &U, mut p0: f32, mut p1: f32, mut p2: f32, mut p3: f32, mut t: f32) -> f32 {
+        return (0.5
+            * ((((2.0 * p1) + (((-p0) + p2) * t))
+                + ((((((2.0 * p0) - (5.0 * p1)) + (4.0 * p2)) - p3) * t) * t))
+                + (((((((-p0) + (3.0 * p1)) - (3.0 * p2)) + p3) * t) * t) * t)));
+    }
+
+    pub fn roofY(uni_: &U, mut u: f32) -> f32 {
+        let mut s: f32 = (clamp(u, 0.0, 0.9999) * 19.0);
+        let mut i: f32 = floor(s);
+        let mut t: f32 = (s - i);
+        if (i < 0.5) {
+            return cr(uni_, 0.6749, 0.6749, 0.6244, 0.5796, t);
+        }
+        if (i < 1.5) {
+            return cr(uni_, 0.6749, 0.6244, 0.5796, 0.5561, t);
+        }
+        if (i < 2.5) {
+            return cr(uni_, 0.6244, 0.5796, 0.5561, 0.5453, t);
+        }
+        if (i < 3.5) {
+            return cr(uni_, 0.5796, 0.5561, 0.5453, 0.5356, t);
+        }
+        if (i < 4.5) {
+            return cr(uni_, 0.5561, 0.5453, 0.5356, 0.5238, t);
+        }
+        if (i < 5.5) {
+            return cr(uni_, 0.5453, 0.5356, 0.5238, 0.4933, t);
+        }
+        if (i < 6.5) {
+            return cr(uni_, 0.5356, 0.5238, 0.4933, 0.4411, t);
+        }
+        if (i < 7.5) {
+            return cr(uni_, 0.5238, 0.4933, 0.4411, 0.4192, t);
+        }
+        if (i < 8.5) {
+            return cr(uni_, 0.4933, 0.4411, 0.4192, 0.4136, t);
+        }
+        if (i < 9.5) {
+            return cr(uni_, 0.4411, 0.4192, 0.4136, 0.4143, t);
+        }
+        if (i < 10.5) {
+            return cr(uni_, 0.4192, 0.4136, 0.4143, 0.42, t);
+        }
+        if (i < 11.5) {
+            return cr(uni_, 0.4136, 0.4143, 0.42, 0.4372, t);
+        }
+        if (i < 12.5) {
+            return cr(uni_, 0.4143, 0.42, 0.4372, 0.4527, t);
+        }
+        if (i < 13.5) {
+            return cr(uni_, 0.42, 0.4372, 0.4527, 0.4686, t);
+        }
+        if (i < 14.5) {
+            return cr(uni_, 0.4372, 0.4527, 0.4686, 0.4864, t);
+        }
+        if (i < 15.5) {
+            return cr(uni_, 0.4527, 0.4686, 0.4864, 0.4997, t);
+        }
+        if (i < 16.5) {
+            return cr(uni_, 0.4686, 0.4864, 0.4997, 0.5079, t);
+        }
+        if (i < 17.5) {
+            return cr(uni_, 0.4864, 0.4997, 0.5079, 0.5369, t);
+        }
+        if (i < 18.5) {
+            return cr(uni_, 0.4997, 0.5079, 0.5369, 0.5369, t);
+        }
+        return 0.5369;
+    }
+
+    pub fn beltY(uni_: &U, mut u: f32) -> f32 {
+        let mut s: f32 = (clamp(u, 0.0, 0.9999) * 19.0);
+        let mut i: f32 = floor(s);
+        let mut t: f32 = (s - i);
+        if (i < 0.5) {
+            return cr(uni_, 0.6749, 0.6749, 0.637, 0.6166, t);
+        }
+        if (i < 1.5) {
+            return cr(uni_, 0.6749, 0.637, 0.6166, 0.609, t);
+        }
+        if (i < 2.5) {
+            return cr(uni_, 0.637, 0.6166, 0.609, 0.6057, t);
+        }
+        if (i < 3.5) {
+            return cr(uni_, 0.6166, 0.609, 0.6057, 0.5971, t);
+        }
+        if (i < 4.5) {
+            return cr(uni_, 0.609, 0.6057, 0.5971, 0.5847, t);
+        }
+        if (i < 5.5) {
+            return cr(uni_, 0.6057, 0.5971, 0.5847, 0.5705, t);
+        }
+        if (i < 6.5) {
+            return cr(uni_, 0.5971, 0.5847, 0.5705, 0.5559, t);
+        }
+        if (i < 7.5) {
+            return cr(uni_, 0.5847, 0.5705, 0.5559, 0.5488, t);
+        }
+        if (i < 8.5) {
+            return cr(uni_, 0.5705, 0.5559, 0.5488, 0.5441, t);
+        }
+        if (i < 9.5) {
+            return cr(uni_, 0.5559, 0.5488, 0.5441, 0.5419, t);
+        }
+        if (i < 10.5) {
+            return cr(uni_, 0.5488, 0.5441, 0.5419, 0.5579, t);
+        }
+        if (i < 11.5) {
+            return cr(uni_, 0.5441, 0.5419, 0.5579, 0.5658, t);
+        }
+        if (i < 12.5) {
+            return cr(uni_, 0.5419, 0.5579, 0.5658, 0.5724, t);
+        }
+        if (i < 13.5) {
+            return cr(uni_, 0.5579, 0.5658, 0.5724, 0.5769, t);
+        }
+        if (i < 14.5) {
+            return cr(uni_, 0.5658, 0.5724, 0.5769, 0.5765, t);
+        }
+        if (i < 15.5) {
+            return cr(uni_, 0.5724, 0.5769, 0.5765, 0.5737, t);
+        }
+        if (i < 16.5) {
+            return cr(uni_, 0.5769, 0.5765, 0.5737, 0.5698, t);
+        }
+        if (i < 17.5) {
+            return cr(uni_, 0.5765, 0.5737, 0.5698, 0.5788, t);
+        }
+        if (i < 18.5) {
+            return cr(uni_, 0.5737, 0.5698, 0.5788, 0.5788, t);
+        }
+        return 0.5788;
+    }
+
+    pub fn sillY(uni_: &U, mut u: f32) -> f32 {
+        let mut s: f32 = (clamp(u, 0.0, 0.9999) * 19.0);
+        let mut i: f32 = floor(s);
+        let mut t: f32 = (s - i);
+        if (i < 0.5) {
+            return cr(uni_, 0.7266, 0.7266, 0.7342, 0.7391, t);
+        }
+        if (i < 1.5) {
+            return cr(uni_, 0.7266, 0.7342, 0.7391, 0.7372, t);
+        }
+        if (i < 2.5) {
+            return cr(uni_, 0.7342, 0.7391, 0.7372, 0.7294, t);
+        }
+        if (i < 3.5) {
+            return cr(uni_, 0.7391, 0.7372, 0.7294, 0.7198, t);
+        }
+        if (i < 4.5) {
+            return cr(uni_, 0.7372, 0.7294, 0.7198, 0.7111, t);
+        }
+        if (i < 5.5) {
+            return cr(uni_, 0.7294, 0.7198, 0.7111, 0.7055, t);
+        }
+        if (i < 6.5) {
+            return cr(uni_, 0.7198, 0.7111, 0.7055, 0.7024, t);
+        }
+        if (i < 7.5) {
+            return cr(uni_, 0.7111, 0.7055, 0.7024, 0.7016, t);
+        }
+        if (i < 8.5) {
+            return cr(uni_, 0.7055, 0.7024, 0.7016, 0.7024, t);
+        }
+        if (i < 9.5) {
+            return cr(uni_, 0.7024, 0.7016, 0.7024, 0.7043, t);
+        }
+        if (i < 10.5) {
+            return cr(uni_, 0.7016, 0.7024, 0.7043, 0.7071, t);
+        }
+        if (i < 11.5) {
+            return cr(uni_, 0.7024, 0.7043, 0.7071, 0.7109, t);
+        }
+        if (i < 12.5) {
+            return cr(uni_, 0.7043, 0.7071, 0.7109, 0.7191, t);
+        }
+        if (i < 13.5) {
+            return cr(uni_, 0.7071, 0.7109, 0.7191, 0.7392, t);
+        }
+        if (i < 14.5) {
+            return cr(uni_, 0.7109, 0.7191, 0.7392, 0.7367, t);
+        }
+        if (i < 15.5) {
+            return cr(uni_, 0.7191, 0.7392, 0.7367, 0.7305, t);
+        }
+        if (i < 16.5) {
+            return cr(uni_, 0.7392, 0.7367, 0.7305, 0.7183, t);
+        }
+        if (i < 17.5) {
+            return cr(uni_, 0.7367, 0.7305, 0.7183, 0.6958, t);
+        }
+        if (i < 18.5) {
+            return cr(uni_, 0.7305, 0.7183, 0.6958, 0.6958, t);
+        }
+        return 0.6958;
+    }
+
+    pub fn ribbon(uni_: &U, mut x: f32, mut seed: f32) -> Vec2 {
+        let mut t: f32 = uni_.time;
+        let mut centre: f32 = ((0.22 * sin((((x * 2.3) + seed) + (t * 0.15))))
+            + (0.08 * sin((((x * 4.1) - (seed * 2.0)) - (t * 0.11)))));
+        let mut twist: f32 =
+            ((((x * 4.2) + (seed * 3.0)) + (t * 0.14)) + (0.8 * sin(((x * 1.7) - (t * 0.08)))));
+        return vec2(centre, twist);
+    }
+
+    pub fn lineCover(uni_: &U, mut py: f32, mut y: f32, mut thick: f32) -> f32 {
+        let mut d: f32 = abs((py - (y * uni_.resolution.y)));
+        return (1.0 - smoothstep(thick, (thick * 2.2), d));
+    }
+
+    pub fn hillAt(uni_: &U, mut x: f32, mut s: f32) -> f32 {
+        return (((0.34 * sin((((1.7 * x) + s) - (uni_.time * 0.25))))
+            + (0.20 * sin((((3.1 * x) + (s * 2.0)) - (uni_.time * 0.5)))))
+            + (0.10 * sin((((5.2 * x) - (uni_.time * 0.8)) + s))));
+    }
+
+    pub fn main_(uni_: &U, mut fc: Vec2) -> Vec4 {
+        let mut wd: Vec2 = (fc - vec2(uni_.params2.x, uni_.params2.y));
+        let mut wr: f32 = (length(wd) / uni_.resolution.y);
+        let mut wdir: Vec2 = (wd / max(length(wd), 1.0));
+        let mut wring: f32 = (sin(((wr * 34.0) - (uni_.params2.w * 8.0)))
+            * exp((((-wr) * 5.0) - (uni_.params2.w * 0.7))));
+        let mut wsw: f32 = exp((((-wr) * wr) * 9.0));
+        fc = (fc
+            - ((wdir * ((wring * 9.0) + (((wsw * wr) * uni_.resolution.y) * 0.22)))
+                * uni_.params2.z));
+        let mut uv: Vec2 = (fc / uni_.resolution);
+        let mut asp: f32 = (uni_.resolution.x / uni_.resolution.y);
+        let mut p: Vec2 = ((vec2(fc.x, (uni_.resolution.y - fc.y)) - (0.5 * uni_.resolution))
+            / uni_.resolution.y);
+        let mut night: f32 = uni_.params.x;
+        let mut bg: Vec3 = mix(
+            vec3(0.93, 0.925, 0.925),
+            vec3(0.045, 0.028, 0.032),
+            Vec3::splat(night),
+        );
+        let mut glow: f32 = pow(clamp((1.0 - uv.y), 0.0, 1.0), 2.0);
+        bg = mix(
+            bg,
+            mix(
+                vec3(0.95, 0.8, 0.81),
+                vec3(0.36, 0.09, 0.11),
+                Vec3::splat(night),
+            ),
+            Vec3::splat((glow * 0.85)),
+        );
+        let mut red: Vec3 = mix(
+            vec3(0.82, 0.1, 0.17),
+            vec3(0.95, 0.16, 0.22),
+            Vec3::splat(night),
+        );
+        let mut hi: Vec3 = mix(
+            vec3(1.0, 0.5, 0.52),
+            vec3(1.0, 0.8, 0.8),
+            Vec3::splat(night),
+        );
+        let mut t: f32 = uni_.time;
+        let mut px: f32 = 1.2;
+        let mut unite: f32 = uni_.st.x;
+        let mut loopMix: f32 = uni_.st.y;
+        let mut chaos: f32 = uni_.st.z;
+        let mut gap: f32 = uni_.st.w;
+        let mut add: Vec3 = Vec3::splat(0.0);
+        let mut cover: f32 = 0.0;
+        let mut sc: f32 = min(
+            (0.40 / max(uni_.ext.y, 0.2)),
+            (((0.5 * asp) - 0.025) / max(uni_.ext.x, 0.2)),
+        );
+        let mut py: f32 = fc.y;
+        if (loopMix < 1.0) {
+            let mut xq: f32 = (p.x / sc);
+            let mut hh: f32 = mix(
+                hillAt(uni_, xq, uni_.sd.x),
+                hillAt(uni_, xq, uni_.sd.y),
+                uni_.sd.z,
+            );
+            let mut trackY: f32 = (0.5 - (0.05 + (hh * sc)));
+            let mut gU: f32 = 0.0075;
+            let mut u: f32 = ((uv.x + 0.02) / 1.04);
+            let mut roof: f32 = (0.18 + ((roofY(uni_, u) - 0.413) * 0.9));
+            let mut belt: f32 = (0.18 + ((beltY(uni_, u) - 0.413) * 0.9));
+            let mut sill: f32 = (0.18 + ((sillY(uni_, u) - 0.413) * 0.9));
+            let mut fAdd: Vec3 = Vec3::splat(0.0);
+            let mut fCover: f32 = 0.0;
+            for k in 0..16 {
+                let mut kf: f32 = (k as f32);
+                let mut g: f32 = (0.0125 * (1.0 + (0.18 * sin(((t * 0.4) + (kf * 0.35))))));
+                let mut y: f32 = (((roof - (g * (kf + ((0.024 * kf) * kf))))
+                    - ((0.0035 * kf) * sin((((u * 5.5) - (t * 0.55)) + (kf * 0.45)))))
+                    - (((chaos * 0.006) * kf) * sin((((u * 3.0) - (t * 1.1)) + (kf * 0.9)))));
+                y = mix(y, (trackY - (gU * kf)), unite);
+                let mut near: f32 = (1.0 / (1.0 + (kf * 0.11)));
+                let mut a: f32 = ((lineCover(uni_, py, y, (px * (0.7 + near))) * near)
+                    * (1.0 - (unite * smoothstep(2.2, 3.2, kf))));
+                fAdd = (fAdd + (mix(red, hi, Vec3::splat(((near * near) * 0.6))) * a));
+                fCover = (fCover + a);
+            }
+            for k in 0..6 {
+                let mut kf: f32 = (k as f32);
+                let mut y: f32 = (((belt + (0.009 * kf))
+                    + ((0.0016 * kf) * sin((((u * 7.0) - (t * 0.6)) + kf))))
+                    + (((chaos * 0.004) * kf) * sin((((u * 4.0) - (t * 0.9)) + kf))));
+                y = mix(y, (trackY + (gU * kf)), unite);
+                let mut near: f32 = (1.0 / (1.0 + (kf * 0.2)));
+                let mut a: f32 = (((lineCover(uni_, py, y, (px * 0.9)) * near) * 0.8)
+                    * (1.0 - (unite * smoothstep(2.2, 3.2, kf))));
+                fAdd = (fAdd + (mix(red, hi, Vec3::splat(0.3)) * a));
+                fCover = (fCover + a);
+            }
+            for k in 0..12 {
+                let mut kf: f32 = (k as f32);
+                let mut y: f32 = (((sill + ((0.014 * kf) * (1.0 + (0.02 * kf))))
+                    + ((0.004 * kf) * sin((((u * 4.0) + (t * 0.5)) - (kf * 0.5)))))
+                    + (((chaos * 0.006) * kf) * sin((((u * 2.5) + (t * 0.8)) + (kf * 0.7)))));
+                y = mix(y, (trackY + (gU * (kf + 6.0))), unite);
+                let mut a: f32 =
+                    (((lineCover(uni_, py, y, (px * (0.6 + (1.0 / (1.0 + (kf * 0.16))))))
+                        / (1.0 + (kf * 0.16)))
+                        * 0.9)
+                        * (1.0 - (unite * smoothstep(2.2, 3.2, (kf + 6.0)))));
+                fAdd = (fAdd + (red * a));
+                fCover = (fCover + a);
+            }
+            let mut ca: f32 = cos(0.62);
+            let mut sa: f32 = sin(0.62);
+            let mut q: Vec2 = vec2(((p.x * ca) + (p.y * sa)), (((-p.x) * sa) + (p.y * ca)));
+            let mut rb: Vec2 = ribbon(uni_, q.x, 0.4);
+            for i in 0..22 {
+                let mut w: f32 = ((((i as f32) / 21.0) * 2.0) - 1.0);
+                let mut depth: f32 = (w * sin(rb.y));
+                let mut y: f32 =
+                    (rb.x + (((w * 0.42) * (0.6 + (0.4 * cos(rb.y)))) / (1.0 - (depth * 0.35))));
+                let mut d: f32 = abs((q.y - y));
+                let mut front: f32 = ((depth * 0.5) + 0.5);
+                let mut thick: f32 = ((0.8 + (1.4 * front)) / uni_.resolution.y);
+                let mut a: f32 = ((((1.0 - smoothstep(thick, (thick * 2.2), d))
+                    * (0.1 + (0.3 * front)))
+                    * (1.0 - smoothstep(0.9, 1.9, abs(q.x))))
+                    * (1.0 - unite));
+                fAdd = (fAdd + (mix(red, hi, Vec3::splat((front * 0.5))) * a));
+                fCover = (fCover + a);
+            }
+            let mut dpxT: f32 = abs((py - (trackY * uni_.resolution.y)));
+            let mut coreF: f32 = (((1.0 - smoothstep((px * 1.6), (px * 3.2), dpxT)) * unite) * 0.8);
+            fAdd = (fAdd + (mix(red, hi, Vec3::splat(0.5)) * coreF));
+            fCover = (fCover + coreF);
+            add = (add + (fAdd * (1.0 - loopMix)));
+            cover = (cover + (fCover * (1.0 - loopMix)));
+        }
+        if (loopMix > 0.0) {
+            let mut q: Vec2 = ((p - vec2(0.0, 0.05)) / sc);
+            let mut best: f32 = 1.0e9;
+            let mut bs: f32 = 0.0;
+            for i in 0..96 {
+                let mut a: Vec2 = uni_.pts[i as usize];
+                let mut ba: Vec2 = (uni_.pts[(i + 1) as usize] - a);
+                let mut pa: Vec2 = (q - a);
+                let mut h: f32 = clamp((dot(pa, ba) / max(dot(ba, ba), 1.0e-6)), 0.0, 1.0);
+                let mut dv: Vec2 = (pa - (ba * h));
+                let mut d: f32 = dot(dv, dv);
+                if (d < best) {
+                    best = d;
+                    bs = (((i as f32) + h) / 96.0);
+                }
+            }
+            let mut ad: f32 = (sqrt(best) * sc);
+            let mut rev: f32 = uni_.rv.x;
+            let mut pre: f32 = uni_.rv.y;
+            let mut drawn: f32 = smoothstep(rev, (rev - 0.03), bs);
+            let mut hazeAmt: f32 =
+                (((loopMix * unite) * drawn) * exp((((-ad) * uni_.resolution.y) * 0.012)));
+            ad = (ad
+                + ((((vnoise(vec2((bs * 70.0), ((t * 2.2) + (ad * 90.0)))) - 0.5) * 7.0)
+                    / uni_.resolution.y)
+                    * hazeAmt));
+            let mut ghost: f32 = mix(1.0, mix(0.28, 1.0, drawn), pre);
+            let mut along: f32 = (bs - rev);
+            let mut headCore: f32 = (exp((((-along) * along) * 26000.0)) * uni_.rv.z);
+            let mut headBar: f32 = (headCore
+                * ((exp((((-ad) * uni_.resolution.y) * 0.03)) * 0.8)
+                    + (exp((((-ad) * uni_.resolution.y) * 0.22)) * 1.6)));
+            let mut cool: f32 = (((step(bs, rev) * exp(((-max((rev - bs), 0.0)) * 9.0)))
+                * uni_.rv.z)
+                * exp((((-ad) * uni_.resolution.y) * 0.05)));
+            let mut b1: f32 = fract(((t * 0.055) - bs));
+            let mut trail: f32 = (exp(((-b1) * 18.0)) * uni_.sd.w);
+            let mut d1: f32 = abs((fract(((bs - (t * 0.055)) + 0.5)) - 0.5));
+            let mut head: f32 = (exp((((-d1) * d1) * 30000.0)) * uni_.sd.w);
+            let mut kf: f32 = (ad / gap);
+            let mut kc: f32 = floor(((kf / (1.0 + (0.024 * kf))) + 0.5));
+            let mut lAdd: Vec3 = Vec3::splat(0.0);
+            let mut lCover: f32 = 0.0;
+            {
+                let mut j: i32 = (-2);
+                let mut first = true;
+                loop {
+                    if !first {
+                        j = (j + 1);
+                    }
+                    first = false;
+                    if !(j <= 2) {
+                        break;
+                    }
+                    let mut k: f32 = (kc + (j as f32));
+                    if ((k < 0.0) || (k > 17.0)) {
+                        continue;
+                    }
+                    let mut breath: f32 = (1.0 + (0.18 * sin(((t * 0.4) + (k * 0.35)))));
+                    let mut off: f32 = ((gap * (k + ((0.024 * k) * k))) * breath);
+                    let mut near: f32 = (1.0 / (1.0 + (k * 0.11)));
+                    let mut dpx: f32 = (abs((ad - off)) * uni_.resolution.y);
+                    let mut centre: f32 = (if (k < 0.5) { 1.0 } else { 0.0 });
+                    let mut thick: f32 = ((px * (0.7 + near)) + (((unite * centre) * px) * 1.2));
+                    let mut e: f32 = ((((1.0 - smoothstep(thick, (thick * 2.2), dpx)) * near)
+                        * (1.0 - (unite * smoothstep(2.2, 3.2, k))))
+                        * (1.0 - ((0.45 * unite) * (1.0 - centre))));
+                    let mut lc: Vec3 = mix(
+                        red,
+                        hi,
+                        Vec3::splat(
+                            (((near * near) * 0.6) + (((0.5 * unite) * centre) * (0.3 + trail))),
+                        ),
+                    );
+                    lAdd = (lAdd + ((lc * e) * (1.0 + (trail * centre))));
+                    lCover = (lCover + e);
+                }
+            }
+            let mut glowC: f32 = ((((exp((((-ad) * uni_.resolution.y) * 0.07)) * 0.5)
+                + (exp((((-ad) * uni_.resolution.y) * 0.015)) * 0.14))
+                * trail)
+                + ((exp((((-ad) * uni_.resolution.y) * 0.12)) * 0.3) * head));
+            lAdd = (lAdd + (mix(red, hi, Vec3::splat(0.5)) * glowC));
+            let mut spot: f32 = (head
+                * ((exp((((-ad) * uni_.resolution.y) * 0.18)) * 1.4)
+                    + (exp((((-ad) * uni_.resolution.y) * 0.05)) * 0.35)));
+            lAdd = (lAdd + (mix(hi, Vec3::splat(1.0), Vec3::splat(0.6)) * spot));
+            lCover = (lCover + spot);
+            lCover = (lCover + glowC);
+            lAdd = (lAdd * ghost);
+            lCover = (lCover * ghost);
+            lAdd =
+                (lAdd + (mix(hi, Vec3::splat(1.0), Vec3::splat(0.75)) * (headBar + (cool * 0.7))));
+            lCover = (lCover + (headBar + (cool * 0.7)));
+            add = (add + (lAdd * loopMix));
+            cover = (cover + (lCover * loopMix));
+        }
+        let mut darkCol: Vec3 = (bg + ((add * uni_.intensity) * 0.85));
+        let mut lightCol: Vec3 = mix(bg, red, Vec3::splat(clamp((cover * 0.55), 0.0, 0.8)));
+        let mut col: Vec3 = clamp(
+            mix(lightCol, darkCol, Vec3::splat(night)),
+            Vec3::splat(0.0),
+            Vec3::splat(1.0),
+        );
+        return vec4(col.x, col.y, col.z, 1.0);
     }
 }

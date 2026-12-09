@@ -126,14 +126,14 @@ pub fn expedition_petals_front(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Gommage: Whatever is on screen crumbles into petals and blows away, then returns
 pub fn expedition_gommage(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_gommage_body::U::new(src);
+    let mut u = p_gommage_body::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0xB3262E);
     u.tint2 = hexc(0xF2C6C6);
     u.params = hexc(0xC9A86A);
     u.params2 = vec4(0.0, 0.0, 0.0, 0.0);
-    let o = p_gommage_body::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_gommage_body::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x1D1917))
 }
 
@@ -814,17 +814,16 @@ pub mod p_gommage_body {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub params2: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 params2: Vec4::splat(0.0),
@@ -832,16 +831,15 @@ pub mod p_gommage_body {
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn petalShape(uni_: &U<'_>, mut q: Vec2, mut flip: f32, mut soft: f32) -> Vec2 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn petalShape(uni_: &U, src_: &Frame, mut q: Vec2, mut flip: f32, mut soft: f32) -> Vec2 {
         q.y = (q.y / flip);
         q.y = (q.y - ((0.32 * q.x) * q.x));
         let mut u: f32 = ((q.x * 0.5) + 0.5);
@@ -855,7 +853,7 @@ pub mod p_gommage_body {
         return vec2(m, vein);
     }
 
-    pub fn petalKind(uni_: &U<'_>, mut k: f32, mut gust: f32) -> f32 {
+    pub fn petalKind(uni_: &U, src_: &Frame, mut k: f32, mut gust: f32) -> f32 {
         if (((gust > 0.5) && (k > 0.55)) && (k < 0.8)) {
             return 3.0;
         }
@@ -874,7 +872,7 @@ pub mod p_gommage_body {
         return 4.0;
     }
 
-    pub fn petalColour(uni_: &U<'_>, mut kind: f32) -> Vec3 {
+    pub fn petalColour(uni_: &U, src_: &Frame, mut kind: f32) -> Vec3 {
         if (kind < 0.5) {
             return vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z);
         }
@@ -894,7 +892,7 @@ pub mod p_gommage_body {
         );
     }
 
-    pub fn windPush(uni_: &U<'_>, mut uv: Vec2, mut depth: f32) -> Vec2 {
+    pub fn windPush(uni_: &U, src_: &Frame, mut uv: Vec2, mut depth: f32) -> Vec2 {
         let mut d: Vec2 = (uv - (vec2(uni_.params.x, uni_.params.y) / uni_.resolution.y));
         let mut r2: f32 = dot(d, d);
         let mut r: f32 = sqrt(r2);
@@ -906,7 +904,7 @@ pub mod p_gommage_body {
         return ((((d * swell) * 0.4) + ((dir * ring) * uni_.params.z)) * depth);
     }
 
-    pub fn smoke(uni_: &U<'_>, mut uv: Vec2) -> Vec4 {
+    pub fn smoke(uni_: &U, src_: &Frame, mut uv: Vec2) -> Vec4 {
         let mut q: Vec2 = ((uv * 1.6) + vec2((uni_.time * 0.012), ((-uni_.time) * 0.008)));
         let mut warp: f32 = vnoise(((q * 1.3) + (uni_.time * 0.02)));
         let mut n: f32 = ((0.65 * vnoise(((q * 2.0) + (warp * 1.7))))
@@ -921,7 +919,8 @@ pub mod p_gommage_body {
     }
 
     pub fn petalCell(
-        uni_: &U<'_>,
+        uni_: &U,
+        src_: &Frame,
         mut p: Vec2,
         mut seed: f32,
         mut dens: f32,
@@ -949,12 +948,13 @@ pub mod p_gommage_body {
         let mut flip: f32 = max(abs(cos(((uni_.time * (1.2 + h2)) + (h * 30.0)))), 0.2);
         let mut pv: Vec2 = petalShape(
             uni_,
+            src_,
             (rotate2((f - centre), ang) / (0.2 + (0.1 * h2))),
             flip,
             soft,
         );
-        let mut kind: f32 = petalKind(uni_, hash21(((id + seed) + 11.0)), gust);
-        let mut col: Vec3 = petalColour(uni_, kind);
+        let mut kind: f32 = petalKind(uni_, src_, hash21(((id + seed) + 11.0)), gust);
+        let mut col: Vec3 = petalColour(uni_, src_, kind);
         col = mix(
             col,
             ((col * 1.3) + Vec3::splat(0.08)),
@@ -1002,7 +1002,8 @@ pub mod p_gommage_body {
     }
 
     pub fn field(
-        uni_: &U<'_>,
+        uni_: &U,
+        src_: &Frame,
         mut uv: Vec2,
         mut scale: f32,
         mut speed: f32,
@@ -1014,11 +1015,12 @@ pub mod p_gommage_body {
         let mut p: Vec2 = (uv * scale);
         p = (p + vec2(((uni_.time * speed) * 0.55), (((-uni_.time) * speed) * 0.4)));
         p.y = (p.y + (sin((((p.x * 0.7) + (uni_.time * 0.5)) + seed)) * 0.5));
-        return petalCell(uni_, p, seed, dens, 0.4, soft, haze, 0.0);
+        return petalCell(uni_, src_, p, seed, dens, 0.4, soft, haze, 0.0);
     }
 
     pub fn stream(
-        uni_: &U<'_>,
+        uni_: &U,
+        src_: &Frame,
         mut uv: Vec2,
         mut seed: f32,
         mut y0: f32,
@@ -1043,6 +1045,7 @@ pub mod p_gommage_body {
         let mut p: Vec2 = vec2(((uv.x * 24.0) - (uni_.time * speed)), (d * 24.0));
         return petalCell(
             uni_,
+            src_,
             p,
             seed,
             dens,
@@ -1053,7 +1056,7 @@ pub mod p_gommage_body {
         );
     }
 
-    pub fn over(uni_: &U<'_>, mut below: Vec4, mut top: Vec4, mut a: f32) -> Vec4 {
+    pub fn over(uni_: &U, src_: &Frame, mut below: Vec4, mut top: Vec4, mut a: f32) -> Vec4 {
         let mut m: f32 = (top.w * a);
         return {
             let c1 =
@@ -1062,7 +1065,7 @@ pub mod p_gommage_body {
         };
     }
 
-    pub fn takeTime(uni_: &U<'_>, mut q: Vec2, mut R: f32) -> f32 {
+    pub fn takeTime(uni_: &U, src_: &Frame, mut q: Vec2, mut R: f32) -> f32 {
         let mut n: Vec2 = (q / R);
         let mut best: f32 = 9.0;
         for i in 0..6 {
@@ -1077,12 +1080,12 @@ pub mod p_gommage_body {
         return (best + (0.1 * vnoise((q / (R * 0.12)))));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut R: f32 = uni_.resolution.x;
         let mut p: f32 = (modulo(uni_.time, 9.0) / 3.2);
-        let mut base: Vec4 = uni_.eval_content(fc);
+        let mut base: Vec4 = eval_content(src_, uni_, fc);
         let mut bgc: Vec3 = vec3(0.05, 0.04, 0.04);
-        let mut l: f32 = clamp(((p - takeTime(uni_, fc, R)) / 0.45), 0.0, 1.0);
+        let mut l: f32 = clamp(((p - takeTime(uni_, src_, fc, R)) / 0.45), 0.0, 1.0);
         let mut gone: f32 = (smoothstep(0.0, 0.18, l) * (1.0 - smoothstep(0.4, 0.75, l)));
         let mut hc: f32 =
             ((0.62 * vnoise((fc / (R * 0.03)))) + (0.38 * hash21(floor((fc / (R * 0.004))))));
@@ -1102,7 +1105,7 @@ pub mod p_gommage_body {
             let mut sp: Vec2 = fc;
             let mut agep: f32 = 0.0;
             for k in 0..2 {
-                agep = max((p - takeTime(uni_, sp, R)), 0.0);
+                agep = max((p - takeTime(uni_, src_, sp, R)), 0.0);
                 sp = vec2(
                     (fc.x - (vv * agep)),
                     ((fc.y + ((0.28 * vv) * agep))
@@ -1111,7 +1114,7 @@ pub mod p_gommage_body {
                             * clamp((agep * 4.0), 0.0, 1.0))),
                 );
             }
-            agep = max((p - takeTime(uni_, sp, R)), 0.0);
+            agep = max((p - takeTime(uni_, src_, sp, R)), 0.0);
             let mut age: f32 = (agep / 0.45);
             let mut cs: f32 = (R * 0.045);
             let mut cid: Vec2 = floor((sp / cs));
@@ -1127,6 +1130,7 @@ pub mod p_gommage_body {
             let mut size: f32 = ((0.42 + (0.2 * h2)) * (0.35 + (0.65 * life)));
             let mut pv: Vec2 = petalShape(
                 uni_,
+                src_,
                 (rotate2((f - ctr), ang) / max(size, 0.02)),
                 flip,
                 0.05,
@@ -1138,7 +1142,7 @@ pub mod p_gommage_body {
                 for j in 0..9 {
                     let mut jr: f32 = floor(((j as f32) / 3.0));
                     let mut o9: Vec2 = (vec2((jr - 1.0), (((j as f32) - (jr * 3.0)) - 1.0)) * 0.3);
-                    let mut cj: Vec4 = uni_.eval_content((sc + (o9 * cs)));
+                    let mut cj: Vec4 = eval_content(src_, uni_, (sc + (o9 * cs)));
                     let mut dj: f32 = length((vec3(cj.x, cj.y, cj.z) - bgc));
                     bestC = (if (dj > bestD) {
                         vec3(cj.x, cj.y, cj.z)

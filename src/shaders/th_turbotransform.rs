@@ -95,13 +95,13 @@ pub fn turbo_screen(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
         );
         t += 1;
     }
-    let mut u = p_turbo_screen_main::U::new(src);
+    let mut u = p_turbo_screen_main::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.tint = hexc(0xD90F1A);
     u.tint2 = hexc(0x2E9BFF);
     u.rects = tiles;
     u.params = vec4(c.time % 8.0, 6.0, c.h as f32 * 0.07, 0.0);
-    let o = p_turbo_screen_main::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_turbo_screen_main::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x05070D))
 }
 
@@ -1407,36 +1407,34 @@ pub mod p_turbo_screen_main {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub rects: [Vec4; 12],
         pub resolution: Vec2,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 rects: [Vec4::splat(0.0); 12],
                 resolution: Vec2::splat(0.0),
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn tsSq(uni_: &U<'_>, mut x: f32) -> f32 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn tsSq(uni_: &U, src_: &Frame, mut x: f32) -> f32 {
         return (x * x);
     }
 
-    pub fn tsJag(uni_: &U<'_>, mut u: f32, mut seed: f32, mut flick: f32) -> f32 {
+    pub fn tsJag(uni_: &U, src_: &Frame, mut u: f32, mut seed: f32, mut flick: f32) -> f32 {
         let mut j: f32 = (vnoise(vec2(((u * 5.0) + seed), flick)) - 0.5);
         j = (j + ((vnoise(vec2(((u * 19.0) + (seed * 2.0)), ((flick * 1.7) + 3.0))) - 0.5) * 0.45));
         j = (j + ((vnoise(vec2(((u * 61.0) - seed), ((flick * 2.3) + 7.0))) - 0.5) * 0.12));
@@ -1444,7 +1442,8 @@ pub mod p_turbo_screen_main {
     }
 
     pub fn tsBolt(
-        uni_: &U<'_>,
+        uni_: &U,
+        src_: &Frame,
         mut p: Vec2,
         mut a: Vec2,
         mut b: Vec2,
@@ -1463,10 +1462,10 @@ pub mod p_turbo_screen_main {
         if (u > 1.0) {
             return length((p - b));
         }
-        return abs((dot((p - a), nrm) - (tsJag(uni_, u, seed, flick) * amp)));
+        return abs((dot((p - a), nrm) - (tsJag(uni_, src_, u, seed, flick) * amp)));
     }
 
-    pub fn tsRim(uni_: &U<'_>, mut r: Vec4, mut s: f32) -> Vec2 {
+    pub fn tsRim(uni_: &U, src_: &Frame, mut r: Vec4, mut s: f32) -> Vec2 {
         let mut f: f32 = fract(s);
         if (s < 1.0) {
             return vec2((r.x + (r.z * f)), r.y);
@@ -1480,7 +1479,7 @@ pub mod p_turbo_screen_main {
         return vec2(r.x, (r.y + (r.w * (1.0 - f))));
     }
 
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut lt: f32 = uni_.params.x;
         let mut H: f32 = uni_.resolution.y;
         let mut best: f32 = 1.0e5;
@@ -1495,7 +1494,7 @@ pub mod p_turbo_screen_main {
                 own = rc;
             }
         }
-        let mut o: Vec4 = uni_.eval_content(fc);
+        let mut o: Vec4 = eval_content(src_, uni_, fc);
         let mut reach: f32 = (uni_.params.z * 3.0);
         if (best > reach) {
             return o;
@@ -1532,10 +1531,10 @@ pub mod p_turbo_screen_main {
         let mut cut: f32 = (((lx + ly) - ((uni_.params.z * 1.8) * clamp(env, 0.0, 1.0))) * 0.7071);
         let mut frame: Vec3 = (vec3(0.03, 0.035, 0.05)
             + ((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
-                * exp((-tsSq(uni_, ((fract(py) - 0.5) * 9.0)))))
+                * exp((-tsSq(uni_, src_, ((fract(py) - 0.5) * 9.0)))))
                 * 0.7));
         if (inside && (cut > 0.0)) {
-            o = uni_.eval_content(q);
+            o = eval_content(src_, uni_, q);
         } else {
             if home {
                 o = vec4(frame.x, frame.y, frame.z, 1.0);
@@ -1549,9 +1548,10 @@ pub mod p_turbo_screen_main {
             let mut fi: f32 = (i as f32);
             let mut h0: f32 = hash11((((flick * 1.31) + (fi * 7.7)) + (salt0 * 17.0)));
             let mut h1: f32 = hash11((((flick * 2.17) + (fi * 3.1)) + (salt0 * 29.0)));
-            let mut a: Vec2 = tsRim(uni_, own, (fract(((h0 * 0.5) + (fi * 0.37))) * 4.0));
+            let mut a: Vec2 = tsRim(uni_, src_, own, (fract(((h0 * 0.5) + (fi * 0.37))) * 4.0));
             let mut b: Vec2 = tsRim(
                 uni_,
+                src_,
                 own,
                 modulo(
                     (((fract(((h0 * 0.5) + (fi * 0.37))) * 4.0) + 1.4) + (h1 * 1.2)),
@@ -1560,16 +1560,17 @@ pub mod p_turbo_screen_main {
             );
             let mut amp: f32 = ((max(minSide, 24.0) * 0.45) + (length((b - a)) * 0.12));
             let mut seed: f32 = ((fi * 13.0) + (salt0 * 40.0));
-            d = min(d, tsBolt(uni_, fc, a, b, amp, seed, flick));
+            d = min(d, tsBolt(uni_, src_, fc, a, b, amp, seed, flick));
             let mut uf: f32 = (0.25 + (0.5 * h1));
             let mut ab: Vec2 = (b - a);
             let mut nrm: Vec2 = normalize(vec2((-ab.y), ab.x));
-            let mut fp: Vec2 = ((a + (ab * uf)) + ((nrm * tsJag(uni_, uf, seed, flick)) * amp));
+            let mut fp: Vec2 =
+                ((a + (ab * uf)) + ((nrm * tsJag(uni_, src_, uf, seed, flick)) * amp));
             let mut fe: Vec2 =
                 (fp + ((((normalize(ab) * 0.5) + ((nrm * (h0 - 0.5)) * 2.0)) * length(ab)) * 0.3));
             d = min(
                 d,
-                (tsBolt(uni_, fc, fp, fe, (amp * 0.3), (seed + 5.0), flick) + 0.6),
+                (tsBolt(uni_, src_, fc, fp, fe, (amp * 0.3), (seed + 5.0), flick) + 0.6),
             );
         }
         let mut hit: f32 =
@@ -1604,7 +1605,7 @@ pub mod p_turbo_screen_main {
             let mut age: f32 = fract(((lt * 2.2) + hk));
             let mut born: f32 = floor(((lt * 2.2) + hk));
             let mut sp: f32 = (hash11((((born * 1.9) + fk) + (salt0 * 3.0))) * 4.0);
-            let mut o0: Vec2 = tsRim(uni_, own, sp);
+            let mut o0: Vec2 = tsRim(uni_, src_, own, sp);
             let mut out0: Vec2 = normalize(((o0 - cen) + Vec2::splat(0.001)));
             let mut pos: Vec2 = ((o0 + ((out0 * age) * 34.0)) + vec2(0.0, ((age * age) * 26.0)));
             let mut tail: Vec2 = ((out0 * 34.0) + vec2(0.0, (age * 52.0)));
@@ -1613,14 +1614,16 @@ pub mod p_turbo_screen_main {
             let mut ds: f32 = length((dp + (normalize(tail) * along)));
             sparks = (sparks + ((exp(((-ds) / 0.9)) * (1.0 - (along / 9.0))) * (1.0 - age)));
         }
-        let mut seam: f32 =
-            (((exp((-tsSq(uni_, ((((fract((py + 0.5)) - 0.5) * own.w) / n) / 1.2))))
-                * step(0.5, py))
-                * step(py, (n - 0.5)))
-                * step(best, 0.0));
+        let mut seam: f32 = (((exp((-tsSq(
+            uni_,
+            src_,
+            ((((fract((py + 0.5)) - 0.5) * own.w) / n) / 1.2),
+        ))) * step(0.5, py))
+            * step(py, (n - 0.5)))
+            * step(best, 0.0));
         let mut cutLine: f32 = (exp(((-abs(cut)) / 1.5)) * step(0.0, (-best)));
         let mut live: f32 = clamp((env * 3.0), 0.0, 1.0);
-        let mut lock: f32 = (exp((-tsSq(uni_, ((x - 0.9) * 12.0)))) * step(0.01, x));
+        let mut lock: f32 = (exp((-tsSq(uni_, src_, ((x - 0.9) * 12.0)))) * step(0.01, x));
         let mut white: Vec3 = Vec3::splat(1.0);
         let mut glow: Vec3 = vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z);
         let mut fringe: Vec3 = mix(

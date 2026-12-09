@@ -82,11 +82,13 @@ def program_module(prog, pre):
         files.append((f, t))
     external = {"funcs": pre[0].funcs, "consts": {}, "uniforms": pre[0].uniforms}
     unit, items, consts = T.translate_program(files, external)
+    unit.baked = set(prog.get("bake", {}))
+    unit.frame_children = set(unit.children) - unit.baked
     funcs = T.emit_funcs(unit, items, {main: "main_"})
     used = [n for n in sorted(unit.used) if not n.startswith("child:")]
     children = sorted(n[6:] for n in unit.used if n.startswith("child:"))
     frame_children = [c for c in children if c not in prog.get("bake", {})]
-    lt = "<'a>" if frame_children else ""
+    lt = ""
     out = [f"pub mod {prog['mod']} {{", "    use crate::math::glsl::*;", "    use crate::math::{Vec2, Vec3, vec2, vec3};",
            "    use super::super::th_agsl::*;"]
     if frame_children:
@@ -99,28 +101,20 @@ def program_module(prog, pre):
     out.append(f"    pub struct U{lt} {{")
     for name, rt, ty, n in fields:
         out.append(f"        pub {T.rsname(name)}: {rt},")
-    for ch in frame_children:
-        out.append(f"        pub {T.rsname(ch)}: &'a Frame<'a>,")
     out.append("    }")
     out.append(f"    impl{lt} U{lt} {{")
-    args = ", ".join(f"{T.rsname(ch)}: &'a Frame<'a>" for ch in frame_children)
+    args = ""
     out.append(f"        pub fn new({args}) -> Self {{")
     out.append("            Self {")
     for name, rt, ty, n in fields:
         out.append(f"                {T.rsname(name)}: {zero_of(ty, n)},")
-    for ch in frame_children:
-        out.append(f"                {T.rsname(ch)},")
     out.append("            }")
     out.append("        }")
     baked = prog.get("bake", {})
     for ch in children:
         if ch in baked:
             continue
-        out.append(f"        pub fn eval_{T.rsname(ch)}(&self, p: Vec2) -> Vec4 {{")
-        out.append(f"            let r = self.resolution;")
-        out.append(f"            let c = self.{T.rsname(ch)}.sample(vec2(p.x / r.x, p.y / r.y));")
-        out.append("            vec4(c.x, c.y, c.z, 1.0)")
-        out.append("        }")
+        pass
     for ch, b in baked.items():
         out.append(f"        pub fn eval_{T.rsname(ch)}(&self, p: Vec2) -> Vec4 {{")
         out.append(f"            let mut b = super::{b['mod']}::U::new();")
@@ -129,7 +123,13 @@ def program_module(prog, pre):
         out.append(f"            super::{b['mod']}::main_(&b, p)")
         out.append("        }")
     out.append("    }")
-    ut = "U<'_>" if frame_children else "U"
+    for ch in frame_children:
+        out.append(f"    pub fn eval_{T.rsname(ch)}(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {{")
+        out.append("        let r = uni_.resolution;")
+        out.append("        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));")
+        out.append("        vec4(c.x, c.y, c.z, 1.0)")
+        out.append("    }")
+    ut = "U"
     for c in consts:
         out.append("    " + c.replace("\n", "\n    "))
     for f in funcs:
@@ -157,7 +157,7 @@ def wrapper(prog, fields, children, theme, variant=None):
     for k, v in base.items():
         if k in names:
             sets.append(f"    u.{T.rsname(k)} = {v};")
-    cargs = ", ".join(["src"] if children else [])
+    cargs = ""
     sig = "src: &Frame, uv: Vec2, c: &Ctx" if kind == "post" else "uv: Vec2, c: &Ctx"
     body = [f"pub fn {pid}({sig}) -> Vec3 {{"]
     if children and kind != "post":
@@ -166,7 +166,8 @@ def wrapper(prog, fields, children, theme, variant=None):
         body.append("    " + prog["pre"])
     body.append(f"    let mut u = {mod}::U::new({cargs});")
     body += sets
-    body.append(f"    let o = {mod}::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));")
+    margs = "&u, src, " if children else "&u, "
+    body.append(f"    let o = {mod}::main_({margs}vec2(uv.x * c.w as f32, uv.y * c.h as f32));")
     if prog.get("opaque"):
         body.append("    vec3(o.x, o.y, o.z)")
     else:
@@ -243,7 +244,7 @@ def wire(root, tids):
         ind = m.group(1)
         body = f"{ind}// @themes:{tag}\n" + "".join(f"{ind}{l}\n" for l in lines) + f"{ind}// @end\n"
         return text[:m.start()] + body + text[m.end():]
-    mods = ["th_agsl"] + [f"th_{t}" for t in tids]
+    mods = ["th_agsl", "th_missions_tracks", "th_missions_sample"] + [f"th_{t}" for t in tids]
     p = f"{root}/src/shaders.rs"
     s = open(p).read()
     s = block(s, "mods", [f"pub mod {m};" for m in mods])

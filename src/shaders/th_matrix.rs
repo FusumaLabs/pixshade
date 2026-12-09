@@ -146,22 +146,22 @@ pub fn matrix_flight(uv: Vec2, c: &Ctx) -> Vec3 {
 
 /// Matrix glitch: Rows slide sideways and break into code, then settle
 pub fn matrix_glitch(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_glitch::U::new(src);
+    let mut u = p_glitch::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint = hexc(0x00FF66);
     u.tint2 = hexc(0xB6FFCF);
-    let o = p_glitch::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_glitch::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x000A04))
 }
 
 /// Matrix screen glitch: Whatever is on screen is read out as a grid of code, cell by cell
 pub fn matrix_screen_glitch(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
-    let mut u = p_screen_glitch::U::new(src);
+    let mut u = p_screen_glitch::U::new();
     u.resolution = vec2(c.w as f32, c.h as f32);
     u.time = c.time;
     u.tint2 = hexc(0xB6FFCF);
-    let o = p_screen_glitch::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    let o = p_screen_glitch::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x000A04))
 }
 
@@ -948,32 +948,30 @@ pub mod p_glitch {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub params: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut ph: f32 = modulo(uni_.time, 8.0);
         let mut g: f32 = max(
             (smoothstep(0.0, 0.12, ph) * smoothstep(1.7, 0.7, ph)),
@@ -986,9 +984,9 @@ pub mod p_glitch {
             (((((hash11((slice + uni_.params.x)) - 0.5) * uni_.resolution.y) * 0.55) * g)
                 * step(0.45, hash11((slice * 1.7))));
         let mut split: f32 = ((uni_.resolution.y * 0.05) * g);
-        let mut cr: Vec4 = uni_.eval_content((fc + vec2((off + split), 0.0)));
-        let mut cg: Vec4 = uni_.eval_content((fc + vec2(off, 0.0)));
-        let mut cb: Vec4 = uni_.eval_content((fc + vec2((off - split), 0.0)));
+        let mut cr: Vec4 = eval_content(src_, uni_, (fc + vec2((off + split), 0.0)));
+        let mut cg: Vec4 = eval_content(src_, uni_, (fc + vec2(off, 0.0)));
+        let mut cb: Vec4 = eval_content(src_, uni_, (fc + vec2((off - split), 0.0)));
         let mut a: f32 = max(cr.w, max(cg.w, cb.w));
         let mut plain: Vec3 = (vec3(cr.x, cg.y, cb.z) / max(a, 0.001));
         let mut cell: f32 = (uni_.resolution.y * 0.34);
@@ -1014,7 +1012,7 @@ pub mod p_glitch {
         let mut glow: f32 = 0.0;
         for i in 0..6 {
             let mut ang: f32 = ((i as f32) * 1.0472);
-            glow = (glow + (uni_.eval_content((fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
+            glow = (glow + (eval_content(src_, uni_, (fc + (vec2(cos(ang), sin(ang)) * gr)))).w);
         }
         glow = (((glow / 6.0) * (1.0 - a)) * (0.4 + (0.6 * g)));
         rgb = (rgb + ((vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * glow) * 0.8));
@@ -1027,28 +1025,26 @@ pub mod p_screen_glitch {
     use crate::frame::Frame;
     use crate::math::glsl::*;
     use crate::math::{Vec2, Vec3, vec2, vec3};
-    pub struct U<'a> {
+    pub struct U {
         pub resolution: Vec2,
         pub time: f32,
         pub tint2: Vec4,
-        pub content: &'a Frame<'a>,
     }
-    impl<'a> U<'a> {
-        pub fn new(content: &'a Frame<'a>) -> Self {
+    impl U {
+        pub fn new() -> Self {
             Self {
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint2: Vec4::splat(0.0),
-                content,
             }
         }
-        pub fn eval_content(&self, p: Vec2) -> Vec4 {
-            let r = self.resolution;
-            let c = self.content.sample(vec2(p.x / r.x, p.y / r.y));
-            vec4(c.x, c.y, c.z, 1.0)
-        }
     }
-    pub fn main_(uni_: &U<'_>, mut fc: Vec2) -> Vec4 {
+    pub fn eval_content(src_: &Frame, uni_: &U, p: Vec2) -> Vec4 {
+        let r = uni_.resolution;
+        let c = src_.sample(vec2(p.x / r.x, p.y / r.y));
+        vec4(c.x, c.y, c.z, 1.0)
+    }
+    pub fn main_(uni_: &U, src_: &Frame, mut fc: Vec2) -> Vec4 {
         let mut ph: f32 = modulo(uni_.time, 8.0);
         let mut g: f32 = max(
             (smoothstep(0.0, 0.12, ph) * smoothstep(1.7, 0.7, ph)),
@@ -1062,15 +1058,21 @@ pub mod p_screen_glitch {
             (((((hash11((slice + 11.0)) - 0.5) * uni_.resolution.x) * 0.07) * g) * hit);
         let mut split: f32 = ((uni_.resolution.x * 0.006) * g);
         let mut x: f32 = (fc.x + off);
-        let mut cr: Vec4 = uni_.eval_content(vec2(
-            clamp((x + split), 0.0, (uni_.resolution.x - 1.0)),
-            fc.y,
-        ));
-        let mut cg: Vec4 = uni_.eval_content(vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y));
-        let mut cb: Vec4 = uni_.eval_content(vec2(
-            clamp((x - split), 0.0, (uni_.resolution.x - 1.0)),
-            fc.y,
-        ));
+        let mut cr: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x + split), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cg: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp(x, 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
+        let mut cb: Vec4 = eval_content(
+            src_,
+            uni_,
+            vec2(clamp((x - split), 0.0, (uni_.resolution.x - 1.0)), fc.y),
+        );
         let mut a: f32 = max(cr.w, max(cg.w, cb.w));
         let mut rgb: Vec3 = vec3(cr.x, cg.y, cb.z);
         rgb = mix(
@@ -1083,10 +1085,11 @@ pub mod p_screen_glitch {
             let mut id: Vec2 = floor((fc / cell));
             let mut f: Vec2 = fract((fc / cell));
             let mut mid: Vec2 = ((id + 0.5) * cell);
-            let mut c0: Vec4 = uni_.eval_content(vec2(
-                clamp((mid.x + off), 0.0, (uni_.resolution.x - 1.0)),
-                mid.y,
-            ));
+            let mut c0: Vec4 = eval_content(
+                src_,
+                uni_,
+                vec2(clamp((mid.x + off), 0.0, (uni_.resolution.x - 1.0)), mid.y),
+            );
             let mut lum: f32 =
                 (dot(vec3(c0.x, c0.y, c0.z), vec3(0.299, 0.587, 0.114)) / max(c0.w, 0.001));
             let mut bit: f32 = step(0.4, hash21((id + (floor((uni_.time * 14.0)) * 7.0))));
