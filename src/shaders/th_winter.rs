@@ -187,66 +187,6 @@ pub mod p_winter_back {
             * (0.75 + (0.25 * sin(((uni_.time * (1.0 + (2.0 * h2))) + (h * 40.0))))));
     }
 
-    pub fn seg(uni_: &U, mut p: Vec2, mut a: Vec2, mut b: Vec2) -> f32 {
-        let mut pa: Vec2 = (p - a);
-        let mut ba: Vec2 = (b - a);
-        let mut h: f32 = clamp((dot(pa, ba) / dot(ba, ba)), 0.0, 1.0);
-        return length((pa - (ba * h)));
-    }
-
-    pub fn flakeLines(uni_: &U, mut q: Vec2) -> f32 {
-        let mut d: f32 = seg(uni_, q, vec2(0.13, 0.0), vec2(1.0, 0.0));
-        let mut up: Vec2 = vec2(cos(0.96), sin(0.96));
-        d = min(
-            d,
-            seg(uni_, q, vec2(0.38, 0.0), (vec2(0.38, 0.0) + (up * 0.30))),
-        );
-        d = min(
-            d,
-            seg(uni_, q, vec2(0.60, 0.0), (vec2(0.60, 0.0) + (up * 0.24))),
-        );
-        d = min(
-            d,
-            seg(uni_, q, vec2(0.84, 0.0), (vec2(0.84, 0.0) + (up * 0.17))),
-        );
-        d = min(d, abs((length(q) - 0.1)));
-        return d;
-    }
-
-    pub fn flakeDiamond(uni_: &U, mut q: Vec2) -> f32 {
-        let mut c: Vec2 = (0.46 * vec2(cos(0.5236), sin(0.5236)));
-        let mut r: Vec2 = (q - c);
-        let mut u: Vec2 = vec2(cos(0.5236), sin(0.5236));
-        let mut v: Vec2 = vec2((-u.y), u.x);
-        let mut k: f32 = ((abs(dot(r, u)) / 0.15) + (abs(dot(r, v)) / 0.055));
-        return ((k - 1.0) * 0.055);
-    }
-
-    pub fn frost(uni_: &U, mut fc: Vec2) -> Vec4 {
-        let mut o: Vec2 = (vec2(min(fc.x, (uni_.resolution.x - fc.x)), fc.y) / uni_.resolution.y);
-        let mut radius: f32 = 0.15;
-        let mut p: Vec2 = (o / radius);
-        let mut rr: f32 = length(p);
-        if (rr > 1.12) {
-            return Vec4::splat(0.0);
-        }
-        let mut a: f32 = ((atan2(p.y, p.x) - 0.2618) - (uni_.time * 0.06));
-        a = abs((modulo((a + 0.5236), 1.0472) - 0.5236));
-        let mut q: Vec2 = (rr * vec2(cos(a), sin(a)));
-        let mut px: f32 = (1.0 / (uni_.resolution.y * radius));
-        let mut w: f32 = 0.0055;
-        let mut line: f32 = (1.0 - smoothstep((w - px), (w + px), flakeLines(uni_, q)));
-        let mut rim: f32 = (1.0 - smoothstep((w - px), (w + px), abs(flakeDiamond(uni_, q))));
-        let mut v: f32 = max(line, rim);
-        let mut fade: f32 = (1.0 - smoothstep(0.9, 1.12, rr));
-        let mut k: f32 = ((v * fade) * 0.3);
-        let mut col: Vec3 = vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z);
-        return {
-            let c1 = (col * k);
-            vec4(c1.x, c1.y, c1.z, k)
-        };
-    }
-
     pub fn flake(uni_: &U, mut a: f32) -> Vec4 {
         return {
             let c1 = (vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * a);

@@ -489,26 +489,6 @@ pub mod p_celestial_overlay {
         return clamp(rez, Vec4::splat(0.0), Vec4::splat(1.0));
     }
 
-    pub fn getsat(uni_: &U, mut c: Vec3) -> f32 {
-        let mut mi: f32 = min(min(c.x, c.y), c.z);
-        let mut ma: f32 = max(max(c.x, c.y), c.z);
-        return ((ma - mi) / (ma + 1e-7));
-    }
-
-    pub fn iLerp(uni_: &U, mut a: Vec3, mut b: Vec3, mut x: f32) -> Vec3 {
-        let mut ic: Vec3 = (mix(a, b, Vec3::splat(x)) + vec3(1e-6, 0.0, 0.0));
-        let mut sd: f32 = abs((getsat(uni_, ic) - mix(getsat(uni_, a), getsat(uni_, b), x)));
-        let mut dir: Vec3 = normalize(vec3(
-            (((2.0 * ic.x) - ic.y) - ic.z),
-            (((2.0 * ic.y) - ic.x) - ic.z),
-            (((2.0 * ic.z) - ic.y) - ic.x),
-        ));
-        let mut lgt: f32 = dot(Vec3::splat(1.0), ic);
-        let mut ff: f32 = dot(dir, normalize(ic));
-        ic = (ic + ((((1.5 * dir) * sd) * ff) * lgt));
-        return clamp(ic, Vec3::splat(0.0), Vec3::splat(1.0));
-    }
-
     pub fn celestialScene(uni_: &U, mut fc: Vec2, prm1: &mut f32) -> Vec4 {
         let mut p: Vec2 = ((fc - (0.5 * uni_.resolution)) / uni_.resolution.y);
         let mut fwdPos: f32 = (ct(uni_) * 1.5);

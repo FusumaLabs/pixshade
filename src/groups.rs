@@ -145,7 +145,7 @@ const MEMBERS: [(&str, &[&str]); 14] = [
             "px_dungeon",
             "px_campfire",
             "platformer",
-            "metroid_cave",
+            "pixel_cave",
             "castle_hall",
             "pixel_items",
             "invaders",

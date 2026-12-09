@@ -1,4 +1,4 @@
-//! Pixel-art shaders: side-scrolling platformer worlds, metroidvania caves
+//! Pixel-art shaders: side-scrolling platformer worlds, cave levels
 //! and castles, sprites, plus palette-limiting post effects.
 //!
 //! Generators render on a small *virtual* canvas (144 px tall) and snap to
@@ -22,11 +22,11 @@ pub const SHADERS: &[Info] = &[
     ),
     #[cfg(feature = "pixel")]
     Info::generator(
-        "metroid_cave",
-        "Metroidvania cave",
+        "pixel_cave",
+        "Pixel cave",
         F,
         "Parallax brick caverns lit by flickering torches",
-        metroid_cave,
+        pixel_cave,
     ),
     #[cfg(feature = "pixel")]
     Info::generator(
@@ -381,7 +381,7 @@ pub fn platformer(uv: Vec2, c: &Ctx) -> Vec3 {
     col
 }
 
-pub fn metroid_cave(uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn pixel_cave(uv: Vec2, c: &Ctx) -> Vec3 {
     let pal = &c.pal;
     let (p, _) = vpix(uv, c);
     let t = c.time;

@@ -213,7 +213,7 @@ pub enum Generator {
         Platformer,
     #[doc = "Parallax brick caverns lit by flickering torches"]
     #[cfg(feature = "pixel")]
-        MetroidCave,
+        PixelCave,
     #[doc = "Gothic arches, stained glass and moon shafts"]
     #[cfg(feature = "pixel")]
         CastleHall,
@@ -583,7 +583,7 @@ impl Generator {
         #[cfg(feature = "pixel")]
         Self::Platformer,
         #[cfg(feature = "pixel")]
-        Self::MetroidCave,
+        Self::PixelCave,
         #[cfg(feature = "pixel")]
         Self::CastleHall,
         #[cfg(feature = "pixel")]
@@ -883,7 +883,7 @@ const GENERATOR_IDS: &[&str] = &[
         #[cfg(feature = "pixel")]
         "platformer",
         #[cfg(feature = "pixel")]
-        "metroid_cave",
+        "pixel_cave",
         #[cfg(feature = "pixel")]
         "castle_hall",
         #[cfg(feature = "pixel")]

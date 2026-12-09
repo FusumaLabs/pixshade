@@ -66,7 +66,7 @@ gen_kernel!(c64_screen, retro2::c64_screen);
 gen_kernel!(zx_loading, retro2::zx_loading);
 gen_kernel!(smpte_bars, retro2::smpte_bars);
 gen_kernel!(platformer, pixel::platformer);
-gen_kernel!(metroid_cave, pixel::metroid_cave);
+gen_kernel!(pixel_cave, pixel::pixel_cave);
 gen_kernel!(castle_hall, pixel::castle_hall);
 gen_kernel!(pixel_mountains, pixel::pixel_mountains);
 gen_kernel!(pixel_items, pixel::pixel_items);

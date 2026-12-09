@@ -208,73 +208,6 @@ pub mod p_jedi_front {
         return clamp(((d / aa) + 0.5), 0.0, 1.0);
     }
 
-    pub fn xwingSprite(uni_: &U, mut q: Vec2, mut aa: f32) -> Vec4 {
-        let mut x: f32 = q.x;
-        let mut ay: f32 = abs(q.y);
-        let mut body: f32 = ((ins(uni_, (x + 0.9), aa) * ins(uni_, (1.1 - x), aa))
-            * ins(uni_, ((0.04 + (0.1 * smoothstep(1.1, 0.1, x))) - ay), aa));
-        let mut wy: f32 = clamp(((ay - 0.12) / 0.83), 0.0, 1.0);
-        let mut wing: f32 = (((ins(uni_, (ay - 0.12), aa) * ins(uni_, (0.95 - ay), aa))
-            * ins(uni_, ((x + 0.8) + (wy * 0.3)), aa))
-            * ins(uni_, (((-0.25) - (wy * 0.7)) - x), aa));
-        let mut eng: f32 = ((ins(uni_, (0.05 - abs((ay - 0.22))), aa) * ins(uni_, (x + 0.95), aa))
-            * ins(uni_, ((-0.15) - x), aa));
-        let mut gun: f32 = ((ins(uni_, (0.018 - abs((ay - 0.95))), aa) * ins(uni_, (x + 1.0), aa))
-            * ins(uni_, (0.15 - x), aa));
-        let mut m: f32 = max(max(body, wing), max(eng, gun));
-        let mut c: Vec3 =
-            (vec3(0.74, 0.76, 0.8) * (0.78 + (0.3 * smoothstep((-0.5), 0.5, (-q.y)))));
-        c = mix(
-            c,
-            vec3(0.86, 0.2, 0.14),
-            Vec3::splat(((wing * step(0.55, wy)) * step(wy, 0.8))),
-        );
-        c = mix(c, vec3(0.42, 0.44, 0.5), Vec3::splat(eng));
-        c = mix(
-            c,
-            vec3(0.12, 0.17, 0.26),
-            Vec3::splat(
-                ((body * ins(uni_, (0.14 - abs((x - 0.25))), aa)) * ins(uni_, (0.06 - ay), aa)),
-            ),
-        );
-        c = (c
-            + ((vec3(1.0, 0.45, 0.2) * exp(((-length(vec2((x + 0.95), (ay - 0.22)))) * 10.0)))
-                * 0.8));
-        return vec4(c.x, c.y, c.z, m);
-    }
-
-    pub fn hexSdf(uni_: &U, mut p: Vec2, mut r: f32) -> f32 {
-        p = abs(p);
-        return (max(((p.x * 0.866025) + (p.y * 0.5)), p.y) - r);
-    }
-
-    pub fn tieSprite(uni_: &U, mut q: Vec2, mut aa: f32) -> Vec4 {
-        let mut ball: f32 = ins(uni_, (0.32 - length(q)), aa);
-        let mut side: f32 = sign(q.x);
-        let mut pq: Vec2 = vec2((abs(q.x) - 1.12), q.y);
-        let mut hd: f32 = hexSdf(uni_, pq, 0.85);
-        let mut panel: f32 = ins(uni_, (-hd), aa);
-        let mut ang: f32 = atan2(pq.y, pq.x);
-        let mut rib: f32 = (smoothstep(0.93, 0.99, abs(cos((ang * 3.0)))) * step(0.12, length(pq)));
-        let mut rim: f32 = smoothstep(0.1, 0.0, abs((hd + 0.06)));
-        let mut strut: f32 = ((ins(uni_, (0.07 - abs(q.y)), aa)
-            * ins(uni_, (abs(q.x) - 0.28), aa))
-            * ins(uni_, (0.75 - abs(q.x)), aa));
-        let mut m: f32 = max(max(ball, panel), strut);
-        let mut c: Vec3 =
-            ((vec3(0.16, 0.18, 0.22) * (1.0 - (0.5 * rib))) + (vec3(0.3, 0.33, 0.4) * rim));
-        c = mix(c, vec3(0.34, 0.36, 0.4), Vec3::splat(strut));
-        let mut bc: Vec3 = (vec3(0.4, 0.42, 0.46)
-            * (0.7 + (0.4 * smoothstep((-0.3), 0.3, ((-q.y) - ((q.x * side) * 0.2))))));
-        bc = mix(
-            bc,
-            vec3(0.06, 0.08, 0.1),
-            Vec3::splat(smoothstep(0.15, 0.1, length(q))),
-        );
-        c = mix(c, bc, Vec3::splat(ball));
-        return vec4(c.x, c.y, c.z, m);
-    }
-
     pub fn boltGlow(
         uni_: &U,
         mut p: Vec2,
@@ -294,157 +227,6 @@ pub mod p_jedi_front {
         let mut hh: f32 = clamp((dot(pa, ba) / max(dot(ba, ba), 1e-6)), 0.0, 1.0);
         let mut d: f32 = length((pa - (ba * hh)));
         return (col * ((smoothstep(width, 0.0, d) * 1.6) + (exp(((-d) / (width * 4.0))) * 0.45)));
-    }
-
-    pub fn orbitPos(uni_: &U, mut c: Vec2, mut t: f32, mut ph: f32, mut r: f32) -> Vec2 {
-        let mut a: f32 = ((t * 0.55) + ph);
-        return (c + vec2(
-            ((cos(a) * r) + ((0.35 * r) * cos(((a * 2.3) + 1.0)))),
-            (((sin((a * 1.31)) * 0.5) + (0.2 * sin((a * 2.9)))) * r),
-        ));
-    }
-
-    pub fn tieDeath(uni_: &U, mut k: f32) -> f32 {
-        return (3.2 + (1.6 * k));
-    }
-
-    pub fn xwingAt(uni_: &U, mut c: Vec2, mut t: f32, mut j: f32, mut ph: f32, mut r: f32) -> Vec2 {
-        return orbitPos(uni_, c, (t * (1.0 + (0.12 * j))), (ph + (2.7 * j)), r);
-    }
-
-    pub fn tieAt(uni_: &U, mut c: Vec2, mut t: f32, mut k: f32, mut ph: f32, mut r: f32) -> Vec2 {
-        let mut lag: f32 = (0.7 + (0.5 * k));
-        let mut wob: Vec2 =
-            ((vec2(sin(((t * 2.1) + (k * 2.0))), cos(((t * 1.7) + (k * 3.0)))) * r) * 0.07);
-        return (xwingAt(uni_, c, (t - lag), modulo(k, 2.0), ph, r) + wob);
-    }
-
-    pub fn skirmish(
-        uni_: &U,
-        mut col: Vec3,
-        mut p: Vec2,
-        mut c: Vec2,
-        mut t: f32,
-        mut ph: f32,
-        mut sc: f32,
-        mut kyber: Vec3,
-    ) -> Vec3 {
-        let mut r: f32 = (0.1 * sc);
-        let mut pad: f32 = ((0.03 * sc) + 0.012);
-        let mut dc: Vec2 = abs((p - c));
-        if ((dc.x > ((r * 1.4) + pad)) || (dc.y > ((r * 0.75) + pad))) {
-            return col;
-        }
-        let mut tc: f32 = modulo(t, 8.0);
-        let mut red: Vec3 = vec3(1.0, 0.18, 0.12);
-        let mut green: Vec3 = vec3(0.3, 1.0, 0.35);
-        let mut bw: f32 = (0.0011 * sc);
-        for j in 0..2 {
-            let mut fj: f32 = (j as f32);
-            let mut tg: f32 = (-1.0);
-            for m in 0..3 {
-                let mut km: f32 = (if (j == 0) {
-                    (2.0 - (m as f32))
-                } else {
-                    (m as f32)
-                });
-                if (tc < tieDeath(uni_, km)) {
-                    tg = km;
-                }
-            }
-            let mut tk: f32 = (floor((t / (0.8 + (0.15 * fj)))) * (0.8 + (0.15 * fj)));
-            let mut age: f32 = ((t - tk) / 0.3);
-            if (((tg >= 0.0) && (age < 1.0)) && ((modulo(t, 8.0) - (t - tk)) < tieDeath(uni_, tg)))
-            {
-                let mut fire: Vec2 = xwingAt(uni_, c, tk, fj, ph, r);
-                let mut target: Vec2 = tieAt(uni_, c, (tk + 0.3), tg, ph, r);
-                col = (col
-                    + boltGlow(
-                        uni_,
-                        p,
-                        mix(fire, target, Vec2::splat(max((age - 0.25), 0.0))),
-                        mix(fire, target, Vec2::splat(age)),
-                        green,
-                        bw,
-                    ));
-            }
-        }
-        for k in 0..3 {
-            let mut fk: f32 = (k as f32);
-            let mut per: f32 = (1.3 + (0.35 * fk));
-            let mut tj: f32 = (floor((t / per)) * per);
-            let mut ageT: f32 = ((t - tj) / 0.35);
-            if ((tc < tieDeath(uni_, fk)) && (ageT < 1.0)) {
-                let mut fx: f32 = modulo(fk, 2.0);
-                let mut fireT: Vec2 = tieAt(uni_, c, tj, fk, ph, r);
-                let mut targetT: Vec2 = xwingAt(uni_, c, (tj + 0.35), fx, ph, r);
-                col = (col
-                    + boltGlow(
-                        uni_,
-                        p,
-                        mix(fireT, targetT, Vec2::splat(max((ageT - 0.25), 0.0))),
-                        mix(fireT, targetT, Vec2::splat(ageT)),
-                        red,
-                        bw,
-                    ));
-            }
-        }
-        let mut xs: f32 = (0.011 * sc);
-        for jx in 0..2 {
-            let mut fx: f32 = (jx as f32);
-            let mut xp: Vec2 = xwingAt(uni_, c, t, fx, ph, r);
-            if (length((p - xp)) < (xs * 2.4)) {
-                let mut xd: Vec2 = normalize((xwingAt(uni_, c, (t + 0.05), fx, ph, r) - xp));
-                let mut q: Vec2 = (rotate2((p - xp), (-atan2(xd.y, xd.x))) / xs);
-                q.y = (q.y / max(0.3, abs(cos((1.1 * sin(((t * 1.3) + fx)))))));
-                let mut sp: Vec4 = xwingSprite(uni_, q, (1.6 / (uni_.resolution.y * xs)));
-                col = mix(col, vec3(sp.x, sp.y, sp.z), Vec3::splat(sp.w));
-            }
-        }
-        let mut ts: f32 = (0.0065 * sc);
-        for kt in 0..3 {
-            let mut fk: f32 = (kt as f32);
-            let mut tp: Vec2 = tieAt(uni_, c, t, fk, ph, r);
-            if ((tc < tieDeath(uni_, fk)) && (length((p - tp)) < (ts * 2.6))) {
-                let mut td: Vec2 = normalize((tieAt(uni_, c, (t + 0.05), fk, ph, r) - tp));
-                let mut q: Vec2 = (rotate2((p - tp), (-atan2(td.y, td.x))) / ts);
-                let mut sp: Vec4 = tieSprite(uni_, q, (1.6 / (uni_.resolution.y * ts)));
-                col = mix(col, vec3(sp.x, sp.y, sp.z), Vec3::splat(sp.w));
-            }
-            let mut te: f32 = (tc - tieDeath(uni_, fk));
-            if ((te > 0.0) && (te < 1.3)) {
-                let mut pe: Vec2 = tieAt(uni_, c, (t - te), fk, ph, r);
-                let mut d: f32 = length((p - pe));
-                let mut kk: f32 = (te / 1.3);
-                let mut fire: f32 = (smoothstep((((te * 0.03) + 0.002) * sc), 0.0, d) * (1.0 - kk));
-                col = (col
-                    + ((mix(
-                        vec3(1.0, 0.95, 0.85),
-                        vec3(1.0, 0.45, 0.15),
-                        Vec3::splat(clamp((kk * 2.0), 0.0, 1.0)),
-                    ) * fire)
-                        * 1.8));
-                col = (col
-                    + (((vec3(1.0, 0.6, 0.3)
-                        * smoothstep((0.002 * sc), 0.0, abs((d - ((te * 0.035) * sc)))))
-                        * (1.0 - kk))
-                        * 0.8));
-                for i in 0..6 {
-                    let mut fi: f32 = (i as f32);
-                    let mut an: f32 = (hash11((((fi * 2.3) + 1.0) + fk)) * 6.2832);
-                    let mut spd: f32 = ((0.012 + (0.03 * hash11(((fi * 4.1) + 3.0)))) * sc);
-                    let mut dp: Vec2 = (pe + ((vec2(cos(an), sin(an)) * spd) * te));
-                    col = (col
-                        + ((mix(
-                            vec3(1.0, 0.8, 0.5),
-                            kyber,
-                            Vec3::splat(step(0.6, hash11(fi))),
-                        ) * smoothstep((0.0022 * sc), 0.0, length((p - dp))))
-                            * (1.0 - kk)));
-                }
-            }
-        }
-        return col;
     }
 
     pub fn box2(uni_: &U, mut q: Vec2, mut c: Vec2, mut h: Vec2, mut aa: f32) -> f32 {
@@ -552,33 +334,6 @@ pub mod p_jedi_front {
             }
         }
         return col;
-    }
-
-    pub fn destroyerDraw(
-        uni_: &U,
-        mut col: Vec3,
-        mut p: Vec2,
-        mut c: Vec2,
-        mut len: f32,
-        mut flip: f32,
-        mut holo: Vec3,
-        mut aspect: f32,
-        mut t: f32,
-        mut calm: f32,
-    ) -> Vec3 {
-        let mut sq: Vec2 = (p - c);
-        if ((abs(sq.x) < (len * 1.8)) && (abs(sq.y) < (len * 0.6))) {
-            sq.x = (sq.x * flip);
-            sq = rotate2(sq, 0.05);
-            col = (col + (destroyerEngines(uni_, sq, len, holo) * calm));
-            let mut hull: Vec4 = destroyerHull(uni_, sq, len, holo);
-            col = mix(
-                col,
-                vec3(hull.x, hull.y, hull.z),
-                Vec3::splat((hull.w * calm)),
-            );
-        }
-        return destroyerFire(uni_, col, p, c, len, aspect, t);
     }
 
     pub fn main_(uni_: &U, mut fc: Vec2) -> Vec4 {
@@ -2651,24 +2406,6 @@ pub mod p_jedi_back {
         return col;
     }
 
-    pub fn surfLum(uni_: &U, mut rel: Vec2) -> f32 {
-        let mut rl: f32 = length(rel);
-        let mut nrm: Vec3 = vec3(rel.x, rel.y, sqrt(max(0.0, (1.0 - (rl * rl)))));
-        let mut tilt: Vec2 = rotate2(vec2(nrm.x, nrm.y), 0.12);
-        let mut lat: f32 = ((tilt.y * 0.3153) + (nrm.z * 0.949));
-        let mut lonR: f32 =
-            (atan2(tilt.x, (((-tilt.y) * 0.949) + (nrm.z * 0.3153))) + (uni_.time * 0.03));
-        let mut v: f32 = (0.5 + (asin(clamp(lat, (-1.0), 1.0)) / 3.14159265));
-        let mut sc: Vec3 = {
-            let s1 = uni_.eval_plSurface(vec2(
-                (((lonR / 6.2832) + 0.5) * uni_.plInfo.x),
-                (v * uni_.plInfo.y),
-            ));
-            vec3(s1.x, s1.y, s1.z)
-        };
-        return (dot(sc, vec3(0.3, 0.5, 0.2)) * 2.0);
-    }
-
     pub fn starLayer(
         uni_: &U,
         mut p: Vec2,
@@ -2683,12 +2420,6 @@ pub mod p_jedi_back {
         let mut f: Vec2 = (fract(sp) - 0.5);
         let mut tw: f32 = (0.6 + (0.4 * sin(((t * (1.0 + (2.0 * h))) + (h * 60.0)))));
         return ((step(0.962, h) * (1.0 - smoothstep(0.0, size, length(f)))) * tw);
-    }
-
-    pub fn n3(uni_: &U, mut v: Vec3) -> f32 {
-        return (((vnoise((vec2(v.x, v.y) + 3.0)) + vnoise((vec2(v.y, v.z) + 11.0)))
-            + vnoise((vec2(v.z, v.x) + 19.0)))
-            / 3.0);
     }
 
     pub fn cart2polar(uni_: &U, mut c: Vec2) -> Vec2 {

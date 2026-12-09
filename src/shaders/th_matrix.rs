@@ -196,29 +196,8 @@ pub mod p_front_main {
             }
         }
     }
-    pub fn hash_float(uni_: &U, mut v: f32) -> f32 {
-        return fract((sin(v) * 43758.5453123));
-    }
-
-    pub fn hash_vec2(uni_: &U, mut v: Vec2) -> f32 {
-        return hash_float(uni_, dot(v, vec2(5.3983, 5.4427)));
-    }
-
-    pub fn hash2(uni_: &U, mut v: Vec2) -> Vec2 {
-        let mut q: Vec2 = vec2(dot(v, vec2(127.1, 311.7)), dot(v, vec2(269.5, 183.3)));
-        return fract((sin(q) * 43758.5453123));
-    }
-
     pub fn hash4_vec2(uni_: &U, mut v: Vec2) -> Vec4 {
         let mut p: Vec4 = fract((vec4(v.x, v.y, v.y, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
-        p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
-        return fract(
-            ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
-        );
-    }
-
-    pub fn hash4_vec3(uni_: &U, mut v: Vec3) -> Vec4 {
-        let mut p: Vec4 = fract((vec4(v.x, v.y, v.z, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
         p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
         return fract(
             ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
@@ -263,14 +242,6 @@ pub mod p_front_main {
             }
         }
         return (smoothstep(0.1, 0.0, d) + (highlight * smoothstep(0.4, 0.0, d)));
-    }
-
-    pub fn random_char(uni_: &U, mut outer: Vec2, mut inner: Vec2, mut highlight: f32) -> f32 {
-        let mut seed: Vec2 = vec2(
-            dot(outer, vec2(269.5, 183.3)),
-            dot(outer, vec2(113.5, 271.9)),
-        );
-        return rune(uni_, inner, seed, highlight);
     }
 
     pub fn runeRain(
@@ -356,29 +327,8 @@ pub mod p_mid_main {
             }
         }
     }
-    pub fn hash_float(uni_: &U, mut v: f32) -> f32 {
-        return fract((sin(v) * 43758.5453123));
-    }
-
-    pub fn hash_vec2(uni_: &U, mut v: Vec2) -> f32 {
-        return hash_float(uni_, dot(v, vec2(5.3983, 5.4427)));
-    }
-
-    pub fn hash2(uni_: &U, mut v: Vec2) -> Vec2 {
-        let mut q: Vec2 = vec2(dot(v, vec2(127.1, 311.7)), dot(v, vec2(269.5, 183.3)));
-        return fract((sin(q) * 43758.5453123));
-    }
-
     pub fn hash4_vec2(uni_: &U, mut v: Vec2) -> Vec4 {
         let mut p: Vec4 = fract((vec4(v.x, v.y, v.y, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
-        p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
-        return fract(
-            ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
-        );
-    }
-
-    pub fn hash4_vec3(uni_: &U, mut v: Vec3) -> Vec4 {
-        let mut p: Vec4 = fract((vec4(v.x, v.y, v.z, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
         p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
         return fract(
             ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
@@ -423,14 +373,6 @@ pub mod p_mid_main {
             }
         }
         return (smoothstep(0.1, 0.0, d) + (highlight * smoothstep(0.4, 0.0, d)));
-    }
-
-    pub fn random_char(uni_: &U, mut outer: Vec2, mut inner: Vec2, mut highlight: f32) -> f32 {
-        let mut seed: Vec2 = vec2(
-            dot(outer, vec2(269.5, 183.3)),
-            dot(outer, vec2(113.5, 271.9)),
-        );
-        return rune(uni_, inner, seed, highlight);
     }
 
     pub fn runeRain(
@@ -516,29 +458,8 @@ pub mod p_surge_main {
             }
         }
     }
-    pub fn hash_float(uni_: &U, mut v: f32) -> f32 {
-        return fract((sin(v) * 43758.5453123));
-    }
-
-    pub fn hash_vec2(uni_: &U, mut v: Vec2) -> f32 {
-        return hash_float(uni_, dot(v, vec2(5.3983, 5.4427)));
-    }
-
-    pub fn hash2(uni_: &U, mut v: Vec2) -> Vec2 {
-        let mut q: Vec2 = vec2(dot(v, vec2(127.1, 311.7)), dot(v, vec2(269.5, 183.3)));
-        return fract((sin(q) * 43758.5453123));
-    }
-
     pub fn hash4_vec2(uni_: &U, mut v: Vec2) -> Vec4 {
         let mut p: Vec4 = fract((vec4(v.x, v.y, v.y, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
-        p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
-        return fract(
-            ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
-        );
-    }
-
-    pub fn hash4_vec3(uni_: &U, mut v: Vec3) -> Vec4 {
-        let mut p: Vec4 = fract((vec4(v.x, v.y, v.z, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
         p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
         return fract(
             ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
@@ -583,14 +504,6 @@ pub mod p_surge_main {
             }
         }
         return (smoothstep(0.1, 0.0, d) + (highlight * smoothstep(0.4, 0.0, d)));
-    }
-
-    pub fn random_char(uni_: &U, mut outer: Vec2, mut inner: Vec2, mut highlight: f32) -> f32 {
-        let mut seed: Vec2 = vec2(
-            dot(outer, vec2(269.5, 183.3)),
-            dot(outer, vec2(113.5, 271.9)),
-        );
-        return rune(uni_, inner, seed, highlight);
     }
 
     pub fn runeRain(
@@ -711,14 +624,6 @@ pub mod p_flight {
 
     pub fn hash4_vec2(uni_: &U, mut v: Vec2) -> Vec4 {
         let mut p: Vec4 = fract((vec4(v.x, v.y, v.y, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
-        p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
-        return fract(
-            ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),
-        );
-    }
-
-    pub fn hash4_vec3(uni_: &U, mut v: Vec3) -> Vec4 {
-        let mut p: Vec4 = fract((vec4(v.x, v.y, v.z, v.x) * vec4(0.1031, 0.1030, 0.0973, 0.1099)));
         p = (p + dot(p, (vec4(p.w, p.z, p.x, p.y) + 33.33)));
         return fract(
             ((vec4(p.x, p.x, p.y, p.z) + vec4(p.y, p.z, p.z, p.w)) * vec4(p.z, p.y, p.w, p.x)),

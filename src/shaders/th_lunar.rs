@@ -117,7 +117,6 @@ pub fn lunar_gommage(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
     u.tint = hexc(0xC8102E);
     u.tint2 = hexc(0xFFF1E0);
     u.params = hexc(0xF5C242);
-    u.params2 = vec4(0.0, 0.0, 0.0, 0.0);
     let o = p_lunar_gommage::main_(&u, src, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x2A0F14))
 }
@@ -594,21 +593,6 @@ pub mod p_lunar_front {
         return ((((d * swell) * 0.4) + ((dir * ring) * uni_.params.z)) * depth);
     }
 
-    pub fn smoke(uni_: &U, mut uv: Vec2) -> Vec4 {
-        let mut q: Vec2 = ((uv * 1.6) + vec2((uni_.time * 0.012), ((-uni_.time) * 0.008)));
-        let mut warp: f32 = vnoise(((q * 1.3) + (uni_.time * 0.02)));
-        let mut n: f32 = ((0.65 * vnoise(((q * 2.0) + (warp * 1.7))))
-            + (0.35 * vnoise(((q * 4.3) - (uni_.time * 0.015)))));
-        let mut m: f32 = smoothstep(0.38, 0.85, n);
-        let mut night: Vec3 = mix(
-            vec3(0.30, 0.04, 0.05),
-            vec3(0.62, 0.16, 0.08),
-            Vec3::splat(smoothstep(0.5, 1.4, uv.y)),
-        );
-        let mut col: Vec3 = mix(night, vec3(0.95, 0.62, 0.6), Vec3::splat(uni_.params2.x));
-        return vec4(col.x, col.y, col.z, m);
-    }
-
     pub fn petalCell(
         uni_: &U,
         mut p: Vec2,
@@ -856,7 +840,6 @@ pub mod p_lunar_gommage {
     use crate::math::{Vec2, Vec3, vec2, vec3};
     pub struct U {
         pub params: Vec4,
-        pub params2: Vec4,
         pub resolution: Vec2,
         pub time: f32,
         pub tint: Vec4,
@@ -866,7 +849,6 @@ pub mod p_lunar_gommage {
         pub fn new() -> Self {
             Self {
                 params: Vec4::splat(0.0),
-                params2: Vec4::splat(0.0),
                 resolution: Vec2::splat(0.0),
                 time: 0.0,
                 tint: Vec4::splat(0.0),
@@ -891,228 +873,6 @@ pub mod p_lunar_gommage {
             * (1.0 - (soft * 0.5)));
         let mut vein: f32 = ((1.0 - smoothstep(0.0, (hw * 0.6), abs(q.y))) * 0.4);
         return vec2(m, vein);
-    }
-
-    pub fn petalKind(uni_: &U, src_: &Frame, mut k: f32, mut gust: f32) -> f32 {
-        if (((gust > 0.5) && (k > 0.6)) && (k < 0.84)) {
-            return 3.0;
-        }
-        if (k < 0.4) {
-            return 0.0;
-        }
-        if (k < 0.52) {
-            return 1.0;
-        }
-        if (k < 0.68) {
-            return 2.0;
-        }
-        if (k < 0.84) {
-            return 3.0;
-        }
-        return 4.0;
-    }
-
-    pub fn petalColour(uni_: &U, src_: &Frame, mut kind: f32) -> Vec3 {
-        if (kind < 0.5) {
-            return vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z);
-        }
-        if (kind < 1.5) {
-            return (vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * mix(0.45, 0.7, uni_.params2.x));
-        }
-        if (kind < 2.5) {
-            return vec3(0.91, 0.26, 0.12);
-        }
-        if (kind < 3.5) {
-            return vec3(0.96, 0.76, 0.26);
-        }
-        return mix(
-            vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z),
-            vec3(0.95, 0.42, 0.48),
-            Vec3::splat(uni_.params2.x),
-        );
-    }
-
-    pub fn windPush(uni_: &U, src_: &Frame, mut uv: Vec2, mut depth: f32) -> Vec2 {
-        let mut d: Vec2 = (uv - (vec2(uni_.params.x, uni_.params.y) / uni_.resolution.y));
-        let mut r2: f32 = dot(d, d);
-        let mut r: f32 = sqrt(r2);
-        let mut swell: f32 = (exp(((-r2) * 9.0)) * uni_.params.z);
-        let mut dir: Vec2 = (d / max(r, 0.001));
-        let mut ring: f32 = ((sin(((r * 26.0) - (uni_.params.w * 7.0)))
-            * exp((((-r) * 5.0) - (uni_.params.w * 0.8))))
-            * 0.012);
-        return ((((d * swell) * 0.4) + ((dir * ring) * uni_.params.z)) * depth);
-    }
-
-    pub fn smoke(uni_: &U, src_: &Frame, mut uv: Vec2) -> Vec4 {
-        let mut q: Vec2 = ((uv * 1.6) + vec2((uni_.time * 0.012), ((-uni_.time) * 0.008)));
-        let mut warp: f32 = vnoise(((q * 1.3) + (uni_.time * 0.02)));
-        let mut n: f32 = ((0.65 * vnoise(((q * 2.0) + (warp * 1.7))))
-            + (0.35 * vnoise(((q * 4.3) - (uni_.time * 0.015)))));
-        let mut m: f32 = smoothstep(0.38, 0.85, n);
-        let mut night: Vec3 = mix(
-            vec3(0.30, 0.04, 0.05),
-            vec3(0.62, 0.16, 0.08),
-            Vec3::splat(smoothstep(0.5, 1.4, uv.y)),
-        );
-        let mut col: Vec3 = mix(night, vec3(0.95, 0.62, 0.6), Vec3::splat(uni_.params2.x));
-        return vec4(col.x, col.y, col.z, m);
-    }
-
-    pub fn petalCell(
-        uni_: &U,
-        src_: &Frame,
-        mut p: Vec2,
-        mut seed: f32,
-        mut dens: f32,
-        mut dir: f32,
-        mut soft: f32,
-        mut haze: f32,
-        mut gust: f32,
-    ) -> Vec4 {
-        let mut id: Vec2 = floor(p);
-        let mut f: Vec2 = fract(p);
-        let mut h: f32 = hash21((id + seed));
-        if (h > dens) {
-            return Vec4::splat(0.0);
-        }
-        let mut h2: f32 = hash21(((id + seed) + 3.0));
-        let mut centre: Vec2 = (0.35 + (0.3 * hash22(((id + seed) + 4.0))));
-        centre = (centre
-            + (0.07
-                * vec2(
-                    sin(((uni_.time * 1.3) + (h * 20.0))),
-                    cos(((uni_.time * 1.1) + (h * 17.0))),
-                )));
-        let mut ang: f32 =
-            ((dir + ((h2 - 0.5) * 1.6)) + (0.5 * sin(((uni_.time * (0.6 + h)) + (h * 30.0)))));
-        let mut flip: f32 = max(abs(cos(((uni_.time * (1.2 + h2)) + (h * 30.0)))), 0.2);
-        let mut pv: Vec2 = petalShape(
-            uni_,
-            src_,
-            (rotate2((f - centre), ang) / (0.2 + (0.1 * h2))),
-            flip,
-            soft,
-        );
-        let mut kind: f32 = petalKind(uni_, src_, hash21(((id + seed) + 11.0)), gust);
-        let mut col: Vec3 = petalColour(uni_, src_, kind);
-        col = mix(
-            col,
-            ((col * 1.3) + Vec3::splat(0.08)),
-            Vec3::splat((pv.y * (1.0 - soft))),
-        );
-        if (kind < 2.5) {
-            let mut tip: f32 = smoothstep(
-                0.1,
-                1.0,
-                ((rotate2((f - centre), ang)).x / (0.2 + (0.1 * h2))),
-            );
-            col = mix(
-                col,
-                vec3(1.0, 0.6, 0.18),
-                Vec3::splat(((tip * (0.55 - (0.3 * uni_.params2.x))) * (1.0 - soft))),
-            );
-        } else {
-            if ((kind > 2.5) && (kind < 3.5)) {
-                let mut gl: Vec2 = rotate2((f - centre), ang);
-                let mut sheen: f32 =
-                    (0.5 + (0.5 * sin((((gl.x * 9.0) - (uni_.time * 1.2)) + (h * 30.0)))));
-                let mut lit: f32 = clamp(
-                    (((0.5 + (0.5 * flip)) + (0.35 * sheen)) + (pv.y * 0.6)),
-                    0.0,
-                    1.0,
-                );
-                col = mix(
-                    vec3(0.7, 0.45, 0.08),
-                    vec3(1.0, 0.86, 0.42),
-                    Vec3::splat(lit),
-                );
-                let mut glint: f32 = pow(
-                    (0.5 + (0.5 * sin(((uni_.time * (1.4 + (h2 * 2.6))) + (h * 50.0))))),
-                    3.0,
-                );
-                col = mix(
-                    col,
-                    vec3(1.0, 0.95, 0.7),
-                    Vec3::splat(((glint * 0.95) * (0.4 + (0.6 * flip)))),
-                );
-                let mut sp: Vec2 = abs((f - centre));
-                let mut star: f32 = ((glint * (1.0 - soft))
-                    * (exp((((-sp.x) * 38.0) - (sp.y * 3.5)))
-                        + exp((((-sp.y) * 38.0) - (sp.x * 3.5)))));
-                col = (col + (vec3(1.0, 0.9, 0.55) * (star * (1.3 + (0.8 * gust)))));
-            }
-        }
-        col = mix(
-            col,
-            (vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * 0.3),
-            Vec3::splat(haze),
-        );
-        return vec4(col.x, col.y, col.z, pv.x);
-    }
-
-    pub fn field(
-        uni_: &U,
-        src_: &Frame,
-        mut uv: Vec2,
-        mut scale: f32,
-        mut speed: f32,
-        mut seed: f32,
-        mut dens: f32,
-        mut soft: f32,
-        mut haze: f32,
-    ) -> Vec4 {
-        let mut p: Vec2 = (uv * scale);
-        p = (p + vec2(((uni_.time * speed) * 0.55), (((-uni_.time) * speed) * 0.4)));
-        p.y = (p.y + (sin((((p.x * 0.7) + (uni_.time * 0.5)) + seed)) * 0.5));
-        return petalCell(uni_, src_, p, seed, dens, 0.4, soft, haze, 0.0);
-    }
-
-    pub fn stream(
-        uni_: &U,
-        src_: &Frame,
-        mut uv: Vec2,
-        mut seed: f32,
-        mut y0: f32,
-        mut amp: f32,
-        mut width: f32,
-        mut speed: f32,
-        mut soft: f32,
-        mut haze: f32,
-    ) -> Vec4 {
-        let mut path: f32 = ((y0 + (amp * sin((((uv.x * 5.0) + seed) + (uni_.time * 0.12)))))
-            + ((amp * 0.45) * sin((((uv.x * 11.0) - seed) - (uni_.time * 0.2)))));
-        let mut slope: f32 = ((amp * 5.0) * cos((((uv.x * 5.0) + seed) + (uni_.time * 0.12))));
-        let mut gust: f32 = smoothstep(
-            0.35,
-            0.95,
-            (0.5 + (0.5
-                * sin((((uv.x * 3.2) - (uni_.time * (0.35 + (0.1 * speed)))) + (seed * 2.0))))),
-        );
-        let mut d: f32 = (uv.y - path);
-        let mut w: f32 = (width * (0.75 + (0.9 * gust)));
-        let mut dens: f32 = ((0.5 + (0.5 * gust)) * exp(((-(d * d)) / (w * w))));
-        let mut p: Vec2 = vec2(((uv.x * 24.0) - (uni_.time * speed)), (d * 24.0));
-        return petalCell(
-            uni_,
-            src_,
-            p,
-            seed,
-            dens,
-            atan2((slope * 0.4), 1.0),
-            soft,
-            haze,
-            gust,
-        );
-    }
-
-    pub fn over(uni_: &U, src_: &Frame, mut below: Vec4, mut top: Vec4, mut a: f32) -> Vec4 {
-        let mut m: f32 = (top.w * a);
-        return {
-            let c1 =
-                ((vec3(below.x, below.y, below.z) * (1.0 - m)) + (vec3(top.x, top.y, top.z) * m));
-            vec4(c1.x, c1.y, c1.z, ((below.w * (1.0 - m)) + m))
-        };
     }
 
     pub fn takeTime(uni_: &U, src_: &Frame, mut q: Vec2, mut R: f32) -> f32 {
