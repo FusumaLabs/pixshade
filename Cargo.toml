@@ -1,12 +1,65 @@
-[workspace]
-members = ["crates/pixshade"]
-resolver = "2"
-# Built by cargo-gpu (rust-gpu, its own nightly), never with the main workspace.
-exclude = ["tools/kernels"]
+# A single library crate at the repo root; `just bump X.Y.Z` edits the version
+# (and EXTRA_MANIFESTS).
+[package]
+name = "pixshade"
+version = "0.1.0"
+description = "Per-pixel shaders written once in Rust: CPU as plain code, GPU via rust-gpu to WGSL"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+authors = ["Sorin Albu-Irimies"]
+repository = "https://github.com/FusumaLabs/pixshade"
+documentation = "https://docs.rs/pixshade"
+readme = "README.md"
+keywords = ["shader", "wgsl", "rust-gpu", "pixel", "graphics"]
+categories = ["graphics", "rendering"]
+exclude = ["tools/", ".cargo/", ".github/", ".gitea/", "scripts/", "fuzz/", "justfile", "cliff.toml", "deny.toml"]
 
-[workspace.package]
-version      = "0.1.0"
-edition      = "2021"
-license      = "MIT"
-rust-version = "1.85"
-repository   = "https://github.com/FusumaLabs/pixshade"
+[lib]
+name = "pixshade"
+path = "src/lib.rs"
+
+[features]
+default = []
+# Run a chain on the GPU through wgpu (`gpu::Gpu`).
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+
+[dependencies]
+wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
+pollster = { version = "1", optional = true }
+bytemuck = { version = "1.24", optional = true, features = ["derive"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spirv"))'] }
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+# Dead weight the compiler can see: -D warnings in the gate makes these errors.
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_qualifications = "warn"
+unused_macro_rules = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+wildcard_imports = "warn"
+enum_glob_use = "warn"
+unused_self = "warn"
+used_underscore_binding = "warn"
+mod_module_files = "warn"
+allow_attributes_without_reason = "warn"
+manual_let_else = "warn"
+redundant_clone = "warn"
+uninlined_format_args = "warn"
+too_many_arguments = "warn"
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+# Opt in once the crate is stable; fix or `#[expect]` every hit:
+# pedantic = { level = "warn", priority = -1 }

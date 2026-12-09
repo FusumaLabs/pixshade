@@ -15,10 +15,10 @@ extern crate core as std;
 use glam::{UVec3, Vec2 as GVec2, Vec4};
 use spirv_std::spirv;
 
-#[path = "../../../crates/pixshade/src/ctx.rs"]
+#[path = "../../../src/ctx.rs"]
 pub mod ctx;
 pub mod frame;
-#[path = "../../../crates/pixshade/src/math.rs"]
+#[path = "../../../src/math.rs"]
 pub mod math;
 pub use ctx::ShaderPalette;
 pub mod prelude {
@@ -26,9 +26,9 @@ pub mod prelude {
     pub use spirv_std::num_traits::Float;
 }
 
-#[path = "../../../crates/pixshade/src/shaders/generators.rs"]
+#[path = "../../../src/shaders/generators.rs"]
 pub mod generators;
-#[path = "../../../crates/pixshade/src/shaders/post.rs"]
+#[path = "../../../src/shaders/post.rs"]
 pub mod post;
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.

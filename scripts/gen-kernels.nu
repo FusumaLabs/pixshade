@@ -1,11 +1,11 @@
 #!/usr/bin/env nu
 # Regenerates tools/kernels/src/entries.rs (one GPU entry point per shader) from the
-# `Info::generator` / `Info::post` table in crates/pixshade/src/shaders/mod.rs. The host catalogue
+# `Info::generator` / `Info::post` table in src/shaders.rs. The host catalogue
 # reads the same table at run time, so there is nothing else to keep in step.
 
 def main [] {
     let root = ($env.FILE_PWD | path dirname)
-    let text = (open --raw ($root | path join crates pixshade src shaders mod.rs))
+    let text = (open --raw ($root | path join src shaders.rs))
     let pat = 'Info::(?P<kind>generator|post)\(\s*"(?P<id>\w+)",\s*"[^"]*",\s*"[^"]*",\s*(?P<func>[\w:]+),?\s*\)'
     let rows = ($text | parse --regex $pat)
     let gens = ($rows | where kind == generator)

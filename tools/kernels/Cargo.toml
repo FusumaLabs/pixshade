@@ -15,4 +15,3 @@ unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spir
 [dependencies]
 spirv-std = "0.11.0"
 glam      = { version = "0.34", default-features = false, features = ["bytemuck"] }
-bytemuck  = { version = "1.24.0", features = ["derive"] }
