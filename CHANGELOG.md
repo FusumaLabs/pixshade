@@ -4,6 +4,16 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.4.1](https://github.com/FusumaLabs/pixshade/compare/v0.4.0...v0.4.1) — 2026-12-09
+
+### ♻️ Refactor
+
+- A root workspace with the shader crate in crates/pixshade ([`c876bac`](https://github.com/FusumaLabs/pixshade/commit/c876bace61540ff8906415937e5f618f075f3d3f))
+
+### 📚 Documentation
+
+- A root README for the workspace, with the contact sheet ([`05e97f0`](https://github.com/FusumaLabs/pixshade/commit/05e97f0bbb2d98b4b16eaf0850f560fd052cf1be))
+
 ## [0.4.0](https://github.com/FusumaLabs/pixshade/compare/v0.3.1...v0.4.0) — 2026-12-09
 
 ### ✨ Features
