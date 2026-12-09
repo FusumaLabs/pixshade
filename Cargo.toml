@@ -38,7 +38,7 @@ path = "src/lib.rs"
 [features]
 default = []
 # Run a chain on the GPU through wgpu (`gpu::Gpu`).
-gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck", "pixshade-radiance/gpu"]
 
 [dependencies]
 pixshade-math.workspace = true

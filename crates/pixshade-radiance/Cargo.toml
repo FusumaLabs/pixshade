@@ -12,8 +12,19 @@ readme = "README.md"
 keywords = ["radiance-cascades", "global-illumination", "lighting", "shadows", "2d"]
 categories = ["graphics", "rendering", "game-development"]
 
+[features]
+default = []
+# Solve on the GPU through wgpu when there is one (`Solver::new` decides, by the size of the scene).
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+
 [dependencies]
 pixshade-math.workspace = true
+wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
+pollster = { version = "1", optional = true }
+bytemuck = { version = "1.24", optional = true, features = ["derive"] }
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

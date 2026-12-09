@@ -20,7 +20,7 @@ runs a chain on the GPU when there is one and on the CPU when there is not.
 | crate | what it is |
 |---|---|
 | [`pixshade`](https://crates.io/crates/pixshade) | the shader chain (this crate); re-exports the others |
-| [`pixshade-radiance`](crates/pixshade-radiance) | radiance cascades: 2D light with soft shadows on the CPU (`pixshade::radiance`) |
+| [`pixshade-radiance`](crates/pixshade-radiance) | radiance cascades: 2D light with soft shadows, on the GPU when there is one (`pixshade::radiance`) |
 | [`pixshade-math`](crates/pixshade-math) | the vectors, noise and easing they share (`pixshade::math`) |
 
 A few to start with. Generators: `plasma`, `neon_grid`, `digital_rain`, `starfield`, `gh_meadow`,

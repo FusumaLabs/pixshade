@@ -6,9 +6,10 @@
 //! Soft shadows, light around corners of an opening and lit rims on the edges facing a light all
 //! come out of it without being asked for.
 //!
-//! It runs on the CPU (all cores, or as many as [`Solver::with_threads`] allows) and is the
-//! reference for GPU ports: every step below is one full-screen pass, so it maps onto fragment or
-//! compute shaders (see "Porting to a GPU").
+//! It runs on the CPU (all cores, or as many as [`Solver::with_threads`] allows) and, with the
+//! feature `gpu`, on the GPU: [`Solver::new`] picks the GPU for scenes big enough to profit and
+//! falls back to the CPU without one. Both run the same source (`trace.rs`, compiled to WGSL with
+//! rust-gpu), so the picture is the same to within float rounding (see "On the GPU").
 //!
 //! ## Source
 //!
@@ -164,20 +165,40 @@
 //! difference is a softer penumbra; more directions at spacing 2 does not buy accuracy. A UI that
 //! only wants soft light solves at a fraction of its size and scales the result up.
 //!
-//! ## Porting to a GPU
+//! ## On the GPU
 //!
-//! Each cascade is one texture of `(w/Δᵢ) × (h/Δᵢ)` probes, each `Nᵢ / 4` texels with
-//! pre-averaging (a fragment casts its four rays and stores their mean). Lay it out direction
-//! first, one block of all probes per direction: all cascades then have the same texture size and
-//! the bilinear mix of four probes is one filtered texture read.
+//! With the feature `gpu`, [`Solver::new`] solves on the GPU (through wgpu) when there is a real
+//! adapter (a software one does not count; `PIXSHADE_GPU=0` pretends there is none) and the scene
+//! has at least [`GPU_MIN_PIXELS`] pixels, and on the CPU otherwise, or when the GPU fails. There
+//! is deliberately no way to ask for one or the other; [`Solver::with_threads`] is the CPU for a
+//! host that wants it, and [`Solver::gpu_from`] moves the size.
 //!
-//! * One pass builds the distance field: jump flooding, about `log₂(size)` passes, and only when
-//!   the scene changes.
-//! * One pass per cascade, from the top down, traces and merges, reading the cascade above it.
-//! * One last pass averages cascade 0 into the light map that surfaces sample.
+//! The marching and merging code is one file, `trace.rs`, which the CPU runs on slices and
+//! `tools/radiance-kernels` compiles with rust-gpu to `kernels.wgsl` (`just kernels`). A compute
+//! dispatch per cascade, top down, one ray per invocation, then one that averages cascade 0 and
+//! mixes the probes over the pixels. The distance field is built on the CPU and uploaded with the
+//! scene. The tests solve the same scenes on both and compare them (they skip without a GPU).
 //!
-//! At a quarter of the screen size this is about 5 cascades, so 5–6 full-screen passes a frame.
-//! The light map can be refreshed at a lower rate than the screen.
+//! Measured on the same laptop as the table above (`cargo run --release --features gpu --example
+//! radiance_bench -- gpu`; the GPU time includes upload and read back):
+//!
+//! | layout, ms | 96² | 192² | 384² | 768² |
+//! |---|---|---|---|---|
+//! | default, 1 thread | 3.0 | 10.9 | 44 | 183 |
+//! | default, all cores | 0.95 | 2.2 | 8.2 | 29 |
+//! | default, GPU | 0.68 | 1.5 | 4.3 | 14.9 |
+//! | `Bilinear`, all cores | 2.4 | 7.1 | 30 | 95 |
+//! | `Bilinear`, GPU | 1.2 | 1.8 | 6.3 | 20.5 |
+//!
+//! The GPU is no faster than the CPU below about 100² pixels (a round trip costs about 0.4 ms), and
+//! the more a layout costs (`Bilinear`, more directions) the more it wins.
+//!
+//! **What rust-gpu and naga get wrong** (found the hard way; `trace.rs` is written around them):
+//! a `while` or `loop` whose only bound is data (a ray's march) hangs or misreads without a
+//! counter that also bounds it; a loop over the four elements of an array (the probes around a
+//! point) reads wrong values, so those four are written out; and an early `return` from inside a
+//! loop that is inlined into another loop gives wrong results, so the march leaves its loop
+//! through a flag.
 //!
 //! ```
 //! use pixshade_radiance::{solve, vec3, Cascades, Cell, Scene};
@@ -191,22 +212,21 @@
 //! assert!(light[32 * 64 + 52].x < light[(32 - 20) * 64 + 28].x);
 //! ```
 
+use pixshade_math as math;
 pub use pixshade_math::{Vec3, vec3};
-use std::f32::consts::TAU;
+
+#[cfg(feature = "gpu")]
+pub mod gpu;
+mod trace;
+use trace::{Level, Tracer, World, along, between, direction, march};
 
 /// Absorption of [`Cell::wall`] and [`Cell::light`] per pixel: `e^(−64)`, so nothing gets through.
 const OPAQUE: f32 = 64.0;
-/// Below this transmittance a ray is treated as fully blocked.
-const BLOCKED: f32 = 1e-4;
-/// The chamfer distance (steps of 1 and √2) overestimates the true distance by up to 8.24 %.
-const CHAMFER_SAFE: f32 = 0.92;
-/// Half the diagonal of a pixel twice over: from a point to its cell centre, and from a
-/// matter cell's centre to its edge.
-const CELL_SLACK: f32 = 1.5;
-/// A jump through empty space shorter than this is not worth leaving the cell walk for.
-const MIN_JUMP: f32 = 1.0;
 /// Cascades are capped here; `4^16` directions would not fit any memory anyway.
 const MAX_CASCADES: u32 = 16;
+/// A scene of fewer pixels than this is solved on the CPU even when there is a GPU: the trip to
+/// the GPU and back costs more than the solve (see the table in the module docs).
+pub const GPU_MIN_PIXELS: u32 = 96 * 96;
 /// Fewer values than this per thread are filled faster without starting the thread.
 const PER_THREAD: usize = 256;
 
@@ -463,6 +483,11 @@ pub fn solve_on(threads: usize, scene: &Scene, cascades: &Cascades) -> Vec<Vec3>
 pub struct Solver {
     /// The most threads a solve may use; 0 is one per core.
     threads: usize,
+    /// Whether a solve may go to the GPU.
+    auto: bool,
+    /// The fewest pixels a scene has to have for the GPU.
+    gpu_min: u32,
+    accel: Accel,
     levels: Vec<Level>,
     /// The ray directions of the cascade being traced.
     dirs: Vec<(f32, f32)>,
@@ -473,12 +498,33 @@ pub struct Solver {
 }
 
 impl Solver {
-    /// A solver with no memory yet.
+    /// A solver with no memory yet. With the feature `gpu` it solves on the GPU when there is a
+    /// real one and the scene has at least [`GPU_MIN_PIXELS`] pixels, and on the CPU (all cores)
+    /// otherwise or when the GPU fails. The result is the same picture either way, to within
+    /// float rounding. There is deliberately no way to ask for one or the other except
+    /// [`Solver::with_threads`], which is the CPU.
     pub fn new() -> Solver {
-        Solver::default()
+        Solver {
+            auto: true,
+            gpu_min: GPU_MIN_PIXELS,
+            ..Solver::default()
+        }
     }
 
-    /// A solver that uses at most `threads` threads (0: one per core, the default). With 1 it
+    /// The fewest pixels a scene must have to go to the GPU (default [`GPU_MIN_PIXELS`]); `0`
+    /// sends every scene. For measuring where the GPU starts to win on a given machine.
+    #[must_use]
+    pub fn gpu_from(mut self, pixels: u32) -> Solver {
+        self.gpu_min = pixels;
+        self
+    }
+
+    /// Whether the last solve ran on the GPU.
+    pub fn uses_gpu(&self) -> bool {
+        self.accel.used
+    }
+
+    /// A CPU solver that uses at most `threads` threads (0: one per core). With 1 it
     /// runs where it is called and starts none, which is also what happens on a machine with one
     /// core or none to give (a browser's wasm).
     pub fn with_threads(threads: usize) -> Solver {
@@ -501,9 +547,20 @@ impl Solver {
         self.levels.clear();
         let mut reach = (w as f32 - 0.5, h as f32 - 0.5);
         for i in 0..c.count(w, h) {
-            let level = Level::new(&c, i, reach);
-            reach = level.reach();
+            let level = layout(&c, i, reach);
+            reach = level.probe_centre(level.probes() - 1);
             self.levels.push(level);
+        }
+        let big = scene.width * scene.height >= self.gpu_min;
+        if self.accel.solve(
+            self.auto && big,
+            scene,
+            field,
+            &self.levels,
+            &c,
+            &mut self.out,
+        ) {
+            return &self.out;
         }
         let mut above: Option<&Level> = None;
         for level in self.levels.iter().rev() {
@@ -512,14 +569,18 @@ impl Solver {
             self.dirs.clear();
             self.dirs
                 .extend((0..level.dirs).map(|k| direction(k as usize, level.dirs)));
-            let up = above.map(|l| (l, self.upper.as_slice()));
-            let tracer = Tracer {
+            let world = Host {
                 scene,
                 field,
-                level,
                 dirs: &self.dirs,
-                up,
-                merge: c.merge,
+                above: &self.upper,
+            };
+            let tracer = Tracer {
+                world: &world,
+                level: *level,
+                up: *above.unwrap_or(level),
+                has_up: above.is_some(),
+                bilinear: c.merge == Merge::Bilinear,
                 ambient: c.ambient,
             };
             par_fill(self.threads, &mut self.rays, |n| tracer.stored(n));
@@ -533,15 +594,14 @@ impl Solver {
         if level.spacing == 1.0 {
             core::mem::swap(&mut self.out, &mut self.upper);
         } else {
-            let probes = &self.upper;
+            let world = Host {
+                scene,
+                field,
+                dirs: &[],
+                above: &self.upper,
+            };
             self.out.resize(w as usize * h as usize, Vec3::default());
-            par_fill(self.threads, &mut self.out, |n| {
-                let (x, y) = ((n % w as usize) as f32 + 0.5, (n / w as usize) as f32 + 0.5);
-                level
-                    .bilinear((x, y))
-                    .iter()
-                    .fold(Vec3::default(), |a, &(p, wt)| a + probes[p] * wt)
-            });
+            par_fill(self.threads, &mut self.out, |n| between(&world, level, n));
         }
         &self.out
     }
@@ -603,13 +663,19 @@ pub fn reference(scene: &Scene, rays: u32) -> Vec<Vec3> {
     let mut field = Vec::new();
     distance_field(scene, &mut field);
     let end = (w as f32).hypot(h as f32) + 1.0;
+    let world = Host {
+        scene,
+        field: &field,
+        dirs: &[],
+        above: &[],
+    };
     let mut out = vec![Vec3::default(); w as usize * h as usize];
     par_fill(0, &mut out, |n| {
         let origin = ((n % w as usize) as f32 + 0.5, (n / w as usize) as f32 + 0.5);
         let mut sum = Vec3::default();
         for k in 0..rays {
             let dir = direction(k as usize, rays);
-            sum = sum + march(scene, &field, origin, along(origin, dir, end)).0;
+            sum = sum + march(&world, origin, along(origin, dir, end)).0;
         }
         sum / rays as f32
     });
@@ -621,318 +687,127 @@ fn interval_start(l0: f32, i: u32) -> f32 {
     l0 * (4f32.powi(i as i32) - 1.0) / 3.0
 }
 
-/// Ray `k` of `dirs`: `θ = 2π (k + ½) / dirs`.
-fn direction(k: usize, dirs: u32) -> (f32, f32) {
-    let angle = TAU * (k as f32 + 0.5) / dirs as f32;
-    (angle.cos(), angle.sin())
+/// Cascade `i`, with enough probes to surround every point up to `reach` (the last pixel centre
+/// for cascade 0, the last probe of the cascade below for the others). Without the probes beyond
+/// the edge, a point near it would take its far light from probes that all sit further in, and
+/// come out too bright or too dark.
+fn layout(c: &Cascades, i: u32, reach: (f32, f32)) -> Level {
+    let spacing = (c.spacing << i) as f32;
+    let dirs = c.directions * 4u32.pow(i);
+    let pad = if spacing > 1.0 { 1.0 } else { 0.0 };
+    let count = |reach: f32| ((reach / spacing + 0.5 + pad).ceil() as u32).max(1);
+    Level {
+        spacing,
+        pad,
+        cols: count(reach.0),
+        rows: count(reach.1),
+        dirs,
+        group: if i == 0 { dirs } else { 4 },
+        start: interval_start(c.interval, i),
+        end: interval_start(c.interval, i + 1),
+    }
 }
 
-/// The point `t` along `dir` from `p`.
-fn along(p: (f32, f32), dir: (f32, f32), t: f32) -> (f32, f32) {
-    (p.0 + dir.0 * t, p.1 + dir.1 * t)
+/// The GPU a [`Solver`] may use, opened when first wanted. Cloning gives a solver that opens its
+/// own.
+#[derive(Default)]
+struct Accel {
+    #[cfg(feature = "gpu")]
+    state: AccelState,
+    /// Whether the last solve ran on the GPU.
+    used: bool,
 }
 
-/// The layout of one cascade.
-#[derive(Debug, Clone)]
-struct Level {
-    spacing: f32,
-    /// Probes before the scene's first pixel, per axis: 1 where the grid is coarser than the
-    /// pixels, so that the edge pixels too lie between four probes.
-    pad: f32,
-    cols: u32,
-    rows: u32,
-    dirs: u32,
-    /// Rays averaged into one stored value: the four that share a ray of the cascade below, or
-    /// all of them in cascade 0.
-    group: u32,
-    start: f32,
-    end: f32,
+#[cfg(feature = "gpu")]
+#[derive(Default)]
+enum AccelState {
+    #[default]
+    Untried,
+    Ready(Box<gpu::Gpu>),
+    Absent,
 }
 
-impl Level {
-    /// Cascade `i`, with enough probes to surround every point up to `reach` (the last pixel
-    /// centre for cascade 0, the last probe of the cascade below for the others). Without the
-    /// probes beyond the edge, a point near it would take its far light from probes that all sit
-    /// further in, and come out too bright or too dark.
-    fn new(c: &Cascades, i: u32, reach: (f32, f32)) -> Level {
-        let spacing = (c.spacing << i) as f32;
-        let dirs = c.directions * 4u32.pow(i);
-        let pad = if spacing > 1.0 { 1.0 } else { 0.0 };
-        let count = |reach: f32| ((reach / spacing + 0.5 + pad).ceil() as u32).max(1);
-        Level {
-            spacing,
-            pad,
-            cols: count(reach.0),
-            rows: count(reach.1),
-            dirs,
-            group: if i == 0 { dirs } else { 4 },
-            start: interval_start(c.interval, i),
-            end: interval_start(c.interval, i + 1),
-        }
+impl Clone for Accel {
+    fn clone(&self) -> Self {
+        Accel::default()
     }
+}
 
-    /// The centre of the last probe.
-    fn reach(&self) -> (f32, f32) {
-        self.probe_centre(self.probes() - 1)
+impl core::fmt::Debug for Accel {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "Accel {{ used: {} }}", self.used)
     }
+}
 
-    fn probes(&self) -> usize {
-        self.cols as usize * self.rows as usize
-    }
-
-    /// Stored values per probe.
-    fn stored(&self) -> usize {
-        (self.dirs / self.group) as usize
-    }
-
-    fn len(&self) -> usize {
-        self.probes() * self.stored()
-    }
-
-    fn probe_centre(&self, probe: usize) -> (f32, f32) {
-        let (x, y) = (probe % self.cols as usize, probe / self.cols as usize);
-        (
-            (x as f32 + 0.5 - self.pad) * self.spacing,
-            (y as f32 + 0.5 - self.pad) * self.spacing,
+impl Accel {
+    /// Solves on the GPU if that is allowed and works; false when the CPU has to.
+    #[cfg_attr(
+        not(feature = "gpu"),
+        allow(
+            unused_variables,
+            clippy::ptr_arg,
+            reason = "no GPU without the feature"
         )
-    }
-
-    /// The four probes around `pos` with their bilinear weights.
-    fn bilinear(&self, pos: (f32, f32)) -> [(usize, f32); 4] {
-        let axis = |v: f32, n: u32| {
-            let g = (v / self.spacing - 0.5 + self.pad).clamp(0.0, (n - 1) as f32);
-            let i0 = g.floor() as u32;
-            (i0, (i0 + 1).min(n - 1), g - i0 as f32)
-        };
-        let (x0, x1, fx) = axis(pos.0, self.cols);
-        let (y0, y1, fy) = axis(pos.1, self.rows);
-        let at = |x: u32, y: u32| y as usize * self.cols as usize + x as usize;
-        [
-            (at(x0, y0), (1.0 - fx) * (1.0 - fy)),
-            (at(x1, y0), fx * (1.0 - fy)),
-            (at(x0, y1), (1.0 - fx) * fy),
-            (at(x1, y1), fx * fy),
-        ]
+    )]
+    fn solve(
+        &mut self,
+        allowed: bool,
+        scene: &Scene,
+        field: &[f32],
+        levels: &[Level],
+        c: &Cascades,
+        out: &mut Vec<Vec3>,
+    ) -> bool {
+        self.used = false;
+        #[cfg(feature = "gpu")]
+        if allowed {
+            if matches!(self.state, AccelState::Untried) {
+                self.state =
+                    gpu::Gpu::new().map_or(AccelState::Absent, |g| AccelState::Ready(Box::new(g)));
+            }
+            if let AccelState::Ready(g) = &mut self.state {
+                if g.solve(scene, field, levels, c, out).is_ok() {
+                    self.used = true;
+                    return true;
+                }
+                self.state = AccelState::Absent;
+            }
+        }
+        false
     }
 }
 
-/// The cascade above, as one probe sees it.
-struct Above<'a> {
-    level: &'a Level,
-    /// What it stored.
-    light: &'a [Vec3],
-    /// Its four probes around the probe, with their bilinear weights.
-    around: [(usize, f32); 4],
-}
-
-/// Traces one cascade and joins it to the one above.
-struct Tracer<'a> {
+/// The scene and the cascade above, in this process's memory.
+struct Host<'a> {
     scene: &'a Scene,
     field: &'a [f32],
-    level: &'a Level,
-    /// The direction of each of its rays.
+    /// The direction of each ray of the cascade being traced.
     dirs: &'a [(f32, f32)],
-    /// The cascade above and what it stored; `None` for the top one.
-    up: Option<(&'a Level, &'a [Vec3])>,
-    merge: Merge,
-    ambient: Vec3,
+    /// What the cascade above stored.
+    above: &'a [Vec3],
 }
 
-impl Tracer<'_> {
-    /// Stored value `n` of the cascade: the mean of one group of rays of one probe, each already
-    /// joined to the light beyond it (pre-averaging: the cascade below reads one value where it
-    /// would read four).
-    fn stored(&self, n: usize) -> Vec3 {
-        let level = self.level;
-        let (probe, g) = (n / level.stored(), n % level.stored());
-        let origin = level.probe_centre(probe);
-        let above = self.up.map(|(level, light)| Above {
-            level,
-            light,
-            around: level.bilinear(origin),
-        });
-        // How far the rays of this probe get from it: when nothing absorbs within that, they
-        // are not traced at all. In a scene that is mostly empty this is most rays of the lower
-        // cascades.
-        let reach = match &above {
-            // the paths bend towards probes up to √2 spacings away
-            Some(up) if self.merge == Merge::Bilinear => level.end + up.level.spacing * 1.5,
-            _ => level.end,
-        };
-        let open = self.empty_around(origin) >= reach;
-        let group = level.group as usize;
-        let mut sum = Vec3::default();
-        for k in g * group..(g + 1) * group {
-            sum = sum + self.ray(origin, k, open, above.as_ref());
-        }
-        sum / group as f32
+impl World for Host<'_> {
+    fn width(&self) -> u32 {
+        self.scene.width
     }
-
-    /// A radius around `p` in which nothing absorbs (0 when unknown).
-    fn empty_around(&self, p: (f32, f32)) -> f32 {
-        let (w, h) = (self.scene.width as f32, self.scene.height as f32);
-        if p.0 >= 0.0 && p.1 >= 0.0 && p.0 < w && p.1 < h {
-            self.field[self.scene.index(p.0 as u32, p.1 as u32)] * CHAMFER_SAFE - CELL_SLACK
-        } else {
-            0.0
-        }
+    fn height(&self) -> u32 {
+        self.scene.height
     }
-
-    /// The light along ray `k` of the probe at `origin`, to the edge of the scene. `open`: the
-    /// ray crosses only empty space on its own interval. `above`: the cascade above, what it
-    /// stored and its four probes around `origin`.
-    fn ray(&self, origin: (f32, f32), k: usize, open: bool, above: Option<&Above<'_>>) -> Vec3 {
-        let level = self.level;
-        let dir = self.dirs[k];
-        let from = along(origin, dir, level.start);
-        let straight = || {
-            if open {
-                (Vec3::default(), 1.0)
-            } else {
-                march_along(self.scene, self.field, from, dir, level.end - level.start)
-            }
-        };
-        let Some(&Above {
-            level: up,
-            light,
-            around,
-        }) = above
-        else {
-            let (near, through) = straight();
-            return near + self.ambient * through;
-        };
-        if self.merge == Merge::Plain {
-            let (near, through) = straight();
-            if through <= 0.0 {
-                return near;
-            }
-            let far = around.iter().fold(Vec3::default(), |acc, &(q, wt)| {
-                acc + light[q * up.stored() + k] * wt
-            });
-            return near + far * through;
-        }
-        around.iter().fold(Vec3::default(), |acc, &(q, wt)| {
-            if wt <= 0.0 {
-                return acc;
-            }
-            let beyond = light[q * up.stored() + k];
-            if open {
-                return acc + beyond * wt;
-            }
-            // to where rays 4k … 4k+3 of probe q start
-            let to = along(up.probe_centre(q), dir, level.end);
-            let (near, through) = march(self.scene, self.field, from, to);
-            acc + (near + beyond * through) * wt
-        })
+    fn field(&self, i: usize) -> f32 {
+        self.field[i]
     }
-}
-
-/// The part of the ray `a + d·t`, `t` in `[0, len]`, that lies inside a `w × h` rectangle.
-/// `inv` is `1 / d` per axis.
-fn clip(
-    a: (f32, f32),
-    d: (f32, f32),
-    inv: (f32, f32),
-    len: f32,
-    size: (f32, f32),
-) -> Option<(f32, f32)> {
-    let (mut t0, mut t1) = (0.0f32, len);
-    for (p, v, inv, size) in [(a.0, d.0, inv.0, size.0), (a.1, d.1, inv.1, size.1)] {
-        if v == 0.0 {
-            if p < 0.0 || p >= size {
-                return None;
-            }
-        } else {
-            let (near, far) = (-p * inv, (size - p) * inv);
-            t0 = t0.max(near.min(far));
-            t1 = t1.min(near.max(far));
-        }
+    fn absorption(&self, i: usize) -> f32 {
+        self.scene.cells[i].absorption
     }
-    (t0 < t1).then_some((t0, t1))
-}
-
-/// Marches from `a` to `b`. Returns the light gathered on the way and the transmittance left for
-/// whatever lies beyond. Outside the scene is empty space.
-///
-/// Matter is crossed cell by cell with the exact length of the path in each cell, so the transfer
-/// equation is solved exactly for cells of constant `χ` and `S`; empty space is crossed in jumps
-/// the distance field allows.
-fn march(scene: &Scene, field: &[f32], a: (f32, f32), b: (f32, f32)) -> (Vec3, f32) {
-    let len = (b.0 - a.0).hypot(b.1 - a.1);
-    // also false when a point is not a number
-    if !(len > 0.0 && len.is_finite()) {
-        return (Vec3::default(), 1.0);
+    fn source(&self, i: usize) -> Vec3 {
+        self.scene.cells[i].source
     }
-    let d = ((b.0 - a.0) / len, (b.1 - a.1) / len);
-    march_along(scene, field, a, d, len)
-}
-
-/// [`march`] from `a` for `len` along the unit vector `d`.
-fn march_along(
-    scene: &Scene,
-    field: &[f32],
-    a: (f32, f32),
-    d: (f32, f32),
-    len: f32,
-) -> (Vec3, f32) {
-    let mut light = Vec3::default();
-    let mut through = 1.0;
-    let (w, h) = (scene.width as i32, scene.height as i32);
-    let inv = (1.0 / d.0, 1.0 / d.1);
-    let Some((mut t, t1)) = clip(a, d, inv, len, (w as f32, h as f32)) else {
-        return (light, through);
-    };
-    // The far edge of cell `c` on one axis, as a distance along the ray.
-    let edge = |c: i32, p: f32, v: f32, inv: f32| {
-        if v > 0.0 {
-            ((c + 1) as f32 - p) * inv
-        } else if v < 0.0 {
-            (c as f32 - p) * inv
-        } else {
-            f32::INFINITY
-        }
-    };
-    'jump: loop {
-        // The cell just ahead of `t`: half a thousandth in, so a point on an edge counts as the
-        // cell it is entering.
-        let ahead = (t + 5e-4).min(t1);
-        let mut cx = ((a.0 + d.0 * ahead).floor() as i32).clamp(0, w - 1);
-        let mut cy = ((a.1 + d.1 * ahead).floor() as i32).clamp(0, h - 1);
-        loop {
-            let i = cy as usize * w as usize + cx as usize;
-            let skip = field[i] * CHAMFER_SAFE - CELL_SLACK;
-            if skip > MIN_JUMP {
-                t += skip;
-                if t >= t1 {
-                    return (light, through);
-                }
-                continue 'jump;
-            }
-            let (tx, ty) = (edge(cx, a.0, d.0, inv.0), edge(cy, a.1, d.1, inv.1));
-            let exit = tx.min(ty).min(t1);
-            let cell = scene.cells[i];
-            if cell.absorption > 0.0 && exit > t {
-                let absorbed = 1.0 - (-cell.absorption * (exit - t)).exp();
-                light = light + cell.source * (absorbed * through);
-                through *= 1.0 - absorbed;
-                if through < BLOCKED {
-                    return (light, 0.0);
-                }
-            }
-            if exit >= t1 {
-                return (light, through);
-            }
-            t = t.max(exit);
-            if tx <= ty {
-                cx += if d.0 > 0.0 { 1 } else { -1 };
-            }
-            if ty <= tx {
-                cy += if d.1 > 0.0 { 1 } else { -1 };
-            }
-            if cx < 0 || cy < 0 || cx >= w || cy >= h {
-                return (light, through);
-            }
-        }
+    fn dir(&self, k: usize) -> (f32, f32) {
+        self.dirs[k]
+    }
+    fn above(&self, i: usize) -> Vec3 {
+        self.above[i]
     }
 }
 
@@ -1264,25 +1139,31 @@ mod tests {
         s.fill_rect(10.0, 0.0, 20.0, 20.0, Cell::glow(green, 0.1));
         let mut field = Vec::new();
         distance_field(&s, &mut field);
+        let world = Host {
+            scene: &s,
+            field: &field,
+            dirs: &[],
+            above: &[],
+        };
         // straight through 10 px of it; starting outside the scene changes nothing
         for from in [(2.0, 7.3), (-30.0, 7.3)] {
-            let (light, through) = march(&s, &field, from, (38.0, 7.3));
+            let (light, through) = march(&world, from, (38.0, 7.3));
             assert!((through - (-1.0f32).exp()).abs() < 1e-5, "{through}");
             assert!((light.y - 2.0 * (1.0 - (-1.0f32).exp())).abs() < 1e-5);
         }
         // at 45 degrees the path inside is √2 longer
-        let (_, through) = march(&s, &field, (5.3, 2.0), (20.3, 17.0));
+        let (_, through) = march(&world, (5.3, 2.0), (20.3, 17.0));
         assert!(
             (through - (-std::f32::consts::SQRT_2).exp()).abs() < 1e-4,
             "{through}"
         );
         // a ray that stops inside counts only the part it crossed
-        let (_, through) = march(&s, &field, (2.0, 7.3), (14.5, 7.3));
+        let (_, through) = march(&world, (2.0, 7.3), (14.5, 7.3));
         assert!((through - (-0.45f32).exp()).abs() < 1e-5, "{through}");
         // a ray that misses the scene, and one of no length
-        assert_eq!(march(&s, &field, (-5.0, -5.0), (50.0, -1.0)).1, 1.0);
-        assert_eq!(march(&s, &field, (15.0, 5.0), (15.0, 5.0)).1, 1.0);
-        assert_eq!(march(&s, &field, (f32::NAN, 5.0), (15.0, 5.0)).1, 1.0);
+        assert_eq!(march(&world, (-5.0, -5.0), (50.0, -1.0)).1, 1.0);
+        assert_eq!(march(&world, (15.0, 5.0), (15.0, 5.0)).1, 1.0);
+        assert_eq!(march(&world, (f32::NAN, 5.0), (15.0, 5.0)).1, 1.0);
     }
 
     #[test]

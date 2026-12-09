@@ -1,0 +1,17 @@
+[package]
+name         = "pixshade-radiance-kernels"
+version      = "0.1.0"
+edition      = "2024"
+license      = "MIT"
+description  = "GPU kernels for pixshade-radiance: the solver's own Rust source, compiled to WGSL with rust-gpu"
+publish      = false
+
+# Built by cargo-gpu (rust-gpu, its own nightly), never with the main workspace.
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spirv"))'] }
+
+[dependencies]
+spirv-std = "0.11.0"
+glam      = { version = "0.34", default-features = false, features = ["bytemuck"] }

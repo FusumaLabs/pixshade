@@ -12,7 +12,14 @@ fn scene(n: u32) -> Scene {
     s
 }
 
-thread_local!(static THREADS: usize = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(1));
+/// `gpu` as the first argument: the solver that picks the GPU (every size), else a CPU solver on that many threads (default 1).
+fn solver() -> Solver {
+    match std::env::args().nth(1).as_deref() {
+        Some("gpu") => Solver::new().gpu_from(0),
+        Some(n) => Solver::with_threads(n.parse().unwrap_or(1)),
+        None => Solver::with_threads(1),
+    }
+}
 
 fn main() {
     let layouts = [
@@ -52,7 +59,7 @@ fn main() {
         "{:<30}{:>6}{:>10}{:>12}",
         "layout", "size", "ms", "err vs ref"
     );
-    for n in [48u32, 96, 192] {
+    for n in [48u32, 96, 192, 384, 768] {
         let sc = scene(n);
         let truth = if n <= 96 {
             Some(reference(&sc, 512))
@@ -61,7 +68,7 @@ fn main() {
         };
         for (name, c) in &layouts {
             // a kept solver, as a UI would have, and the best of a few runs
-            let mut solver = Solver::with_threads(THREADS.with(|t| *t));
+            let mut solver = solver();
             let mut ms = f64::MAX;
             for _ in 0..10 {
                 let t = Instant::now();
