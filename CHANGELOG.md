@@ -4,6 +4,12 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.2.1](https://github.com/FusumaLabs/pixshade/compare/v0.2.0...v0.2.1) — 2026-12-09
+
+### ✨ Features
+
+- **radiance:** Solve_on(threads), a cost table and a benchmark example ([`0e20a51`](https://github.com/FusumaLabs/pixshade/commit/0e20a51c6c1edf0034dcd1ec1da1822670e0b0d2))
+
 ## [0.2.0](https://github.com/FusumaLabs/pixshade/compare/v0.1.2...v0.2.0) — 2026-12-09
 
 ### ✨ Features
