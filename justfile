@@ -210,7 +210,7 @@ validate-tag version:
 release-preview: _check-git-cliff
     @print $"Current version: (nu scripts/version.nu)\n"
     @git-cliff --unreleased
-    @echo "Ships: pixshade (crates.io, docs on docs.rs)"
+    @echo "Ships: pixshade-math, pixshade-radiance, pixshade (crates.io, docs on docs.rs)"
 
 # Everything in check-all plus a release build and the docs
 check-release: check-all build-release doc
