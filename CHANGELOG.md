@@ -4,6 +4,17 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.3.1](https://github.com/FusumaLabs/pixshade/compare/v0.3.0...v0.3.1) — 2026-12-09
+
+### ✨ Features
+
+- **cli:** The pixshade command line, and agsl2rs as the theme generator ([`c1549f2`](https://github.com/FusumaLabs/pixshade/commit/c1549f2fd42dfcfc01cb6564753690f0210dbba9))
+- **shaders:** The legendary themes of the Porsche app, 75 effects translated from AGSL ([`74e5967`](https://github.com/FusumaLabs/pixshade/commit/74e59673304e88c29141446c69fc898ff5e6b20f))
+
+### 🧪 Tests
+
+- **cli:** Integration tests for the pixshade binary ([`b7098dd`](https://github.com/FusumaLabs/pixshade/commit/b7098dd81d2082507dce2b7f85c9416d1a50cb42))
+
 ## [0.3.0](https://github.com/FusumaLabs/pixshade/compare/v0.2.1...v0.3.0) — 2026-12-09
 
 ### ⚠️ Breaking changes
