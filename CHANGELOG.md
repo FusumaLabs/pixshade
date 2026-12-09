@@ -4,6 +4,32 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.3.0](https://github.com/FusumaLabs/pixshade/compare/v0.2.1...v0.3.0) — 2026-12-09
+
+### ⚠️ Breaking changes
+
+- The whole catalogue: 200 shaders in nine families, groups, presets, a Renderer, background pipeline warming ([`a1d297e`](https://github.com/FusumaLabs/pixshade/commit/a1d297e951bdd7b33b27895ea9a5358800f040c9))
+- Pixshade becomes a family of crates: pixshade-radiance and pixshade-math stand alone ([`2c7188f`](https://github.com/FusumaLabs/pixshade/commit/2c7188fe6c3ab0c07baa45122ef8f02957d29d48))
+- **radiance:** Bilinear fix, exact march, probes beyond the edge, ambient light, a Solver that keeps its memory ([`4edb54b`](https://github.com/FusumaLabs/pixshade/commit/4edb54bf720fe1d4544fac5a6a47a2b213bbfc6a))
+
+### ✨ Features
+
+- **radiance:** The solver runs on the GPU when there is one, the CPU when not; one source for both ([`fd03976`](https://github.com/FusumaLabs/pixshade/commit/fd039768cc6f0d663901b3b0ac78f83f436d7148))
+- The whole catalogue: 200 shaders in nine families, groups, presets, a Renderer, background pipeline warming ([`a1d297e`](https://github.com/FusumaLabs/pixshade/commit/a1d297e951bdd7b33b27895ea9a5358800f040c9))
+- **radiance:** Bilinear fix, exact march, probes beyond the edge, ambient light, a Solver that keeps its memory ([`4edb54b`](https://github.com/FusumaLabs/pixshade/commit/4edb54bf720fe1d4544fac5a6a47a2b213bbfc6a))
+
+### 🐛 Bug fixes
+
+- **radiance:** Name the view of the cascade above (clippy type_complexity) ([`5d79785`](https://github.com/FusumaLabs/pixshade/commit/5d7978561ed55cf57b8ab5d4571f7f4ecdc4421b))
+
+### ♻️ Refactor
+
+- Pixshade becomes a family of crates: pixshade-radiance and pixshade-math stand alone ([`2c7188f`](https://github.com/FusumaLabs/pixshade/commit/2c7188fe6c3ab0c07baa45122ef8f02957d29d48))
+
+### 🔧 Chores
+
+- The release preview names the three crates; fuzz lockfile ([`e3a3b91`](https://github.com/FusumaLabs/pixshade/commit/e3a3b91a869dafcbd8b686625d75d72e7062e800))
+
 ## [0.2.1](https://github.com/FusumaLabs/pixshade/compare/v0.2.0...v0.2.1) — 2026-12-09
 
 ### ✨ Features
