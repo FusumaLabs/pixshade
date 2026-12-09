@@ -100,6 +100,17 @@ impl Info {
     }
 }
 
+impl Info {
+    /// The colour a generator gives at `uv` (0..1, y down), or `None` for a post effect, which needs
+    /// the picture before it. A host that draws pixel by pixel calls this instead of [`cpu::render`].
+    pub fn generate(&self, uv: Vec2, ctx: &Ctx) -> Option<Vec3> {
+        match self.func {
+            Func::Gen(f) => Some(f(uv, ctx)),
+            Func::Post(_) => None,
+        }
+    }
+}
+
 impl core::fmt::Debug for Info {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Info")
@@ -195,6 +206,26 @@ impl Chain {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_generator_gives_a_colour_and_a_post_effect_none() {
+        let ctx = Ctx::new(8, 8, 0.0, ShaderPalette::cyberpunk());
+        let uv = vec2(0.5, 0.5);
+        let plasma = by_id("plasma").unwrap();
+        assert!(plasma.generate(uv, &ctx).is_some());
+        assert!(by_id("crt").unwrap().generate(uv, &ctx).is_none());
+        // the same colour the CPU renderer puts there
+        let c = plasma.generate(vec2(0.5 / 8.0, 0.5 / 8.0), &ctx).unwrap();
+        let px = cpu::render_float(
+            &Chain::parse("plasma").unwrap(),
+            8,
+            8,
+            0.0,
+            1.0,
+            &ShaderPalette::cyberpunk(),
+        );
+        assert_eq!(px[0], c);
+    }
 
     #[test]
     fn ids_are_unique_and_found() {
