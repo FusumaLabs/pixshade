@@ -10,6 +10,9 @@ Per-pixel shaders written once in Rust. The CPU runs them as ordinary code; rust
 same files to WGSL for the GPU. No UI toolkit, no design system: pass a five-colour palette, a size
 and a time, get BGRA pixels. A **chain** is one generator and then post effects, like `neon_grid|crt`.
 
+**Radiance cascades** (`pixshade::radiance`): 2D light with soft shadows, from lights, walls and coloured glow in a `Scene`,
+solved in a few passes (Osborne and Sannikov, arXiv:2408.14425). CPU, host only; runs on one core where there are no threads (wasm).
+
 Generators: `plasma`, `neon_grid`, `tv_snow`, `bars`. Post effects: `vignette`, `crt`, `negative`, `dither`.
 
 ## Install

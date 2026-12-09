@@ -8,6 +8,7 @@
 //! * **Generators** make a picture from nothing (`plasma`, `neon_grid`).
 //! * **Post effects** transform the picture before them (`crt`, `vignette`).
 //! * A **chain** is a generator and then post effects: `"neon_grid|crt|vignette"`.
+//! * [`radiance`] lights a scene of lights, walls and glow with soft shadows (radiance cascades).
 //!
 //! ```
 //! use pixshade::{cpu, Chain, ShaderPalette};
@@ -32,6 +33,7 @@ mod frame;
 pub mod gpu;
 pub mod math;
 mod prelude;
+pub mod radiance;
 pub mod shaders;
 
 pub use ctx::{Ctx, ShaderPalette};

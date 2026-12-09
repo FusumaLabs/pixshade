@@ -50,6 +50,14 @@ pub fn render_float(
 fn pass(out: &mut [Vec3], w: u32, f: impl Fn(crate::Vec2) -> Vec3 + Sync) {
     let h = out.len() as u32 / w;
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    if threads == 1 {
+        // One core (a browser's wasm has no threads at all): run here, spawn nothing.
+        for (n, px) in out.iter_mut().enumerate() {
+            let (x, y) = ((n as u32 % w) as f32, (n as u32 / w) as f32);
+            *px = f(vec2((x + 0.5) / w as f32, (y + 0.5) / h as f32));
+        }
+        return;
+    }
     let band = (h as usize).div_ceil(threads).max(1) * w as usize;
     std::thread::scope(|s| {
         for (bi, chunk) in out.chunks_mut(band).enumerate() {
