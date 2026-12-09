@@ -2,7 +2,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # pixshade — One git operation on every remote
 # ──────────────────────────────────────────────────────────────────────────────
-# GitHub (origin), Gitea (gitea-starscream) and Codeberg (codeberg) are independent hosts, no mirroring.
+# GitHub (origin), Gitea (gitea-starscream, gitea-microlab) and Codeberg (codeberg) are independent hosts, no mirroring.
 # Unconfigured remotes are skipped; a failing remote doesn't stop the others, but
 # the run fails at the end.
 #
@@ -16,6 +16,7 @@
 export const REMOTES = {
     origin: "git@github.com:FusumaLabs/pixshade.git"
     gitea-starscream: "gitea@192.168.1.44:sorin/pixshade.git"
+    gitea-microlab: "ssh://git@192.168.1.204:30009/sorin/pixshade.git"
     codeberg: "ssh://git@codeberg.org/sorinirimies/pixshade.git"
 }
 

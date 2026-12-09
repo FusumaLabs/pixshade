@@ -13,7 +13,7 @@ use ../themes.nu [agsl2rs-dir script]
 use ../gen-enums.nu [pascal doc]
 
 def "test remotes: all hosts, github first" [] {
-    assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "codeberg"]
+    assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "gitea-microlab" "codeberg"]
 }
 
 def "test remotes: unconfigured remotes are skipped" [] {
