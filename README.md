@@ -37,6 +37,20 @@ A few to start with. Generators: `plasma`, `neon_grid`, `digital_rain`, `starfie
 `platformer`, `bars`. Post effects: `crt`, `vhs`, `bloom`, `gameboy`, `vignette`, `dither`.
 `cargo run --example list` prints all of them.
 
+## Typed
+
+Shaders are enums, so a chain needs no strings and a wrong name does not compile:
+
+```rust
+use pixshade::{Effect, Generator};
+
+let chain = Generator::NeonGrid.then(Effect::Crt).then(Effect::Vignette);
+```
+
+`Generator` (background generators) and `Effect` (post effects) list the whole catalogue; each has `ALL`, `id()`,
+`info()`, `name()`, `family()` and `of(family)`. `just typed` regenerates them after the catalogue changes (a test fails
+while they are stale). Strings still work: `Chain::parse("neon_grid|crt")`.
+
 ## The legendary themes are generated
 
 `src/shaders/th_*.rs` and `th_groups.rs` come from [agsl2rs](https://github.com/FusumaLabs/agsl2rs), a Rust translator

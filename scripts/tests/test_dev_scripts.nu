@@ -10,6 +10,7 @@ use ../gitea_run.nu [dispatch_url]
 use ../ci/fuzz_all.nu [fuzz_args toolchains FALLBACK_DAYS]
 use ../gen-kernels.nu [rows entries]
 use ../themes.nu [agsl2rs-dir script]
+use ../gen-typed.nu [pascal doc]
 
 def "test remotes: all hosts, github first" [] {
     assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "codeberg"]
@@ -67,6 +68,16 @@ def "test themes: the agsl2rs checkout comes from the environment or the usual p
     with-env {AGSL2RS_DIR: "/x/agsl2rs"} { assert equal (agsl2rs-dir) "/x/agsl2rs" }
     assert ((agsl2rs-dir) | str ends-with "Projects/agsl2rs")
     with-env {AGSL2RS_DIR: "/x/agsl2rs"} { assert equal (script) "/x/agsl2rs/scripts/agsl2rs.nu" }
+}
+
+def "test typed: ids become variant names" [] {
+    assert equal (pascal "neon_grid") "NeonGrid"
+    assert equal (pascal "plasma") "Plasma"
+    assert equal (pascal "gt_retro_terminal") "GtRetroTerminal"
+}
+
+def "test typed: a description is safe in a doc attribute" [] {
+    assert equal (doc "a [b] <c> \"d\"") "a \\[b\\] \\<c\\> \\\"d\\\""
 }
 
 def main [] { run-tests }

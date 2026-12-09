@@ -29,6 +29,10 @@ kernels:
 themes:
     nu scripts/themes.nu
 
+# Regenerate the typed catalogue (src/typed_ids.rs) after adding or removing a shader
+typed:
+    nu scripts/gen-typed.nu
+
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 # Check without building

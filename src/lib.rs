@@ -52,6 +52,7 @@ mod renderer;
 )]
 mod shaders;
 mod th_groups;
+mod typed;
 // The shader sources refer to each other as `crate::matrix` etc. (also in the GPU build).
 use shaders::{matrix, pixel, retro2};
 
@@ -65,6 +66,7 @@ pub use frame::Frame;
 pub use math::{Vec2, Vec3, vec2, vec3};
 pub use presets::Preset;
 pub use renderer::{CPU_MAX_PIXELS, Renderer};
+pub use typed::{Effect, Generator};
 
 /// The look a shader belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
