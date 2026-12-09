@@ -1,3 +1,4 @@
+#![cfg_attr(all(feature = "libm", not(test)), no_std)]
 //! Tiny GLSL-flavoured maths: vectors, hashes, noise, easing. No dependencies.
 //!
 //! The types the pixshade crates share: a [`Vec3`] from `pixshade-radiance` is a [`Vec3`] in `pixshade`. The same file is
@@ -5,7 +6,23 @@
 
 pub mod glsl;
 
-#[cfg(target_arch = "spirv")]
+// With the feature `libm` the crate is `no_std`: `std::ops` and `std::f32` below are core's, and the float methods come from
+// `num_traits::Float` (the same way the GPU build takes them from spirv-std).
+#[cfg(all(feature = "libm", not(test)))]
+extern crate core as std;
+#[cfg(all(feature = "libm", test))]
+extern crate std;
+/// The float functions of `std` for a `no_std` build.
+#[cfg(feature = "libm")]
+pub mod prelude {
+    pub use num_traits::Float;
+}
+
+#[cfg(any(target_arch = "spirv", feature = "libm"))]
+#[allow(
+    unused_imports,
+    reason = "on a std build with the feature `libm` the inherent float methods are used instead"
+)]
 use crate::prelude::*;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 

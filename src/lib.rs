@@ -20,6 +20,7 @@
 //! let bgra = cpu::render(&chain, 64, 32, 1.5, 1.0, &ShaderPalette::cyberpunk());
 //! assert_eq!(bgra.len(), 64 * 32 * 4);
 //! ```
+#![cfg_attr(not(feature = "std"), no_std)]
 #![allow(
     clippy::needless_range_loop,
     reason = "the shader sources are also compiled by rust-gpu, which cannot lower iterators"
@@ -29,14 +30,23 @@
     reason = "the shader sources are also compiled by rust-gpu, which cannot lower `contains`"
 )]
 
+#[cfg(not(feature = "std"))]
+extern crate core as std;
+
+#[cfg(feature = "std")]
+mod chain;
+#[cfg(feature = "std")]
 pub mod cpu;
 mod ctx;
 mod frame;
 #[cfg(feature = "gpu")]
 pub mod gpu;
+#[cfg(feature = "std")]
 pub mod groups;
 mod prelude;
+#[cfg(feature = "std")]
 pub mod presets;
+#[cfg(feature = "std")]
 mod renderer;
 #[allow(
     missing_docs,
@@ -51,6 +61,7 @@ mod renderer;
               here, long straight-line functions); what they draw is documented in the catalogue"
 )]
 mod shaders;
+#[cfg(feature = "std")]
 mod th_groups;
 mod typed;
 // The shader sources refer to each other as `crate::matrix` etc. (also in the GPU build).
@@ -59,12 +70,17 @@ use shaders::{matrix, pixel, retro2};
 /// The maths the shaders are written in: the crate [`pixshade_math`].
 pub use pixshade_math as math;
 /// Light with soft shadows (radiance cascades): the crate [`pixshade_radiance`].
+#[cfg(feature = "std")]
 pub use pixshade_radiance as radiance;
 
+#[cfg(feature = "std")]
+pub use chain::{Chain, ChainError};
 pub use ctx::{Ctx, ShaderPalette};
 pub use frame::Frame;
 pub use math::{Vec2, Vec3, vec2, vec3};
+#[cfg(feature = "std")]
 pub use presets::Preset;
+#[cfg(feature = "std")]
 pub use renderer::{CPU_MAX_PIXELS, Renderer};
 pub use typed::{Effect, Generator};
 
@@ -235,6 +251,16 @@ impl Info {
     }
 }
 
+impl Info {
+    /// The colour a post effect gives at `uv` (0..1, y down), from the picture before it, or `None` for a generator.
+    pub fn apply(&self, frame: &Frame, uv: Vec2, ctx: &Ctx) -> Option<Vec3> {
+        match self.func {
+            Func::Post(f) => Some(f(frame, uv, ctx)),
+            Func::Gen(_) => None,
+        }
+    }
+}
+
 impl core::fmt::Debug for Info {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Info")
@@ -246,116 +272,33 @@ impl core::fmt::Debug for Info {
 }
 
 /// Every built-in shader, families together.
+#[cfg(feature = "std")]
 pub fn catalog() -> &'static [Info] {
     static ALL: std::sync::OnceLock<Vec<Info>> = std::sync::OnceLock::new();
     ALL.get_or_init(|| shaders::TABLES.concat())
 }
 
+/// Every built-in shader, families together, without an allocator (what [`catalog`] lists, for `no_std`).
+pub fn all() -> impl Iterator<Item = &'static Info> {
+    shaders::TABLES.iter().flat_map(|t| t.iter())
+}
+
 /// Looks a shader up by id.
 pub fn by_id(id: &str) -> Option<&'static Info> {
-    catalog().iter().find(|s| s.id == id)
+    all().find(|s| s.id == id)
 }
 
 /// The shaders of one family.
 pub fn of_family(f: Family) -> impl Iterator<Item = &'static Info> {
-    catalog().iter().filter(move |s| s.family == f)
-}
-
-/// Why a chain was refused.
-#[derive(Debug, PartialEq, Eq)]
-pub enum ChainError {
-    /// Nothing was named.
-    Empty,
-    /// An id that is not in the catalogue.
-    Unknown(String),
-    /// A generator after the first place, or a post effect in it.
-    Order(String),
-}
-
-impl core::fmt::Display for ChainError {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Self::Empty => write!(f, "empty chain"),
-            Self::Unknown(s) => write!(f, "unknown shader `{s}`"),
-            Self::Order(s) => write!(
-                f,
-                "`{s}` is in the wrong place: a chain is one generator, then post effects"
-            ),
-        }
-    }
-}
-impl std::error::Error for ChainError {}
-
-/// A generator and then post effects.
-#[derive(Clone, Debug)]
-pub struct Chain(Vec<&'static Info>);
-
-impl Chain {
-    /// A chain of ids: a generator first.
-    ///
-    /// # Errors
-    /// An empty list, an unknown id, or a generator and post effects out of order.
-    pub fn new(ids: &[&str]) -> Result<Self, ChainError> {
-        if ids.is_empty() {
-            return Err(ChainError::Empty);
-        }
-        let mut out = Vec::with_capacity(ids.len());
-        for (i, id) in ids.iter().enumerate() {
-            let info = by_id(id).ok_or_else(|| ChainError::Unknown((*id).to_string()))?;
-            if (i == 0) != (info.kind == Kind::Generator) {
-                return Err(ChainError::Order((*id).to_string()));
-            }
-            out.push(info);
-        }
-        Ok(Self(out))
-    }
-
-    /// A chain of catalogued shaders: a generator first.
-    ///
-    /// # Errors
-    /// An empty list, or a generator and post effects out of order.
-    pub fn of(shaders: &[&'static Info]) -> Result<Self, ChainError> {
-        if shaders.is_empty() {
-            return Err(ChainError::Empty);
-        }
-        for (i, info) in shaders.iter().enumerate() {
-            if (i == 0) != info.is_generator() {
-                return Err(ChainError::Order(info.id.to_string()));
-            }
-        }
-        Ok(Self(shaders.to_vec()))
-    }
-
-    /// A chain from text: ids separated by `|`, as in `"neon_grid|crt"`.
-    ///
-    /// # Errors
-    /// As [`Chain::new`].
-    pub fn parse(text: &str) -> Result<Self, ChainError> {
-        let ids: Vec<&str> = text
-            .split('|')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .collect();
-        Self::new(&ids)
-    }
-
-    /// The shaders, in order.
-    pub fn shaders(&self) -> &[&'static Info] {
-        &self.0
-    }
-
-    /// The ids, joined as [`Chain::parse`] reads them.
-    pub fn text(&self) -> String {
-        self.0.iter().map(|s| s.id).collect::<Vec<_>>().join("|")
-    }
+    all().filter(move |s| s.family == f)
 }
 
 /// The README's examples, run as tests.
-#[cfg(doctest)]
+#[cfg(all(doctest, feature = "std"))]
 #[doc = include_str!("../README.md")]
 struct Readme;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
 

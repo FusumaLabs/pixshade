@@ -12,7 +12,13 @@ readme = "README.md"
 keywords = ["shader", "vec3", "noise", "graphics", "math"]
 categories = ["graphics", "mathematics"]
 
+[features]
+default = []
+# no_std: the float functions (sin, sqrt, powf, ...) come from the `libm` crate instead of std.
+libm = ["dep:num-traits"]
+
 [dependencies]
+num-traits = { version = "0.2", default-features = false, features = ["libm"], optional = true }
 
 [lints]
 workspace = true

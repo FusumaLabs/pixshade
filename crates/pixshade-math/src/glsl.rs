@@ -8,7 +8,11 @@
     reason = "every item is the GLSL builtin of the same name, and GLSL clamp never panics"
 )]
 use super::{Vec2, Vec3, vec2, vec3};
-#[cfg(target_arch = "spirv")]
+#[cfg(any(target_arch = "spirv", feature = "libm"))]
+#[allow(
+    unused_imports,
+    reason = "on a std build with the feature `libm` the inherent float methods are used instead"
+)]
 use crate::prelude::*;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 

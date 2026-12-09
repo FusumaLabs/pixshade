@@ -656,6 +656,9 @@ dependencies = [
 [[package]]
 name = "pixshade-math"
 version = "0.3.1"
+dependencies = [
+ "num-traits",
+]
 
 [[package]]
 name = "pixshade-radiance"

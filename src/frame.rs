@@ -3,6 +3,12 @@
 
 pub use crate::ctx::{Ctx, ShaderPalette};
 use crate::math::{Vec2, Vec3};
+#[cfg(feature = "libm")]
+#[allow(
+    unused_imports,
+    reason = "on a std build with the feature `libm` the inherent float methods are used instead"
+)]
+use crate::prelude::*;
 
 /// The picture a post effect reads.
 #[derive(Debug)]

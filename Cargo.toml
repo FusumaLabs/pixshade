@@ -36,13 +36,18 @@ name = "pixshade"
 path = "src/lib.rs"
 
 [features]
-default = []
+default = ["std"]
+# The host layer: the catalogue as a list, chains, presets, groups, the CPU renderer and the light solver. Without it the
+# crate is `no_std` and has no allocator: the shader functions, `Info`, `Generator`, `Effect` and `by_id`, for a microcontroller.
+std = ["dep:pixshade-radiance"]
+# no_std: the float functions come from the `libm` crate (use with `default-features = false`).
+libm = ["pixshade-math/libm"]
 # Run a chain on the GPU through wgpu (`gpu::Gpu`).
-gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck", "pixshade-radiance/gpu"]
+gpu = ["std", "dep:wgpu", "dep:pollster", "dep:bytemuck", "pixshade-radiance/gpu"]
 
 [dependencies]
 pixshade-math.workspace = true
-pixshade-radiance.workspace = true
+pixshade-radiance = { workspace = true, optional = true }
 wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
 pollster = { version = "1", optional = true }
 bytemuck = { version = "1.24", optional = true, features = ["derive"] }

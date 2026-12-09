@@ -51,6 +51,19 @@ let chain = Generator::NeonGrid.then(Effect::Crt).then(Effect::Vignette);
 `info()`, `name()`, `family()` and `of(family)`. `just typed` regenerates them after the catalogue changes (a test fails
 while they are stale). Strings still work: `Chain::parse("neon_grid|crt")`.
 
+## `no_std`: shaders on a microcontroller
+
+The shader functions need no allocator. Turn the default `std` feature off and ask for `libm` and the crate builds for a
+bare-metal chip (the gate builds it for `thumbv7em-none-eabihf`):
+
+```toml
+pixshade = { version = "0.3", default-features = false, features = ["libm"] }
+```
+
+You keep the shaders, `Generator`, `Effect`, `Info`, `by_id` and `all()`, and draw pixel by pixel:
+`Generator::NeonGrid.info().generate(uv, &ctx)` (`Info::apply` for a post effect over a `Frame` you hold). Chains, the
+list `catalog()`, presets, groups, the CPU and GPU renderers and the light solver are the `std` layer.
+
 ## The legendary themes are generated
 
 `src/shaders/th_*.rs` and `th_groups.rs` come from [agsl2rs](https://github.com/FusumaLabs/agsl2rs), a Rust translator

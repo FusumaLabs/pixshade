@@ -44,6 +44,11 @@ def main [--skip-fmt, --skip-test, --skip-nu] {
     $ok = (run_step "cargo clippy --lib --no-default-features -- -D warnings" {
         cargo clippy --lib --no-default-features -- -D warnings
     }) and $ok
+    # The shader core is no_std with no allocator: it must build for a bare-metal chip.
+    $ok = (run_step "no_std build for thumbv7em-none-eabihf (libm)" {
+        rustup target add thumbv7em-none-eabihf
+        cargo clippy --lib --no-default-features --features libm --target thumbv7em-none-eabihf -- -D warnings
+    }) and $ok
     if not $skip_test {
         $ok = (run_step "cargo test --workspace" { cargo test --workspace --all-features }) and $ok
     }

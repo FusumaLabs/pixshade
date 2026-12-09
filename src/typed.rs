@@ -10,9 +10,9 @@
 //!
 //! The variants are generated from the catalogue (`just typed`); a test fails while they are out of date.
 
-use std::sync::OnceLock;
-
-use crate::{Chain, Family, Info, by_id};
+#[cfg(feature = "std")]
+use crate::Chain;
+use crate::{Family, Info, by_id};
 
 mod ids {
     //! Generated: the enums.
@@ -26,15 +26,27 @@ macro_rules! typed {
             /// The catalogue entry.
             #[must_use]
             pub fn info(self) -> &'static Info {
-                static TABLE: OnceLock<Vec<&'static Info>> = OnceLock::new();
-                TABLE.get_or_init(|| {
-                    Self::ALL
-                        .iter()
-                        .map(|s| {
-                            by_id(s.id()).expect(concat!("a ", $what, " that is in the catalogue"))
-                        })
-                        .collect()
-                })[self as usize]
+                #[cfg(feature = "std")]
+                {
+                    static TABLE: std::sync::OnceLock<Vec<&'static Info>> =
+                        std::sync::OnceLock::new();
+                    TABLE.get_or_init(|| {
+                        Self::ALL
+                            .iter()
+                            .map(|s| {
+                                by_id(s.id()).expect(concat!(
+                                    "a ",
+                                    $what,
+                                    " that is in the catalogue"
+                                ))
+                            })
+                            .collect()
+                    })[self as usize]
+                }
+                #[cfg(not(feature = "std"))]
+                {
+                    by_id(self.id()).expect(concat!("a ", $what, " that is in the catalogue"))
+                }
             }
 
             /// A name to show.
@@ -81,6 +93,7 @@ macro_rules! typed {
 typed!(Generator, "generator");
 typed!(Effect, "post effect");
 
+#[cfg(feature = "std")]
 impl Generator {
     /// A chain of this generator and `effect`; add more with [`Chain::then`].
     #[must_use]
@@ -89,12 +102,14 @@ impl Generator {
     }
 }
 
+#[cfg(feature = "std")]
 impl From<Generator> for Chain {
     fn from(g: Generator) -> Self {
         Self::of(&[g.info()]).expect("a generator alone is a chain")
     }
 }
 
+#[cfg(feature = "std")]
 impl Chain {
     /// This chain and one more post effect, at the end.
     #[must_use]
@@ -110,10 +125,10 @@ impl Chain {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
-    use crate::{Kind, catalog};
+    use crate::{Chain, Kind, catalog};
 
     #[test]
     fn the_enums_are_the_catalogue_both_ways() {
