@@ -1,0 +1,72 @@
+//! Times `radiance::solve` by scene size and layout, and measures how far each is from the brute-force `reference`.
+use pixshade::radiance::{Cascades, Cell, Scene, reference, solve_on};
+use pixshade::vec3;
+use std::time::Instant;
+
+fn scene(n: u32) -> Scene {
+    let f = n as f32;
+    let mut s = Scene::new(n, n);
+    s.fill_rect(f * 0.4, f * 0.22, f * 0.46, f * 0.58, Cell::wall());
+    s.fill_rect(f * 0.62, f * 0.5, f * 0.82, f * 0.58, Cell::wall());
+    s.fill_disc(f * 0.2, f * 0.5, f * 0.05, Cell::light(vec3(8.0, 5.0, 2.0)));
+    s
+}
+
+thread_local!(static THREADS: usize = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(1));
+
+fn main() {
+    let layouts = [
+        ("default (spacing 1, 4 dirs)", Cascades::default()),
+        (
+            "spacing 2",
+            Cascades {
+                spacing: 2,
+                ..Cascades::default()
+            },
+        ),
+        (
+            "spacing 2, 8 dirs",
+            Cascades {
+                spacing: 2,
+                directions: 8,
+                ..Cascades::default()
+            },
+        ),
+        (
+            "step 1.0",
+            Cascades {
+                step: 1.0,
+                ..Cascades::default()
+            },
+        ),
+    ];
+    println!(
+        "{:<30}{:>6}{:>10}{:>12}",
+        "layout", "size", "ms", "err vs ref"
+    );
+    for n in [48u32, 96, 192] {
+        let sc = scene(n);
+        let truth = if n <= 96 {
+            Some(reference(&sc, 512))
+        } else {
+            None
+        };
+        for (name, c) in &layouts {
+            let t = Instant::now();
+            let light = solve_on(THREADS.with(|t| *t), &sc, c);
+            let ms = t.elapsed().as_secs_f64() * 1e3;
+            let err = truth.as_ref().map(|r| {
+                let (mut num, mut den) = (0.0f32, 0.0f32);
+                for (a, b) in light.iter().zip(r) {
+                    num += (a.x - b.x).abs();
+                    den += b.x.abs();
+                }
+                num / den.max(1e-6)
+            });
+            println!(
+                "{name:<30}{n:>6}{ms:>10.2}{:>12}",
+                err.map_or("-".into(), |e| format!("{:.1}%", e * 100.0))
+            );
+        }
+    }
+}

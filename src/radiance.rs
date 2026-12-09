@@ -145,6 +145,21 @@
 //! // behind the wall is darker than at the same distance in the open
 //! assert!(light[32 * 64 + 52].x < light[(32 - 20) * 64 + 28].x);
 //! ```
+//!
+//! # Cost
+//!
+//! Measured with `cargo run --release --example radiance_bench -- <threads>` on a 14-core Apple laptop, one thread (a browser's
+//! wasm has one; not measured there). A scene of two blocks and a lamp:
+//!
+//! | layout | 48² | 96² | 192² | error against 512 rays per pixel (96²) |
+//! |---|---|---|---|---|
+//! | default | 0.9 ms | 3.5 ms | 14 ms | 6 % |
+//! | `spacing: 2` | 0.3 ms | 1.0 ms | 3.8 ms | 16 % |
+//! | `spacing: 2, directions: 8` | 0.4 ms | 1.8 ms | 6.9 ms | 16 % |
+//! | `step: 1.0` | 0.8 ms | 3.5 ms | 13 ms | 6 % |
+//!
+//! Cost grows with the number of pixels. For ambient light behind a UI `spacing: 2` is about
+//! 3.5 times cheaper and the difference is a softer penumbra; more directions at spacing 2 does not buy accuracy.
 
 use crate::math::{Vec3, vec3};
 use std::f32::consts::TAU;
@@ -332,6 +347,16 @@ impl Cascades {
 /// Mean intensity `J` (light from all directions, averaged) at every pixel of `scene`, row by
 /// row, `width × height` long. See the module docs for the algorithm.
 pub fn solve(scene: &Scene, cascades: &Cascades) -> Vec<Vec3> {
+    solve_on(
+        std::thread::available_parallelism().map_or(1, |n| n.get()),
+        scene,
+        cascades,
+    )
+}
+
+/// [`solve`] on `threads` threads (`1` runs on the calling thread and spawns nothing). For a host that has its own pool or wants
+/// to keep cores free for the rest of the frame.
+pub fn solve_on(threads: usize, scene: &Scene, cascades: &Cascades) -> Vec<Vec3> {
     let (w, h) = (scene.width, scene.height);
     if w == 0 || h == 0 {
         return Vec::new();
@@ -342,7 +367,7 @@ pub fn solve(scene: &Scene, cascades: &Cascades) -> Vec<Vec3> {
     for i in (0..c.count(w, h)).rev() {
         let level = Level::new(&c, i, w, h);
         let mut rays = vec![Vec3::default(); level.len()];
-        par_fill(&mut rays, |n| {
+        fill_on(threads, &mut rays, |n| {
             let (probe, k) = (n / level.dirs as usize, n % level.dirs as usize);
             let origin = level.probe_centre(probe);
             let angle = TAU * (k as f32 + 0.5) / level.dirs as f32;
@@ -370,7 +395,7 @@ pub fn solve(scene: &Scene, cascades: &Cascades) -> Vec<Vec3> {
         })
         .collect();
     let mut out = vec![Vec3::default(); w as usize * h as usize];
-    par_fill(&mut out, |n| {
+    fill_on(threads, &mut out, |n| {
         let (x, y) = ((n % w as usize) as f32 + 0.5, (n / w as usize) as f32 + 0.5);
         level
             .bilinear((x, y))
@@ -672,6 +697,15 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(a, c);
         assert_eq!(a[999], 2998);
+    }
+
+    #[test]
+    fn solving_on_one_thread_or_many_gives_the_same_light() {
+        let s = lamp();
+        let c = Cascades::default();
+        let one = solve_on(1, &s, &c);
+        assert_eq!(one, solve_on(5, &s, &c));
+        assert!(one.iter().any(|v| v.x > 0.1), "and it is not all dark");
     }
 
     const N: u32 = 64;
