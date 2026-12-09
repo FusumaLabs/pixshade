@@ -2,7 +2,7 @@
 # (and EXTRA_MANIFESTS).
 [package]
 name = "pixshade"
-version = "0.1.1"
+version = "0.1.2"
 description = "Per-pixel shaders written once in Rust: CPU as plain code, GPU via rust-gpu to WGSL"
 edition = "2024"
 rust-version = "1.90"

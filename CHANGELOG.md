@@ -4,7 +4,17 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.1.2](https://github.com/FusumaLabs/pixshade/compare/v0.1.1...v0.1.2) — 2026-12-09
+
+### ✨ Features
+
+- Info::generate, one generator pixel for hosts that draw pixel by pixel ([`21147a3`](https://github.com/FusumaLabs/pixshade/commit/21147a30a13fc92af2c7a2aa21191eb6515a5881))
+
 ## [0.1.1](https://github.com/FusumaLabs/pixshade/compare/v0.1.0...v0.1.1) — 2026-12-09
+
+### 🔄 CI and release
+
+- Bump softprops/action-gh-release from 2 to 3 (#1) ([`7356c7b`](https://github.com/FusumaLabs/pixshade/commit/7356c7b8da0d5b3194d596c4a601c325209070da))
 
 ### 🔧 Chores
 
