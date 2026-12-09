@@ -718,6 +718,15 @@ impl Level {
     }
 }
 
+/// The cascade above, as one probe sees it.
+struct Above<'a> {
+    level: &'a Level,
+    /// What it stored.
+    light: &'a [Vec3],
+    /// Its four probes around the probe, with their bilinear weights.
+    around: [(usize, f32); 4],
+}
+
 /// Traces one cascade and joins it to the one above.
 struct Tracer<'a> {
     scene: &'a Scene,
@@ -739,13 +748,17 @@ impl Tracer<'_> {
         let level = self.level;
         let (probe, g) = (n / level.stored(), n % level.stored());
         let origin = level.probe_centre(probe);
-        let above = self.up.map(|(up, light)| (up, light, up.bilinear(origin)));
+        let above = self.up.map(|(level, light)| Above {
+            level,
+            light,
+            around: level.bilinear(origin),
+        });
         // How far the rays of this probe get from it: when nothing absorbs within that, they
         // are not traced at all. In a scene that is mostly empty this is most rays of the lower
         // cascades.
-        let reach = match above {
+        let reach = match &above {
             // the paths bend towards probes up to √2 spacings away
-            Some((up, ..)) if self.merge == Merge::Bilinear => level.end + up.spacing * 1.5,
+            Some(up) if self.merge == Merge::Bilinear => level.end + up.level.spacing * 1.5,
             _ => level.end,
         };
         let open = self.empty_around(origin) >= reach;
@@ -770,13 +783,7 @@ impl Tracer<'_> {
     /// The light along ray `k` of the probe at `origin`, to the edge of the scene. `open`: the
     /// ray crosses only empty space on its own interval. `above`: the cascade above, what it
     /// stored and its four probes around `origin`.
-    fn ray(
-        &self,
-        origin: (f32, f32),
-        k: usize,
-        open: bool,
-        above: Option<&(&Level, &[Vec3], [(usize, f32); 4])>,
-    ) -> Vec3 {
+    fn ray(&self, origin: (f32, f32), k: usize, open: bool, above: Option<&Above<'_>>) -> Vec3 {
         let level = self.level;
         let dir = self.dirs[k];
         let from = along(origin, dir, level.start);
@@ -787,7 +794,12 @@ impl Tracer<'_> {
                 march_along(self.scene, self.field, from, dir, level.end - level.start)
             }
         };
-        let Some(&(up, light, around)) = above else {
+        let Some(&Above {
+            level: up,
+            light,
+            around,
+        }) = above
+        else {
             let (near, through) = straight();
             return near + self.ambient * through;
         };
