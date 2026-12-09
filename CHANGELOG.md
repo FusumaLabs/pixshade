@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. It is generated from
+[Conventional Commits](https://www.conventionalcommits.org) by
+[git-cliff](https://git-cliff.org) — do not edit it by hand.
+
+## [0.1.1](https://github.com/FusumaLabs/pixshade/compare/v0.1.0...v0.1.1) — 2026-12-09
+
+### 🔧 Chores
+
+- Do not track the kernels build output ([`21ba88b`](https://github.com/FusumaLabs/pixshade/commit/21ba88b5e1275d1b2c7fed353dbf42cb6dbaed25))
+- Bring the project up to the house standard (crate at the root, edition 2024, lints, CI on four hosts, fuzz, nu tooling) ([`ad362ab`](https://github.com/FusumaLabs/pixshade/commit/ad362abc53cbd4ef673df6a91e13862755940038))
+
+## [0.1.0](https://github.com/FusumaLabs/pixshade/releases/tag/v0.1.0) — 2026-12-09
+
+### ✨ Features
+
+- Pixshade, shaders written once in Rust for CPU and GPU (rust-gpu to WGSL) ([`e8ecf59`](https://github.com/FusumaLabs/pixshade/commit/e8ecf59645a4e28e19a08d9049dc9ce75d5b7337))
+
+### 🔧 Chores
+
+- Repository metadata ([`824c878`](https://github.com/FusumaLabs/pixshade/commit/824c878fe66630f493c4eb4e38a2ffc895f9f983))
+
+
