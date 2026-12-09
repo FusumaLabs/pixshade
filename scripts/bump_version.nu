@@ -100,7 +100,7 @@ export def set_extension_version [text: string, version: string]: nothing -> str
 use ci/check_versions.nu [EXTRA_MANIFESTS]
 use version.nu [cargo_version]
 
-const TOUCHED = ["Cargo.toml" "Cargo.lock" "fuzz/Cargo.lock" "CHANGELOG.md"]
+const TOUCHED = ["Cargo.toml" "crates/pixshade-cli/Cargo.toml" "Cargo.lock" "fuzz/Cargo.lock" "CHANGELOG.md"]
 
 # The files to commit: those that exist and that git does not ignore (`git add`
 # refuses an ignored file; some repos ignore fuzz/Cargo.lock).
