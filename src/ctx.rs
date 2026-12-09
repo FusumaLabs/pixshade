@@ -81,6 +81,66 @@ impl ShaderPalette {
             c: rgb8(255, 220, 140),
         }
     }
+    /// Deep indigo void with magenta, cyan and gold light.
+    pub fn hyperspace() -> Self {
+        Self {
+            bg: rgb8(7, 3, 20),
+            fg: rgb8(250, 242, 255),
+            a: rgb8(255, 70, 210),
+            b: rgb8(60, 226, 255),
+            c: rgb8(255, 204, 80),
+        }
+    }
+    /// Teal night, orange smog and magenta neon: a rainy-megacity look.
+    pub fn bladerunner() -> Self {
+        Self {
+            bg: rgb8(4, 9, 13),
+            fg: rgb8(240, 226, 200),
+            a: rgb8(255, 138, 40),
+            b: rgb8(46, 200, 214),
+            c: rgb8(255, 52, 120),
+        }
+    }
+    /// Commodore 64 READY. screen: blue paper, light-blue ink.
+    pub fn c64() -> Self {
+        Self {
+            bg: rgb8(53, 40, 121),
+            fg: rgb8(136, 126, 203),
+            a: rgb8(170, 255, 238),
+            b: rgb8(0, 136, 255),
+            c: rgb8(255, 119, 119),
+        }
+    }
+    /// DOS / VGA text mode: blue, grey and cyan.
+    pub fn dos() -> Self {
+        Self {
+            bg: rgb8(0, 0, 170),
+            fg: rgb8(170, 170, 170),
+            a: rgb8(85, 255, 255),
+            b: rgb8(0, 170, 170),
+            c: rgb8(255, 85, 85),
+        }
+    }
+    /// Super-Mario-ish sky/brick/coin colours.
+    pub fn platformer() -> Self {
+        Self {
+            bg: rgb8(92, 148, 252),
+            fg: rgb8(252, 252, 252),
+            a: rgb8(200, 76, 12),
+            b: rgb8(0, 168, 0),
+            c: rgb8(252, 188, 60),
+        }
+    }
+    /// Dark castle-vania blues and torch orange.
+    pub fn metroidvania() -> Self {
+        Self {
+            bg: rgb8(10, 8, 24),
+            fg: rgb8(200, 200, 230),
+            a: rgb8(70, 80, 150),
+            b: rgb8(40, 120, 110),
+            c: rgb8(255, 150, 40),
+        }
+    }
 }
 
 impl Default for ShaderPalette {

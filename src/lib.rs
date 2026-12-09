@@ -5,9 +5,12 @@
 //! The crate knows no UI toolkit and no design system: a host passes a five-colour
 //! [`ShaderPalette`], a size and a time, and gets pixels back.
 //!
-//! * **Generators** make a picture from nothing (`plasma`, `neon_grid`).
-//! * **Post effects** transform the picture before them (`crt`, `vignette`).
+//! * **Generators** make a picture from nothing (`plasma`, `neon_grid`, `digital_rain`).
+//! * **Post effects** transform the picture before them (`crt`, `vhs`, `gameboy`).
 //! * A **chain** is a generator and then post effects: `"neon_grid|crt|vignette"`.
+//! * [`catalog`] lists every shader (about 200, in nine [`Family`]s); [`groups`] sorts them for
+//!   browsing and [`presets`] are ready-made chains with a palette.
+//! * [`Renderer`] runs a chain on the GPU when there is one (feature `gpu`), else on the CPU.
 //! * [`radiance`] lights a scene of lights, walls and glow with soft shadows (radiance cascades).
 //!
 //! ```
@@ -31,8 +34,25 @@ mod ctx;
 mod frame;
 #[cfg(feature = "gpu")]
 pub mod gpu;
+pub mod groups;
 mod prelude;
-pub mod shaders;
+pub mod presets;
+mod renderer;
+#[allow(
+    missing_docs,
+    clippy::wildcard_imports,
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    clippy::too_many_arguments,
+    unused_imports,
+    unused_qualifications,
+    clippy::allow_attributes_without_reason,
+    reason = "shader sources: written for rust-gpu as much as for the host (glob imports of the maths, a prelude that is empty \
+              here, long straight-line functions); what they draw is documented in the catalogue"
+)]
+mod shaders;
+// The shader sources refer to each other as `crate::matrix` etc. (also in the GPU build).
+use shaders::{matrix, pixel, retro2};
 
 /// The maths the shaders are written in: the crate [`pixshade_math`].
 pub use pixshade_math as math;
@@ -42,6 +62,84 @@ pub use pixshade_radiance as radiance;
 pub use ctx::{Ctx, ShaderPalette};
 pub use frame::Frame;
 pub use math::{Vec2, Vec3, vec2, vec3};
+pub use presets::Preset;
+pub use renderer::{CPU_MAX_PIXELS, Renderer};
+
+/// The look a shader belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Family {
+    /// Neon grids, rainy megacities, HUDs and glitches.
+    Cyberpunk,
+    /// Material 3 shapes and motion.
+    Material3,
+    /// Digital rain and phosphor green.
+    Matrix,
+    /// Terminals, test cards and old screens.
+    Retro,
+    /// Pixel-art scenes and palettes.
+    Pixel,
+    /// Plasma, stars, water, fire.
+    Nature,
+    /// Re-implementations of the ghostty-shaders collection.
+    Ghostty,
+    /// Hand-painted anime looks and cel-shaded 3D.
+    Ghibli,
+    /// Sacred geometry, hyperspace tunnels and visionary-art effects.
+    Dmt,
+}
+
+impl Family {
+    /// Every family, in catalogue order.
+    pub const ALL: [Family; 9] = [
+        Family::Cyberpunk,
+        Family::Material3,
+        Family::Matrix,
+        Family::Retro,
+        Family::Pixel,
+        Family::Nature,
+        Family::Ghostty,
+        Family::Ghibli,
+        Family::Dmt,
+    ];
+    /// A name to show.
+    pub fn name(self) -> &'static str {
+        match self {
+            Family::Cyberpunk => "Cyberpunk",
+            Family::Material3 => "Material 3",
+            Family::Matrix => "Matrix",
+            Family::Retro => "Retro terminals",
+            Family::Pixel => "Pixel art",
+            Family::Nature => "Cosmic & nature",
+            Family::Ghostty => "Ghostty",
+            Family::Ghibli => "Ghibli",
+            Family::Dmt => "DMT Hyperspace",
+        }
+    }
+    /// The id of a generator that makes a good input for this family's post effects.
+    pub fn default_source(self) -> &'static str {
+        match self {
+            Family::Cyberpunk => "neon_city",
+            Family::Material3 => "m3_blobs",
+            Family::Matrix | Family::Retro | Family::Ghostty => "terminal_scene",
+            Family::Ghibli => "gh_meadow",
+            Family::Dmt => "dmt_flower_of_life",
+            Family::Pixel => "platformer",
+            Family::Nature => "plasma",
+        }
+    }
+    /// The palette that suits the family best.
+    pub fn palette(self) -> ShaderPalette {
+        match self {
+            Family::Cyberpunk | Family::Nature => ShaderPalette::cyberpunk(),
+            Family::Material3 => ShaderPalette::material3(),
+            Family::Matrix | Family::Ghostty => ShaderPalette::matrix(),
+            Family::Retro => ShaderPalette::amber(),
+            Family::Pixel => ShaderPalette::metroidvania(),
+            Family::Ghibli => ShaderPalette::ghibli(),
+            Family::Dmt => ShaderPalette::hyperspace(),
+        }
+    }
+}
 
 /// A generator's function: a colour for a `uv`.
 pub type GenFn = fn(Vec2, &Ctx) -> Vec3;
@@ -70,6 +168,8 @@ pub struct Info {
     pub id: &'static str,
     /// A name to show.
     pub name: &'static str,
+    /// The look it belongs to.
+    pub family: Family,
     /// One line about it.
     pub desc: &'static str,
     /// Generator or post effect.
@@ -82,30 +182,40 @@ impl Info {
     pub const fn generator(
         id: &'static str,
         name: &'static str,
+        family: Family,
         desc: &'static str,
         f: GenFn,
     ) -> Self {
         Self {
             id,
             name,
+            family,
             desc,
             kind: Kind::Generator,
             func: Func::Gen(f),
         }
     }
     /// A post effect.
-    pub const fn post(id: &'static str, name: &'static str, desc: &'static str, f: PostFn) -> Self {
+    pub const fn post(
+        id: &'static str,
+        name: &'static str,
+        family: Family,
+        desc: &'static str,
+        f: PostFn,
+    ) -> Self {
         Self {
             id,
             name,
+            family,
             desc,
             kind: Kind::Post,
             func: Func::Post(f),
         }
     }
-}
-
-impl Info {
+    /// Whether it makes a picture from nothing (the first place of a chain).
+    pub fn is_generator(&self) -> bool {
+        self.kind == Kind::Generator
+    }
     /// The colour a generator gives at `uv` (0..1, y down), or `None` for a post effect, which needs
     /// the picture before it. A host that draws pixel by pixel calls this instead of [`cpu::render`].
     pub fn generate(&self, uv: Vec2, ctx: &Ctx) -> Option<Vec3> {
@@ -120,19 +230,26 @@ impl core::fmt::Debug for Info {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Info")
             .field("id", &self.id)
+            .field("family", &self.family)
             .field("kind", &self.kind)
             .finish()
     }
 }
 
-/// Every built-in shader.
+/// Every built-in shader, families together.
 pub fn catalog() -> &'static [Info] {
-    shaders::ALL
+    static ALL: std::sync::OnceLock<Vec<Info>> = std::sync::OnceLock::new();
+    ALL.get_or_init(|| shaders::TABLES.concat())
 }
 
 /// Looks a shader up by id.
 pub fn by_id(id: &str) -> Option<&'static Info> {
     catalog().iter().find(|s| s.id == id)
+}
+
+/// The shaders of one family.
+pub fn of_family(f: Family) -> impl Iterator<Item = &'static Info> {
+    catalog().iter().filter(move |s| s.family == f)
 }
 
 /// Why a chain was refused.
@@ -184,6 +301,22 @@ impl Chain {
         Ok(Self(out))
     }
 
+    /// A chain of catalogued shaders: a generator first.
+    ///
+    /// # Errors
+    /// An empty list, or a generator and post effects out of order.
+    pub fn of(shaders: &[&'static Info]) -> Result<Self, ChainError> {
+        if shaders.is_empty() {
+            return Err(ChainError::Empty);
+        }
+        for (i, info) in shaders.iter().enumerate() {
+            if (i == 0) != info.is_generator() {
+                return Err(ChainError::Order(info.id.to_string()));
+            }
+        }
+        Ok(Self(shaders.to_vec()))
+    }
+
     /// A chain from text: ids separated by `|`, as in `"neon_grid|crt"`.
     ///
     /// # Errors
@@ -207,6 +340,11 @@ impl Chain {
         self.0.iter().map(|s| s.id).collect::<Vec<_>>().join("|")
     }
 }
+
+/// The README's examples, run as tests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
 
 #[cfg(test)]
 mod tests {
@@ -239,8 +377,34 @@ mod tests {
             assert!(seen.insert(s.id), "duplicate {}", s.id);
             assert_eq!(by_id(s.id).unwrap().id, s.id);
         }
-        assert!(catalog().iter().any(|s| s.kind == Kind::Generator));
-        assert!(catalog().iter().any(|s| s.kind == Kind::Post));
+        assert!(catalog().len() >= 200, "{}", catalog().len());
+    }
+
+    #[test]
+    fn every_family_has_generators_a_source_of_its_own_kind_and_is_listed_once() {
+        for f in Family::ALL {
+            assert!(of_family(f).any(Info::is_generator), "{}", f.name());
+            assert!(of_family(f).all(|s| s.family == f));
+            let src = by_id(f.default_source()).unwrap();
+            assert!(src.is_generator(), "{}", src.id);
+        }
+        let listed: usize = Family::ALL.iter().map(|f| of_family(*f).count()).sum();
+        assert_eq!(listed, catalog().len());
+    }
+
+    #[test]
+    fn a_chain_of_shaders_is_held_to_the_same_order_as_one_of_ids() {
+        let (bars, crt) = (by_id("bars").unwrap(), by_id("crt").unwrap());
+        assert_eq!(Chain::of(&[bars, crt]).unwrap().text(), "bars|crt");
+        assert_eq!(Chain::of(&[]).unwrap_err(), ChainError::Empty);
+        assert_eq!(
+            Chain::of(&[crt]).unwrap_err(),
+            ChainError::Order("crt".into())
+        );
+        assert_eq!(
+            Chain::of(&[bars, bars]).unwrap_err(),
+            ChainError::Order("bars".into())
+        );
     }
 
     #[test]

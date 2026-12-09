@@ -26,10 +26,60 @@ pub mod prelude {
     pub use spirv_std::num_traits::Float;
 }
 
-#[path = "../../../src/shaders/generators.rs"]
-pub mod generators;
-#[path = "../../../src/shaders/post.rs"]
-pub mod post;
+// Registration stubs: the shared sources declare `Info` tables for the host catalogue (see
+// `scripts/gen-kernels.nu`); here they are inert.
+#[derive(Clone, Copy)]
+pub enum Family {
+    Cyberpunk,
+    Material3,
+    Matrix,
+    Retro,
+    Pixel,
+    Nature,
+    Ghostty,
+    Ghibli,
+    Dmt,
+}
+pub struct Info;
+impl Info {
+    pub const fn generator<F: Copy>(_: &str, _: &str, _: Family, _: &str, _: F) -> Self {
+        Self
+    }
+    pub const fn post<F: Copy>(_: &str, _: &str, _: Family, _: &str, _: F) -> Self {
+        Self
+    }
+}
+
+#[path = "../../../src/shaders/blade.rs"]
+pub mod blade;
+#[path = "../../../src/shaders/cyberpunk.rs"]
+pub mod cyberpunk;
+#[path = "../../../src/shaders/dmt.rs"]
+pub mod dmt;
+#[path = "../../../src/shaders/extra.rs"]
+pub mod extra;
+#[path = "../../../src/shaders/fx.rs"]
+pub mod fx;
+#[path = "../../../src/shaders/ghibli.rs"]
+pub mod ghibli;
+#[path = "../../../src/shaders/ghibli2.rs"]
+pub mod ghibli2;
+#[path = "../../../src/shaders/ghostty.rs"]
+pub mod ghostty;
+#[path = "../../../src/shaders/material.rs"]
+pub mod material;
+#[path = "../../../src/shaders/matrix.rs"]
+pub mod matrix;
+#[path = "../../../src/shaders/nature.rs"]
+pub mod nature;
+#[path = "../../../src/shaders/pixel.rs"]
+pub mod pixel;
+#[path = "../../../src/shaders/pixel2.rs"]
+pub mod pixel2;
+#[path = "../../../src/shaders/retro.rs"]
+pub mod retro;
+#[path = "../../../src/shaders/retro2.rs"]
+pub mod retro2;
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.
 #[repr(C)]

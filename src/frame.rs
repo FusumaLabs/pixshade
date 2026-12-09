@@ -1,6 +1,7 @@
 //! Host-side `Frame`: a read-only view of the previous pass, with the sampling methods post
 //! effects use. The GPU build has its own over a storage buffer (`pixshade-kernels`).
 
+pub use crate::ctx::{Ctx, ShaderPalette};
 use crate::math::{Vec2, Vec3};
 
 /// The picture a post effect reads.

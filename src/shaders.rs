@@ -1,55 +1,43 @@
 //! The shader sources. Each file is compiled twice from the same text: here for the CPU and by
 //! `tools/kernels` (rust-gpu) for the GPU. Keep to index loops and plain arithmetic: the GPU
 //! build cannot lower iterators or `contains`.
+//!
+//! Each file ends up in the catalogue through its `SHADERS` table; `scripts/gen-kernels.nu` reads
+//! the same tables to write the GPU entry points.
 
-pub mod generators;
-pub mod post;
+pub mod blade;
+pub mod cyberpunk;
+pub mod dmt;
+pub mod extra;
+pub mod fx;
+pub mod ghibli;
+pub mod ghibli2;
+pub mod ghostty;
+pub mod material;
+pub mod matrix;
+pub mod nature;
+pub mod pixel;
+pub mod pixel2;
+pub mod retro;
+pub mod retro2;
 
 use crate::Info;
 
-/// Every built-in shader, generators first.
-pub const ALL: &[Info] = &[
-    Info::generator(
-        "plasma",
-        "Plasma",
-        "Slow colour clouds from the palette",
-        generators::plasma,
-    ),
-    Info::generator(
-        "neon_grid",
-        "Neon grid",
-        "Synthwave sun over a perspective grid",
-        generators::neon_grid,
-    ),
-    Info::generator(
-        "tv_snow",
-        "TV snow",
-        "Noise, new every frame",
-        generators::tv_snow,
-    ),
-    Info::generator(
-        "bars",
-        "Bars",
-        "Palette colours as bars, drifting sideways",
-        generators::bars,
-    ),
-    Info::post(
-        "vignette",
-        "Vignette",
-        "Darkens the corners",
-        post::vignette,
-    ),
-    Info::post(
-        "crt",
-        "CRT",
-        "Scanlines, a slight bulge and a colour fringe",
-        post::crt,
-    ),
-    Info::post("negative", "Negative", "Inverts colours", post::negative),
-    Info::post(
-        "dither",
-        "1-bit dither",
-        "Ordered dither between background and foreground",
-        post::dither,
-    ),
+/// The tables of every file, in catalogue order (families together).
+pub const TABLES: [&[Info]; 15] = [
+    cyberpunk::SHADERS,
+    blade::SHADERS,
+    ghibli::SHADERS,
+    ghibli2::SHADERS,
+    dmt::SHADERS,
+    pixel2::SHADERS,
+    material::SHADERS,
+    matrix::SHADERS,
+    retro::SHADERS,
+    pixel::SHADERS,
+    nature::SHADERS,
+    fx::SHADERS,
+    extra::SHADERS,
+    retro2::SHADERS,
+    ghostty::SHADERS,
 ];

@@ -82,28 +82,28 @@ mod tests {
         [buf[i], buf[i + 1], buf[i + 2], buf[i + 3]]
     }
 
+    /// Every generator alone, and every post effect after the source of its family, in the
+    /// palette of the family: finite colours, opaque pixels, at two times.
     #[test]
-    fn every_chain_of_a_shader_renders_finite_opaque_pixels() {
-        let pal = ShaderPalette::cyberpunk();
-        for g in crate::catalog()
-            .iter()
-            .filter(|s| s.kind == crate::Kind::Generator)
-        {
-            for p in crate::catalog()
-                .iter()
-                .filter(|s| s.kind == crate::Kind::Post)
-            {
-                let chain = Chain::new(&[g.id, p.id]).unwrap();
-                let f = render_float(&chain, 24, 16, 1.25, 1.0, &pal);
+    fn every_shader_renders_finite_opaque_pixels() {
+        for s in crate::catalog() {
+            let pal = s.family.palette();
+            let chain = if s.is_generator() {
+                Chain::new(&[s.id])
+            } else {
+                Chain::new(&[s.family.default_source(), s.id])
+            }
+            .unwrap();
+            for time in [0.0, 7.25] {
+                let f = render_float(&chain, 24, 16, time, 1.0, &pal);
                 for c in &f {
                     assert!(
                         c.x.is_finite() && c.y.is_finite() && c.z.is_finite(),
-                        "{}|{}",
-                        g.id,
-                        p.id
+                        "{} at {time}",
+                        chain.text()
                     );
                 }
-                let b = render(&chain, 24, 16, 1.25, 1.0, &pal);
+                let b = render(&chain, 24, 16, time, 1.0, &pal);
                 assert_eq!(b.len(), 24 * 16 * 4);
                 assert!(b.chunks(4).all(|p| p[3] == 255));
             }

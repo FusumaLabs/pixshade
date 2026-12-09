@@ -8,6 +8,7 @@ use ../remotes.nu [REMOTES targets git_args]
 use ../tools.nu [TOOLS TARGETS missing install_args]
 use ../gitea_run.nu [dispatch_url]
 use ../ci/fuzz_all.nu [fuzz_args toolchains FALLBACK_DAYS]
+use ../gen-kernels.nu [rows entries]
 
 def "test remotes: all hosts, github first" [] {
     assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "codeberg"]
@@ -62,3 +63,22 @@ def "test tools: targets are rustup target triples" [] {
 }
 
 def main [] { run-tests }
+
+def "test kernels: the Info tables become one GPU entry point per shader" [] {
+    let text = 'pub const SHADERS: &[Info] = &[
+    Info::generator(
+        "neon_grid",
+        "Neon grid",
+        F,
+        "Synthwave sun, over a (perspective) grid",
+        neon_grid,
+    ),
+    Info::post("crt", "CRT", Family::Retro, "Scanlines", crt),
+];
+pub fn neon_grid(uv: Vec2, c: &Ctx) -> Vec3 {}'
+    let found = (rows $text)
+    assert equal ($found | select kind id func) [[kind id func]; [generator neon_grid neon_grid] [post crt crt]]
+    let out = (entries ($found | insert mod retro))
+    assert ($out | str contains "gen_kernel!(neon_grid, retro::neon_grid);\npost_kernel!(crt, retro::crt);\n")
+    assert ($out | str starts-with "// @generated")
+}
