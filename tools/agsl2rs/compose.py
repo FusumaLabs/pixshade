@@ -12,7 +12,7 @@ VALUES = {"EXPEDITION_SURGE_PERIOD": "9.0", "EXPEDITION_SURGE_LENGTH": "3.2", "L
           "TurboTransformTiming.TO_CAR": "20.0", "TurboTransformTiming.CHANGE": "3.0", "TurboTransformTiming.ROBOT": "0.0",
           "MissionSScreenTiming.BURN_FROM": "10.0", "MissionSScreenTiming.REDRAW_FROM": "16.0",
           "MissionSScreenTiming.LAP": "1.3", "MissionSScreenTiming.STAGGER": "0.9", "MissionSScreenTiming.GHOST": "0.3",
-          "MissionSRegions.MAX": "24", "TurboTransformRegions.MAX": "24"}
+          "MissionSRegions.MAX": "12", "TurboTransformRegions.MAX": "12"}
 
 INLINE = {"SYNTHWAVE_WAVE_AGSL": "synthwave/synthwave_wave.agsl"}
 def read(path):

@@ -73,6 +73,27 @@ pub const SHADERS: &[Info] = &[
         "Blocks of the interface break up with hot and cool ghosts",
         cyberpunk_component_glitch,
     ),
+    Info::generator(
+        "cyberpunk_night_city",
+        "Night City",
+        F,
+        "A skyline of towers in three layers with blinking aircraft lights, a moon, comets and flyers",
+        cyberpunk_night_city,
+    ),
+    Info::generator(
+        "cyberpunk_night_city_cyan",
+        "Night City (cyan)",
+        F,
+        "The same city in cyan with a yellow accent",
+        cyberpunk_night_city_cyan,
+    ),
+    Info::generator(
+        "cyberpunk_night_city_rain",
+        "Night City (rain)",
+        F,
+        "The same city under rain and low cloud",
+        cyberpunk_night_city_rain,
+    ),
 ];
 
 /// Cyberpunk scan: Cyan and magenta scan lines, flicker and a glitch band over everything
@@ -107,6 +128,96 @@ pub fn cyberpunk_component_glitch(src: &Frame, uv: Vec2, c: &Ctx) -> Vec3 {
     u.tint = hexc(0xFF003C);
     u.tint2 = hexc(0x00F0FF);
     let o = p_cyberpunk_component::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    over(o, hex3(0x050505))
+}
+
+/// Night City: A skyline of towers in three layers with blinking aircraft lights, a moon, comets and flyers
+pub fn cyberpunk_night_city(uv: Vec2, c: &Ctx) -> Vec3 {
+    let aspect = c.w as f32 / c.h as f32;
+    let tpu = 0.85 * c.h as f32;
+    let sky_h = floor(0.62 * tpu + 0.5);
+    let ideal0 = tpu / 4.0;
+    let towers0 = floor(3.0 * aspect * 4.0 + 0.5).clamp(4.0, (4096.0 / ideal0).max(4.0));
+    let tpt0 = floor(towers0 * ideal0 + 0.5) / towers0;
+    let ideal1 = tpu / 6.6;
+    let towers1 = floor(3.0 * aspect * 6.6 + 0.5).clamp(4.0, (4096.0 / ideal1).max(4.0));
+    let tpt1 = floor(towers1 * ideal1 + 0.5) / towers1;
+    let ideal2 = tpu / 9.2;
+    let towers2 = floor(3.0 * aspect * 9.2 + 0.5).clamp(4.0, (4096.0 / ideal2).max(4.0));
+    let tpt2 = floor(towers2 * ideal2 + 0.5) / towers2;
+    let mut u = p_cyberpunk_backdrop::U::new();
+    u.resolution = vec2(c.w as f32, c.h as f32);
+    u.time = c.time;
+    u.intensity = c.intensity;
+    u.shapes = 1.0;
+    u.tint = hexc(0xFCEE09);
+    u.tint2 = hexc(0xFF003C);
+    u.params = hexc(0x00F0FF);
+    u.skyA = vec4(towers0, towers1, towers2, tpu);
+    u.skyB = vec4(tpt0, tpt1, tpt2, sky_h);
+    u.params3 = vec4(0.2, 0.0, 0.0, 0.0);
+    u.params4 = vec4(0.0, 0.0, 1.0, 0.3);
+    let o = p_cyberpunk_backdrop::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    over(o, hex3(0x050505))
+}
+
+/// Night City (cyan): The same city in cyan with a yellow accent
+pub fn cyberpunk_night_city_cyan(uv: Vec2, c: &Ctx) -> Vec3 {
+    let aspect = c.w as f32 / c.h as f32;
+    let tpu = 0.85 * c.h as f32;
+    let sky_h = floor(0.62 * tpu + 0.5);
+    let ideal0 = tpu / 4.0;
+    let towers0 = floor(3.0 * aspect * 4.0 + 0.5).clamp(4.0, (4096.0 / ideal0).max(4.0));
+    let tpt0 = floor(towers0 * ideal0 + 0.5) / towers0;
+    let ideal1 = tpu / 6.6;
+    let towers1 = floor(3.0 * aspect * 6.6 + 0.5).clamp(4.0, (4096.0 / ideal1).max(4.0));
+    let tpt1 = floor(towers1 * ideal1 + 0.5) / towers1;
+    let ideal2 = tpu / 9.2;
+    let towers2 = floor(3.0 * aspect * 9.2 + 0.5).clamp(4.0, (4096.0 / ideal2).max(4.0));
+    let tpt2 = floor(towers2 * ideal2 + 0.5) / towers2;
+    let mut u = p_cyberpunk_backdrop::U::new();
+    u.resolution = vec2(c.w as f32, c.h as f32);
+    u.time = c.time;
+    u.intensity = c.intensity;
+    u.shapes = 1.0;
+    u.tint = hexc(0x00F0FF);
+    u.tint2 = hexc(0xFF003C);
+    u.params = hexc(0xFCEE09);
+    u.skyA = vec4(towers0, towers1, towers2, tpu);
+    u.skyB = vec4(tpt0, tpt1, tpt2, sky_h);
+    u.params3 = vec4(0.2, 0.0, 0.0, 0.0);
+    u.params4 = vec4(0.0, 0.0, 1.0, 0.3);
+    let o = p_cyberpunk_backdrop::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
+    over(o, hex3(0x050505))
+}
+
+/// Night City (rain): The same city under rain and low cloud
+pub fn cyberpunk_night_city_rain(uv: Vec2, c: &Ctx) -> Vec3 {
+    let aspect = c.w as f32 / c.h as f32;
+    let tpu = 0.85 * c.h as f32;
+    let sky_h = floor(0.62 * tpu + 0.5);
+    let ideal0 = tpu / 4.0;
+    let towers0 = floor(3.0 * aspect * 4.0 + 0.5).clamp(4.0, (4096.0 / ideal0).max(4.0));
+    let tpt0 = floor(towers0 * ideal0 + 0.5) / towers0;
+    let ideal1 = tpu / 6.6;
+    let towers1 = floor(3.0 * aspect * 6.6 + 0.5).clamp(4.0, (4096.0 / ideal1).max(4.0));
+    let tpt1 = floor(towers1 * ideal1 + 0.5) / towers1;
+    let ideal2 = tpu / 9.2;
+    let towers2 = floor(3.0 * aspect * 9.2 + 0.5).clamp(4.0, (4096.0 / ideal2).max(4.0));
+    let tpt2 = floor(towers2 * ideal2 + 0.5) / towers2;
+    let mut u = p_cyberpunk_backdrop::U::new();
+    u.resolution = vec2(c.w as f32, c.h as f32);
+    u.time = c.time;
+    u.intensity = c.intensity;
+    u.shapes = 1.0;
+    u.tint = hexc(0xFCEE09);
+    u.tint2 = hexc(0xFF003C);
+    u.params = hexc(0x00F0FF);
+    u.skyA = vec4(towers0, towers1, towers2, tpu);
+    u.skyB = vec4(tpt0, tpt1, tpt2, sky_h);
+    u.params3 = vec4(0.9, 0.4, 0.8, 0.0);
+    u.params4 = vec4(0.0, 0.0, 1.0, 0.3);
+    let o = p_cyberpunk_backdrop::main_(&u, vec2(uv.x * c.w as f32, uv.y * c.h as f32));
     over(o, hex3(0x050505))
 }
 
@@ -409,5 +520,924 @@ pub mod p_cyberpunk_component {
         rgb = mix(rgb, (bcol * 0.9), Vec3::splat(swap));
         a = max(a, (swap * 0.9));
         return vec4(rgb.x, rgb.y, rgb.z, a);
+    }
+}
+
+pub mod p_skyline_bake {
+    use super::super::th_agsl::*;
+    use crate::math::glsl::*;
+    use crate::math::{Vec2, Vec3, vec2, vec3};
+    pub struct U {
+        pub bake: Vec4,
+        pub params: Vec4,
+        pub resolution: Vec2,
+        pub time: f32,
+        pub tint: Vec4,
+        pub tint2: Vec4,
+    }
+    impl U {
+        pub fn new() -> Self {
+            Self {
+                bake: Vec4::splat(0.0),
+                params: Vec4::splat(0.0),
+                resolution: Vec2::splat(0.0),
+                time: 0.0,
+                tint: Vec4::splat(0.0),
+                tint2: Vec4::splat(0.0),
+            }
+        }
+    }
+    pub const STREET: f32 = 0.44;
+    pub fn skylineAt(uni_: &U, mut x: f32, mut h: f32, mut layer: f32, mut period: f32) -> Vec4 {
+        let mut id: f32 = modulo(floor(x), period);
+        let mut fx: f32 = fract(x);
+        let mut r: f32 = hash11(((id * 1.3) + (layer * 3.1)));
+        let mut type_: f32 = hash11((id + 11.0));
+        let mut base: f32 = (0.1 + (((0.36 * r) * r) * (1.0 - (0.15 * layer))));
+        let mut hn: f32 = clamp((h / max(base, 0.01)), 0.0, 1.0);
+        let mut tiers: f32 = (1.0 + floor((type_ * 3.0)));
+        let mut roof: f32 = (base - ((step(0.8, type_) * fx) * 0.1));
+        let mut hw: f32 = ((0.48
+            - (((0.1 * tiers) * min(floor((hn * tiers)), (tiers - 1.0))) * 0.6))
+            - (((step(0.5, type_) * step(type_, 0.75)) * 0.16) * hn));
+        let mut body: f32 = smoothstep((hw + 0.012), (hw - 0.012), abs((fx - 0.5)));
+        let mut spire: f32 =
+            ((step(0.6, r) * step(abs((fx - 0.5)), 0.012)) * step(h, ((roof + 0.1) + (0.12 * r))));
+        let mut sil: f32 = max(
+            ((body * step(0.0, h)) * smoothstep((roof + 0.0012), (roof - 0.0012), h)),
+            (spire * step(0.0, h)),
+        );
+        if (sil < 0.004) {
+            return Vec4::splat(0.0);
+        }
+        let mut rows: f32 = (150.0 - (layer * 16.0));
+        let mut cellId: Vec2 = floor(vec2((fx * 24.0), (h * rows)));
+        let mut g: Vec2 = vec2(fract((fx * 24.0)), fract((h * rows)));
+        let mut dotw: f32 =
+            (((step(0.2, g.x) * step(g.x, 0.7)) * step(0.25, g.y)) * step(g.y, 0.65));
+        let mut wr: f32 = hash21((cellId + (id * 3.1)));
+        let mut lit: f32 = step(
+            (0.84 + (hn * 0.06)),
+            fract((wr + ((step(0.99, hash21((cellId + id))) * floor((uni_.time * 0.3))) * 0.37))),
+        );
+        let mut wk: f32 = hash21(((cellId * 1.7) + id));
+        let mut wc: Vec3 = (if (wk < 0.35) {
+            mix(
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                vec3(1.0, 0.85, 0.6),
+                Vec3::splat(0.5),
+            )
+        } else {
+            (if (wk < 0.55) {
+                vec3(0.85, 0.95, 1.0)
+            } else {
+                (if (wk < 0.8) {
+                    vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+                } else {
+                    vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+                })
+            })
+        });
+        let mut light: Vec3 = ((((wc * dotw) * lit) * (0.35 + (0.5 * wr))) * sil);
+        let mut signOn: f32 = step(0.55, hash11((id + 41.0)));
+        let mut signX: f32 = step(abs((((fx - 0.5) + hw) - 0.07)), 0.018);
+        let mut signY: f32 = (step(h, (roof * 0.9)) * step((roof * 0.35), h));
+        let mut flick: f32 =
+            (0.7 + (0.3 * step(0.15, fract(((uni_.time * 0.7) + (hash11(id) * 9.0))))));
+        let mut signCol: Vec3 = (if (hash11((id + 5.0)) < 0.5) {
+            vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+        } else {
+            vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+        });
+        light = (light
+            + (((((((signCol * signOn) * signX) * signY) * sil) * flick)
+                * (0.6 + (0.4 * step(0.5, fract((h * 38.0))))))
+                * 0.9));
+        light = (light
+            + (((mix(
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                vec3(uni_.params.x, uni_.params.y, uni_.params.z),
+                Vec3::splat(0.5),
+            ) * sil)
+                * step(fract(((h * rows) / 6.0)), 0.1))
+                * 0.05));
+        light = (light
+            + ((((vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * sil) * step(g.x, 0.1))
+                * step(0.0, (0.5 - hn)))
+                * 0.012));
+        let mut bill: f32 = step(0.72, hash11((id + 77.0)));
+        let mut bx0: f32 = (abs((fx - 0.5)) / max((hw * 0.8), 0.05));
+        let mut by0: f32 = ((h - (roof * 0.42)) / 0.05);
+        let mut onBill: f32 = (((((bill * step(bx0, 1.0)) * step(0.0, by0)) * step(by0, 1.0))
+            * sil)
+            * step(0.22, hn));
+        let mut pix: f32 = step(0.45, hash21((floor(vec2((fx * 16.0), (h * 190.0))) + id)));
+        let mut billCol: Vec3 = (if (hash11((id + 88.0)) < 0.5) {
+            vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+        } else {
+            vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+        });
+        light = (light + (((billCol * onBill) * (0.25 + (0.55 * pix))) * 0.9));
+        light = (light
+            + ((((mix(
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z),
+                Vec3::splat(0.5),
+            ) * sil)
+                * (1.0 - hn))
+                * (0.5 + (0.5 * hash11((id + 61.0)))))
+                * 0.012));
+        light = (light
+            + (((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * sil) * exp(((-h) * 6.0)))
+                * 0.015));
+        let mut k: f32 = hash11((id + 29.0));
+        let mut edge: f32 =
+            ((exp(((-abs((h - roof))) / 0.004)) * body) * step(0.5, hash11((id + 3.0))));
+        light = (light
+            + (((if (k < 0.5) {
+                vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+            } else {
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z)
+            }) * edge)
+                * 0.6));
+        let mut rim: f32 =
+            ((exp(((-abs(((fx - 0.5) - hw))) / 0.015)) * sil) * step(0.4, hash11((id + 17.0))));
+        light = (light + ((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * rim) * 0.4));
+        return {
+            let c1 = (light * (1.0 - (layer * 0.22)));
+            vec4(c1.x, c1.y, c1.z, sil)
+        };
+    }
+
+    pub fn main_(uni_: &U, mut fc: Vec2) -> Vec4 {
+        let mut h: f32 = ((uni_.resolution.y - fc.y) / uni_.bake.z);
+        let mut s: Vec4 = skylineAt(uni_, (fc.x / uni_.bake.y), h, uni_.bake.w, uni_.bake.x);
+        return {
+            let c1 = (vec3(s.x, s.y, s.z) * 0.5);
+            vec4(c1.x, c1.y, c1.z, s.w)
+        };
+    }
+}
+
+pub mod p_cyberpunk_backdrop {
+    use super::super::th_agsl::*;
+    use crate::math::glsl::*;
+    use crate::math::{Vec2, Vec3, vec2, vec3};
+    pub struct U {
+        pub intensity: f32,
+        pub params: Vec4,
+        pub params3: Vec4,
+        pub params4: Vec4,
+        pub resolution: Vec2,
+        pub shapes: f32,
+        pub skyA: Vec4,
+        pub skyB: Vec4,
+        pub time: f32,
+        pub tint: Vec4,
+        pub tint2: Vec4,
+    }
+    impl U {
+        pub fn new() -> Self {
+            Self {
+                intensity: 0.0,
+                params: Vec4::splat(0.0),
+                params3: Vec4::splat(0.0),
+                params4: Vec4::splat(0.0),
+                resolution: Vec2::splat(0.0),
+                shapes: 0.0,
+                skyA: Vec4::splat(0.0),
+                skyB: Vec4::splat(0.0),
+                time: 0.0,
+                tint: Vec4::splat(0.0),
+                tint2: Vec4::splat(0.0),
+            }
+        }
+        pub fn eval_sky0(&self, p: Vec2) -> Vec4 {
+            let mut b = super::p_skyline_bake::U::new();
+            b.resolution = vec2(self.skyA.x * self.skyB.x, self.skyB.w);
+            b.time = 0.0;
+            b.tint = self.tint;
+            b.tint2 = self.tint2;
+            b.params = self.params;
+            b.bake = vec4(self.skyA.x, self.skyB.x, self.skyA.w, 0.0);
+            super::p_skyline_bake::main_(&b, p)
+        }
+        pub fn eval_sky1(&self, p: Vec2) -> Vec4 {
+            let mut b = super::p_skyline_bake::U::new();
+            b.resolution = vec2(self.skyA.y * self.skyB.y, self.skyB.w);
+            b.time = 0.0;
+            b.tint = self.tint;
+            b.tint2 = self.tint2;
+            b.params = self.params;
+            b.bake = vec4(self.skyA.y, self.skyB.y, self.skyA.w, 1.0);
+            super::p_skyline_bake::main_(&b, p)
+        }
+        pub fn eval_sky2(&self, p: Vec2) -> Vec4 {
+            let mut b = super::p_skyline_bake::U::new();
+            b.resolution = vec2(self.skyA.z * self.skyB.z, self.skyB.w);
+            b.time = 0.0;
+            b.tint = self.tint;
+            b.tint2 = self.tint2;
+            b.params = self.params;
+            b.bake = vec4(self.skyA.z, self.skyB.z, self.skyA.w, 2.0);
+            super::p_skyline_bake::main_(&b, p)
+        }
+    }
+    pub const STREET: f32 = 0.44;
+    pub fn rocket(
+        uni_: &U,
+        mut p: Vec2,
+        mut asp: f32,
+        mut baseY: f32,
+        mut salt: f32,
+        mut period: f32,
+        mut size: f32,
+        mut bright: f32,
+        hull: &mut f32,
+    ) -> Vec4 {
+        let mut cyc: f32 = ((uni_.time / period) + salt);
+        let mut slot: f32 = floor(cyc);
+        let mut t: f32 = (fract(cyc) * period);
+        let mut climb: f32 = 21.0;
+        if (((t > (climb + 18.0)) || (hash11((slot + 3.3)) < 0.15)) || (p.y < baseY)) {
+            return Vec4::splat(0.0);
+        }
+        let mut x0: f32 = ((0.12 + (0.76 * hash11((slot + 1.1)))) * asp);
+        let mut lean: f32 = ((hash11((slot + 6.7)) - 0.5) * 0.3);
+        let mut rise: f32 = 0.9;
+        let mut u: f32 = min((t / climb), 1.0);
+        let mut u2: f32 = max(((p.y - baseY) / rise), 0.0);
+        let mut uh: f32 = u2;
+        let mut yHead: f32 = (baseY + (rise * u));
+        let mut xHead: f32 = ((x0 + ((lean * u) * asp)) + (0.005 * sin(((u * 2.0) + slot))));
+        let mut xPast: f32 = ((x0 + ((lean * uh) * asp)) + (0.005 * sin(((uh * 2.0) + slot))));
+        let mut age: f32 = max((t - (climb * uh)), 0.0);
+        let mut inTrail: f32 = step(p.y, yHead);
+        let mut across: f32 =
+            ((p.x - xPast) + ((0.0012 * sin(((p.y * 30.0) + (uni_.time * 0.4)))) * min(age, 8.0)));
+        let mut w: f32 = ((0.003 + (0.004 * age)) * size);
+        let mut smoke: f32 = (((exp((((-across) * across) / (w * w))) * exp(((-age) / 9.0)))
+            * inTrail)
+            * smoothstep(0.0, 0.4, (age + 0.4)));
+        let mut flameLen: f32 = max((yHead - p.y), 0.0);
+        let mut live: f32 = step(t, climb);
+        let mut diamonds: f32 = (0.65 + (0.35 * cos(((flameLen * 520.0) / size))));
+        let mut flame: f32 = ((((exp((-pow((abs((p.x - xHead)) / (0.0038 * size)), 2.0)))
+            * exp(((-flameLen) / (0.03 * size))))
+            * diamonds)
+            * step(p.y, yHead))
+            * live);
+        let mut glow: f32 = (exp(((-length(vec2(
+            ((p.x - xHead) * 1.6),
+            ((p.y - yHead) + (0.01 * size)),
+        ))) / (0.03 * size)))
+            * live);
+        let mut len: f32 = (0.07 * size);
+        let mut wd: f32 = (0.0062 * size);
+        let mut dyv: f32 = (p.y - yHead);
+        let mut v: f32 = (dyv / len);
+        let mut dx: f32 = ((p.x - xHead) - (dyv * ((lean * asp) / rise)));
+        let mut inV: f32 = ((step(0.0, v) * step(v, 1.0)) * live);
+        let mut tn: f32 = clamp(((v - 0.68) / 0.32), 0.0, 1.0);
+        let mut hw: f32 =
+            (((0.5 * wd) * (1.0 - (0.18 * v))) * pow(max((1.0 - (tn * tn)), 0.0), 0.7));
+        let mut finW: f32 = (wd * (0.5 + (1.1 * clamp((1.0 - (v / 0.24)), 0.0, 1.0))));
+        let mut finM: f32 =
+            ((inV * step(v, 0.24)) * smoothstep((finW + 0.0005), (finW - 0.0005), abs(dx)));
+        let mut core: f32 = (inV * smoothstep((hw + 0.0005), (hw - 0.0005), abs(dx)));
+        let mut bodyA: f32 = max(core, finM);
+        let mut pick: f32 = hash11((slot + 9.1));
+        let mut carCol: Vec3 = (if (pick < 0.34) {
+            vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z)
+        } else {
+            (if (pick < 0.67) {
+                vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+            } else {
+                vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+            })
+        });
+        let mut spec: f32 = exp((-pow((((dx / (0.5 * wd)) + 0.35) * 3.0), 2.0)));
+        let mut rimL: f32 = smoothstep(0.78, 1.0, (abs(dx) / max(hw, 0.0001)));
+        let mut stripe: f32 = (smoothstep(0.05, 0.0, abs((v - 0.4))) * core);
+        let mut seam: f32 = (step(fract(((v * 9.0) + (pick * 5.0))), 0.05) * core);
+        let mut sheen: f32 = ((core * 0.07) * (0.6 + (0.4 * (1.0 - (abs(dx) / max(hw, 0.0001))))));
+        let mut blink: f32 = step(0.5, fract(((uni_.time * 0.8) + (pick * 3.0))));
+        let mut lamp: f32 = ((smoothstep(0.03, 0.0, abs((v - 0.97))) * core)
+            + ((smoothstep(0.012, 0.0, abs(((abs(dx) - finW) + 0.002))) * finM) * step(v, 0.06)));
+        let mut bodyCol: Vec3 = (((carCol
+            * ((((((rimL * 1.4) * core) + (stripe * 0.55)) + (seam * 0.18)) + sheen)
+                + (((finM * (1.0 - core)) * 0.25) * rimL)))
+            + (((mix(
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                Vec3::splat(1.0),
+                Vec3::splat(0.5),
+            ) * spec)
+                * core)
+                * 0.3))
+            + ((mix(
+                vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z),
+                Vec3::splat(1.0),
+                Vec3::splat(0.4),
+            ) * lamp)
+                * (0.4 + (0.9 * blink))));
+        let mut env: f32 = ((bright * (1.0 - (0.45 * u))) * smoothstep(0.0, 0.03, t));
+        let mut smokeCol: Vec3 = (mix(
+            vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+            Vec3::splat(1.0),
+            Vec3::splat(0.55),
+        ) * 0.7);
+        let mut plasma: Vec3 = mix(
+            vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+            Vec3::splat(1.0),
+            Vec3::splat((0.35 + (0.5 * exp(((-flameLen) / (0.012 * size)))))),
+        );
+        let mut light: Vec3 = ((((((smokeCol * smoke) * 0.6) + ((plasma * flame) * 1.5))
+            + ((vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z) * glow) * 0.8))
+            + bodyCol)
+            * env);
+        (*hull) = max((*hull), (bodyA * clamp(env, 0.0, 1.0)));
+        return vec4(
+            light.x,
+            light.y,
+            light.z,
+            (((((smoke * 0.5) + (flame * 0.8)) + (glow * 0.3)) + bodyA) * env),
+        );
+    }
+
+    pub fn flyers(
+        uni_: &U,
+        mut p: Vec2,
+        mut vis: f32,
+        mut mode: i32,
+        col: &mut Vec3,
+        objA: &mut f32,
+        hullM: &mut f32,
+    ) {
+        let mut fm: f32 = (mode as f32);
+        for k in 0..4 {
+            let mut fk: f32 = (k as f32);
+            {
+                let mut dd: i32 = 0;
+                let mut first = true;
+                loop {
+                    if !first {
+                        dd = (dd + 1);
+                    }
+                    first = false;
+                    if !(dd < 2) {
+                        break;
+                    }
+                    let mut fd: f32 = (dd as f32);
+                    let mut laneY: f32 =
+                        (((0.50 + (0.04 * fm)) + ((0.05 + (0.0175 * fm)) * fk)) + (0.014 * fd));
+                    if (abs((p.y - laneY)) > 0.04) {
+                        continue;
+                    }
+                    let mut depth: f32 = ((0.28 + (0.135 * fm)) + ((0.04 + (0.07 * fm)) * fk));
+                    let mut dir: f32 = (if (dd == 0) { 1.0 } else { (-1.0) });
+                    let mut swarmLen: f32 = 1.1;
+                    let mut u: f32 = (p.x
+                        - (((dir
+                            * (0.012
+                                + (0.03
+                                    * hash11(
+                                        ((((fk * 2.1) + (fd * 5.3)) + 7.0) + (fm * 11.0)),
+                                    ))))
+                            * (0.5 + (0.25 * fm)))
+                            * uni_.time));
+                    let mut sc: f32 = floor((u / swarmLen));
+                    if (hash11(((((sc * 1.7) + (fk * 6.1)) + (fd * 13.3)) + (fm * 29.0))) < 0.42) {
+                        continue;
+                    }
+                    let mut lx: f32 = ((u - (sc * swarmLen)) - (swarmLen * 0.5));
+                    if (abs(lx) > 0.36) {
+                        continue;
+                    }
+                    {
+                        let mut j: i32 = 0;
+                        let mut first = true;
+                        loop {
+                            if !first {
+                                j = (j + 1);
+                            }
+                            first = false;
+                            if !(j < 6) {
+                                break;
+                            }
+                            let mut fj: f32 = (j as f32);
+                            let mut h1: f32 = hash11(
+                                (((((sc * 9.1) + (fk * 31.0)) + (fj * 3.7)) + (fd * 57.0))
+                                    + (fm * 71.0)),
+                            );
+                            let mut h2: f32 = hash11(
+                                (((((sc * 5.3) + (fk * 17.0)) + (fj * 8.9)) + (fd * 23.0))
+                                    + (fm * 43.0)),
+                            );
+                            let mut cx: f32 = ((((fj - 2.5) * 0.085) + ((h1 - 0.5) * 0.04))
+                                + (0.04 * sin(((uni_.time * (0.15 + (0.4 * h1))) + (fj * 3.0)))));
+                            let mut cy: f32 = ((laneY + ((h2 - 0.5) * 0.045))
+                                + (0.004 * sin((((uni_.time * 0.9) + (fj * 2.0)) + fk))));
+                            let mut L: f32 = ((0.026 + (0.006 * h1)) * depth);
+                            let mut H: f32 = (L * 0.42);
+                            let mut qx: f32 = ((lx - cx) * dir);
+                            let mut qy: f32 = (p.y - cy);
+                            if ((abs(qx) > (L * 5.0)) || (abs(qy) > (H * 14.0))) {
+                                continue;
+                            }
+                            let mut bx: f32 = (qx / L);
+                            let mut by: f32 = (qy / H);
+                            let mut top: f32 = mix(0.7, 0.0, clamp(((bx + 0.1) / 1.1), 0.0, 1.0));
+                            let mut bot: f32 =
+                                ((-0.5) + (0.3 * clamp(((bx - 0.55) / 0.45), 0.0, 1.0)));
+                            let mut inX: f32 = clamp(((1.0 - abs(bx)) / 0.06), 0.0, 1.0);
+                            let mut bodyM: f32 = ((inX * clamp(((top - by) / 0.12), 0.0, 1.0))
+                                * clamp(((by - bot) / 0.12), 0.0, 1.0));
+                            let mut gl: f32 = ((((bodyM * step((-0.2), bx)) * step(bx, 0.78))
+                                * clamp(((by - (top - 0.42)) / 0.1), 0.0, 1.0))
+                                * clamp((((top - 0.08) - by) / 0.08), 0.0, 1.0));
+                            let mut pf: Vec2 = vec2((bx - 0.86), ((by + 0.42) * 0.42));
+                            let mut pr: Vec2 = vec2((bx + 0.78), ((by + 0.46) * 0.42));
+                            let mut podF: f32 = smoothstep(0.2, 0.17, length(pf));
+                            let mut podR: f32 = smoothstep(0.2, 0.17, length(pr));
+                            let mut ring: f32 = max(
+                                smoothstep(0.035, 0.0, abs((length(pf) - 0.2))),
+                                smoothstep(0.035, 0.0, abs((length(pr) - 0.2))),
+                            );
+                            let mut isP: f32 = step(0.5, h2);
+                            let mut thr: f32 = 0.0;
+                            if (isP > 0.5) {
+                                let mut t1: f32 = clamp(((bx - 0.1) / 0.45), 0.0, 1.0);
+                                let mut t2: f32 = clamp((((-0.5) - bx) / 0.47), 0.0, 1.0);
+                                top = mix(
+                                    (0.78 - (0.06 * clamp(((0.1 - bx) / 0.6), 0.0, 1.0))),
+                                    0.1,
+                                    t1,
+                                );
+                                top = (mix(top, 0.28, t2) + (0.1 * step(bx, (-0.8))));
+                                bot = (-0.35);
+                                bodyM = ((inX * clamp(((top - by) / 0.12), 0.0, 1.0))
+                                    * clamp(((by - bot) / 0.12), 0.0, 1.0));
+                                gl = ((((bodyM * step((-0.5), bx)) * step(bx, 0.36))
+                                    * clamp(((by - (top - 0.4)) / 0.1), 0.0, 1.0))
+                                    * clamp((((top - 0.08) - by) / 0.08), 0.0, 1.0));
+                                pf = vec2((bx - 0.62), ((by + 0.3) * 0.42));
+                                pr = vec2((bx + 0.58), ((by + 0.3) * 0.42));
+                                podF = smoothstep(0.2, 0.17, length(pf));
+                                podR = smoothstep(0.2, 0.17, length(pr));
+                                ring = 0.0;
+                                thr =
+                                    (exp(((-length(vec2((bx - 0.62), ((by + 0.8) * 0.9)))) * 1.6))
+                                        + exp(((-length(vec2((bx + 0.58), ((by + 0.8) * 0.9))))
+                                            * 1.6)));
+                            }
+                            let mut hull: f32 = max(bodyM, max(podF, podR));
+                            let mut shape: f32 = hull;
+                            let mut roofEdge: f32 = (((smoothstep(0.16, 0.0, (top - by)) * bodyM)
+                                * (1.0 - gl))
+                                * (1.0 + (isP * 0.5)));
+                            let mut glint: f32 = (gl
+                                * smoothstep(0.14, 0.0, abs((((bx * 0.6) - (by * 0.5)) - 0.1))));
+                            let mut pick: f32 = hash11(((h1 * 13.0) + 2.0));
+                            let mut carCol: Vec3 = (if (pick < 0.34) {
+                                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z)
+                            } else {
+                                (if (pick < 0.67) {
+                                    vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+                                } else {
+                                    vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+                                })
+                            });
+                            let mut stripe: f32 =
+                                ((smoothstep(0.07, 0.0, abs(((by + 0.02) + (0.1 * isP)))) * bodyM)
+                                    * (1.0 - gl));
+                            let mut seam: f32 = ((step(fract(((bx * 2.5) + (h1 * 5.0))), 0.05)
+                                * bodyM)
+                                * (1.0 - gl));
+                            let mut paint: Vec3 = ((carCol
+                                * (((((roofEdge * 0.9) + (ring * 0.7)) + (stripe * 0.55))
+                                    + (seam * 0.18))
+                                    + (((bodyM * (1.0 - gl)) * 0.07) * (by + 0.6))))
+                                + ((mix(
+                                    vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                                    Vec3::splat(1.0),
+                                    Vec3::splat(0.5),
+                                ) * glint)
+                                    * 0.5));
+                            let mut blink: f32 = step(0.0, sin(((uni_.time * 3.0) + (h1 * 40.0))));
+                            let mut runners: f32 = (((exp(((-length(vec2(
+                                ((bx + 0.35) * 5.0),
+                                ((by + 0.5) * 2.2),
+                            ))) * 3.0))
+                                * blink)
+                                * 0.5)
+                                + ((exp(((-length(vec2(
+                                    ((bx - 0.3) * 5.0),
+                                    ((by + 0.5) * 2.2),
+                                ))) * 3.0))
+                                    * (1.0 - blink))
+                                    * 0.5));
+                            let mut head: f32 = exp(((-length(vec2(
+                                (bx - 0.97),
+                                (((by + (0.3 * (1.0 - isP))) - 0.0) * 1.2),
+                            ))) * 7.0));
+                            let mut fwd: f32 = max((qx - L), 0.0);
+                            let mut beam: f32 = (((exp(((-fwd) / (L * 1.5)))
+                                * exp((((-qy) * qy) / ((H * H) * 0.5))))
+                                * step(L, qx))
+                                * 0.25);
+                            let mut spot: f32 = (((((step(0.7, h2) * (1.0 - isP))
+                                * smoothstep(0.0, 0.2, (-qy)))
+                                * exp((((-((qx - (L * 0.3)) + (qy * 0.25)))
+                                    * ((qx - (L * 0.3)) + (qy * 0.25)))
+                                    / (0.00003 + ((qy * qy) * 0.02)))))
+                                * exp((qy / 0.12)))
+                                * 0.22);
+                            let mut tail: f32 = exp(((-length(vec2(
+                                ((bx + 1.0) * 5.0),
+                                (((by - 0.2) + (0.05 * isP)) * 1.6),
+                            ))) * 4.0));
+                            let mut behind: f32 = max(((-qx) - L), 0.0);
+                            let mut trail: f32 = (((exp(((-behind) / (L * 2.0)))
+                                * exp((((-qy) * qy) / ((H * H) * 0.15))))
+                                * step(qx, (-L)))
+                                * 0.3);
+                            let mut under: f32 = exp((-length(vec2(
+                                (qx / (L * 0.45)),
+                                ((qy + (H * 0.8)) / (H * 0.5)),
+                            ))));
+                            let mut police: f32 = step(h2, 0.15);
+                            let mut ph: f32 = fract(((uni_.time * 1.6) + (h1 * 7.0)));
+                            let mut strobe: Vec3 = (if (police > 0.5) {
+                                (if (ph < 0.5) {
+                                    vec3(1.0, 0.05, 0.05)
+                                } else {
+                                    vec3(0.1, 0.3, 1.0)
+                                })
+                            } else {
+                                vec3(1.0, 0.6, 0.1)
+                            });
+                            let mut strobeOn: f32 =
+                                (if (police > 0.5) { 1.0 } else { step(0.8, ph) });
+                            let mut roofLamp: f32 =
+                                ((exp(((-length(vec2(((bx + 0.3) * 6.0), ((by - 0.85) * 2.5))))
+                                    * 3.0))
+                                    * strobeOn)
+                                    * (1.0 - isP));
+                            let mut light: Vec3 = (((((vec3(1.0, 0.92, 0.75)
+                                * (((head * 1.2) + beam) + spot))
+                                + (vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+                                    * (((tail * 1.1) + trail) + (runners * 0.5))))
+                                + ((((vec3(0.1, 0.8, 1.0) * under) * (1.0 - hull)) * 0.6)
+                                    * (1.0 - isP)))
+                                + ((vec3(0.25, 0.55, 1.0) * thr) * 2.2))
+                                + ((strobe * roofLamp) * 1.3));
+                            let mut v: f32 = ((vis * (0.55 + (0.225 * fm))) * (0.7 + (0.1 * fk)));
+                            (*col) = ((*col) + ((paint * v) + (light * v)));
+                            (*hullM) = max(
+                                (*hullM),
+                                ((hull * (0.6 + (0.4 * v)))
+                                    * (1.0
+                                        - clamp(
+                                            (max(head, max(tail, max(roofLamp, runners))) * 2.0),
+                                            0.0,
+                                            1.0,
+                                        ))),
+                            );
+                            (*objA) = max(
+                                (*objA),
+                                (max(
+                                    (shape * 0.9),
+                                    clamp(
+                                        (max(head, max(tail, max(trail, runners))) + spot),
+                                        0.0,
+                                        1.0,
+                                    ),
+                                ) * v),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn skyline(uni_: &U, mut uv: Vec2, mut asp: f32, mut layer: f32) -> Vec4 {
+        let mut scale: f32 = (4.0 + (layer * 2.6));
+        let mut x: f32 =
+            ((((uv.x * asp) * scale) + (layer * 17.0)) + (uni_.time * (0.1 - (layer * 0.035))));
+        let mut h: f32 = (uv.y - STREET);
+        if ((h < 0.0) || (h > 0.62)) {
+            return Vec4::splat(0.0);
+        }
+        let mut period: f32 = (if (layer < 0.5) {
+            uni_.skyA.x
+        } else {
+            (if (layer < 1.5) {
+                uni_.skyA.y
+            } else {
+                uni_.skyA.z
+            })
+        });
+        let mut texel: f32 = (if (layer < 0.5) {
+            uni_.skyB.x
+        } else {
+            (if (layer < 1.5) {
+                uni_.skyB.y
+            } else {
+                uni_.skyB.z
+            })
+        });
+        let mut t: Vec2 = vec2(
+            (modulo(x, period) * texel),
+            (uni_.skyB.w - (h * uni_.skyA.w)),
+        );
+        let mut s: Vec4 = (if (layer < 0.5) {
+            uni_.eval_sky0(t)
+        } else {
+            (if (layer < 1.5) {
+                uni_.eval_sky1(t)
+            } else {
+                uni_.eval_sky2(t)
+            })
+        });
+        let mut light: Vec3 = (vec3(s.x, s.y, s.z) * 2.0);
+        let mut fx: f32 = fract(x);
+        if (abs((fx - 0.5)) < 0.012) {
+            let mut id: f32 = modulo(floor(x), period);
+            let mut r: f32 = hash11(((id * 1.3) + (layer * 3.1)));
+            let mut type_: f32 = hash11((id + 11.0));
+            let mut base: f32 = (0.1 + (((0.36 * r) * r) * (1.0 - (0.15 * layer))));
+            let mut roof: f32 = (base - ((step(0.8, type_) * fx) * 0.1));
+            let mut spire: f32 = (step(0.6, r) * step(h, ((roof + 0.1) + (0.12 * r))));
+            light = (light
+                + (((((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * spire)
+                    * step(((roof + 0.08) + (0.12 * r)), h))
+                    * (0.5 + (0.5 * step(0.5, fract(((uni_.time * 0.8) + (r * 9.0)))))))
+                    * 1.2)
+                    * (1.0 - (layer * 0.22))));
+        }
+        return vec4(light.x, light.y, light.z, s.w);
+    }
+
+    pub fn smogAmount(uni_: &U) -> f32 {
+        return clamp(
+            (((uni_.params4.y + (uni_.params3.y * 0.45)) + (uni_.params3.x * 0.2))
+                + (uni_.params3.w * 0.3)),
+            0.0,
+            1.0,
+        );
+    }
+
+    pub fn lightning(uni_: &U, mut uv: Vec2, mut asp: f32) -> Vec2 {
+        let mut storm: f32 = uni_.params4.x;
+        let mut slot: f32 = floor((uni_.time * 1.1));
+        let mut phase: f32 = fract((uni_.time * 1.1));
+        let mut strike: f32 = (step(0.5, hash11((slot + 1.7))) * storm);
+        let mut flash: f32 = (strike
+            * ((step(phase, 0.16) * (1.0 - (phase / 0.16)))
+                + ((step(0.22, phase) * step(phase, 0.3)) * 0.5)));
+        let mut bx: f32 = ((0.15 + (0.7 * hash11((slot + 4.3)))) * asp);
+        let mut path: f32 = ((bx + (sin(((uv.y * 23.0) + slot)) * 0.02))
+            + (sin(((uv.y * 61.0) + (slot * 3.0))) * 0.008));
+        let mut bolt: f32 = ((((exp(((-abs(((uv.x * asp) - path))) / 0.0025))
+            * step((STREET + 0.08), uv.y))
+            * step(uv.y, 0.98))
+            * step(phase, 0.2))
+            * strike);
+        return vec2(flash, bolt);
+    }
+
+    pub fn beams(uni_: &U, mut uv: Vec2, mut asp: f32) -> Vec3 {
+        let mut acc: Vec3 = Vec3::splat(0.0);
+        for i in 0..6 {
+            let mut fi: f32 = (i as f32);
+            let mut o: Vec2 = vec2(
+                ((0.1 + (0.8 * hash11(((fi * 3.7) + 1.0)))) * asp),
+                (STREET + 0.12),
+            );
+            let mut ang: f32 = (((hash11(((fi * 5.3) + 2.0)) - 0.5) * 1.5)
+                + (0.14 * sin(((uni_.time * 0.22) + (fi * 1.9)))));
+            let mut dir: Vec2 = vec2(sin(ang), cos(ang));
+            let mut p: Vec2 = (vec2((uv.x * asp), uv.y) - o);
+            let mut along: f32 = dot(p, dir);
+            let mut perp: f32 = abs(dot(p, vec2(dir.y, (-dir.x))));
+            let mut pulse: f32 = (0.65 + (0.35 * sin(((uni_.time * 1.3) + (fi * 2.1)))));
+            let mut len: f32 = (step(0.0, along) * (1.0 - smoothstep(0.55, 1.5, along)));
+            let mut line: f32 = (((exp(((-perp) / 0.0022))
+                + ((0.12 + (0.5 * smogAmount(uni_))) * exp(((-perp) / 0.022))))
+                * len)
+                * pulse);
+            let mut c: Vec3 = (if (modulo(fi, 3.0) < 0.5) {
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z)
+            } else {
+                (if (modulo(fi, 3.0) < 1.5) {
+                    vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+                } else {
+                    vec3(uni_.params.x, uni_.params.y, uni_.params.z)
+                })
+            });
+            acc = (acc + ((c * line) * 0.55));
+        }
+        return acc;
+    }
+
+    pub fn main_(uni_: &U, mut fc: Vec2) -> Vec4 {
+        let mut uv: Vec2 = vec2(
+            (fc.x / uni_.resolution.x),
+            (1.0 - (fc.y / uni_.resolution.y)),
+        );
+        let mut asp: f32 = (uni_.resolution.x / uni_.resolution.y);
+        let mut wet: f32 = step(uv.y, STREET);
+        let mut depth: f32 = ((STREET - uv.y) / STREET);
+        let mut suv: Vec2 = vec2(
+            (uv.x + (((wet * sin(((uv.y * 90.0) + (uni_.time * 1.6)))) * 0.004) * depth)),
+            mix(uv.y, ((2.0 * STREET) - uv.y), wet),
+        );
+        let mut fade: f32 = mix(1.0, (0.55 * (1.0 - depth)), wet);
+        let mut rain: f32 = uni_.params3.z;
+        let mut smog: f32 = smogAmount(uni_);
+        let mut strike: Vec2 = lightning(uni_, suv, asp);
+        let mut col: Vec3 = ((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+            * exp(((-max((suv.y - STREET), 0.0)) * 3.2)))
+            * 0.5);
+        let mut clear: f32 = clamp(
+            (1.0 - max((uni_.params3.x * 1.2), max(smog, max(rain, uni_.params4.x)))),
+            0.0,
+            1.0,
+        );
+        let mut mp: Vec2 = (vec2((0.7 * asp), 0.82) - vec2(0.0, 0.0));
+        let mut md: f32 = length((vec2((suv.x * asp), suv.y) - mp));
+        let mut moonCol: Vec3 = mix(
+            vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+            Vec3::splat(1.0),
+            Vec3::splat(0.7),
+        );
+        col = (col
+            + (((moonCol * ((smoothstep(0.05, 0.042, md) * 0.3) + (exp(((-md) / 0.09)) * 0.14)))
+                * clear)
+                * step(0.5, uni_.shapes)));
+        let mut sslot: f32 = floor((uni_.time / 7.0));
+        let mut sph: f32 = fract((uni_.time / 7.0));
+        let mut sp0: Vec2 = vec2(
+            ((0.2 + (0.6 * hash11((sslot + 9.1)))) * asp),
+            (0.75 + (0.2 * hash11((sslot + 3.3)))),
+        );
+        let mut sd: Vec2 = vec2((-0.8), (-0.5));
+        let mut rel: Vec2 = (vec2((suv.x * asp), suv.y) - (sp0 + ((sd * sph) * 1.6)));
+        let mut sa: f32 = dot(rel, normalize(sd));
+        let mut sp: f32 = abs(dot(rel, vec2((-0.53), 0.85)));
+        let mut streak: f32 = ((((exp(((-sp) / 0.0016)) * step(0.0, (-sa))) * exp((sa / 0.12)))
+            * step(sph, 0.2))
+            * step(0.5, hash11((sslot + 2.2))));
+        col = (col + (((moonCol * streak) * clear) * 0.9));
+        col = (col
+            + ((beams(uni_, suv, asp) * (1.0 - (uni_.params3.x * 0.4))) * step(0.5, uni_.shapes)));
+        col = (col
+            + (mix(
+                vec3(uni_.tint.x, uni_.tint.y, uni_.tint.z),
+                Vec3::splat(1.0),
+                Vec3::splat(0.6),
+            ) * (((strike.x * 0.5) * smoothstep((STREET - 0.1), (STREET + 0.25), suv.y))
+                + (strike.y * 1.4))));
+        let mut occ: f32 = 0.0;
+        let mut objA: f32 = 0.0;
+        let mut hullM: f32 = 0.0;
+        let mut skyVis: f32 = (1.0
+            - (0.35
+                * clamp(
+                    max(uni_.params3.x, max(smog, max(rain, uni_.params4.x))),
+                    0.0,
+                    1.0,
+                )));
+        let mut skyP: Vec2 = vec2((suv.x * asp), suv.y);
+        let mut flVis: f32 = (1.0
+            - (0.4
+                * clamp(
+                    max(uni_.params3.x, max(smog, max(rain, uni_.params4.x))),
+                    0.0,
+                    1.0,
+                )));
+        let mut flyOk: bool =
+            ((((suv.y > 0.45) && (suv.y < 1.0)) && (wet < 0.5)) && (uni_.shapes > 0.5));
+        if flyOk {
+            let _ = flyers(uni_, skyP, flVis, 0, &mut col, &mut objA, &mut hullM);
+        }
+        for i in 0..3 {
+            if ((suv.y > (STREET + 0.62)) || (uni_.shapes < 0.5)) {
+                break;
+            }
+            let mut l: f32 = (2.0 - (i as f32));
+            let mut s: Vec4 = skyline(uni_, suv, asp, l);
+            col = ((col * (1.0 - s.w)) + vec3(s.x, s.y, s.z));
+            objA = (objA * (1.0 - s.w));
+            hullM = (hullM * (1.0 - s.w));
+            if ((i == 0) && flyOk) {
+                let _ = flyers(uni_, skyP, flVis, 1, &mut col, &mut objA, &mut hullM);
+            }
+            if ((i == 0) && flyOk) {
+                let mut rk: Vec4 =
+                    (rocket(uni_, skyP, asp, 0.48, 0.37, 40.0, 0.55, 0.9, &mut hullM) * skyVis);
+                col = (col + vec3(rk.x, rk.y, rk.z));
+                objA = max(objA, (rk.w * 0.8));
+            }
+            occ = max(occ, (s.w * (0.7 - (l * 0.12))));
+            if (i < 2) {
+                col = mix(
+                    col,
+                    (vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * 0.22),
+                    Vec3::splat((smog * 0.3)),
+                );
+            }
+        }
+        if flyOk {
+            let _ = flyers(uni_, skyP, flVis, 2, &mut col, &mut objA, &mut hullM);
+        }
+        let mut drift: f32 = ((uni_.time * 0.02) * (1.0 + (uni_.params4.w * 2.0)));
+        let mut smogMask: f32 = 0.0;
+        let mut cloudMask: f32 = 0.0;
+        if (smog > 0.03) {
+            smogMask = fbm(((suv * vec2(1.6, 2.6)) + vec2(drift, (uni_.time * 0.008))));
+        }
+        if (uni_.params3.x > 0.1) {
+            cloudMask = (smoothstep(0.5, 0.95, suv.y)
+                * fbm(((suv * vec2(2.0, 4.0)) + vec2((drift * 1.5), 3.0))));
+        }
+        let mut smogCol: Vec3 = mix(
+            vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z),
+            vec3(uni_.params.x, uni_.params.y, uni_.params.z),
+            Vec3::splat(0.4),
+        );
+        col = (col
+            + (smogCol * (((smog * smogMask) * 0.28) + ((cloudMask * uni_.params3.x) * 0.14))));
+        occ = max(
+            occ,
+            max(
+                ((smog * smogMask) * 0.3),
+                ((cloudMask * uni_.params3.x) * 0.4),
+            ),
+        );
+        col = (col * fade);
+        occ = (occ * fade);
+        let mut slant: f32 = (14.0 + (uni_.params4.w * 28.0));
+        for d in 0..2 {
+            if (rain < 0.01) {
+                break;
+            }
+            let mut fd: f32 = (d as f32);
+            let mut rx: f32 = (((uv.x * asp) * (90.0 + (fd * 60.0))) + (uv.y * slant));
+            let mut rr: f32 = hash11((floor(rx) + (fd * 31.0)));
+            let mut ry: f32 = fract(
+                (((uv.y * (1.8 + fd)) + (uni_.time * ((0.6 + (rr * 0.7)) + (fd * 0.5))))
+                    + (rr * 7.0)),
+            );
+            let mut drop: f32 = (((step(rr, (rain * 0.6)) * smoothstep(0.0, 0.02, ry))
+                * (1.0 - smoothstep(0.02, 0.12, ry)))
+                * step(abs((fract(rx) - 0.5)), 0.12));
+            col = (col
+                + ((vec3(uni_.params.x, uni_.params.y, uni_.params.z) * drop)
+                    * (0.2 - (fd * 0.06))));
+        }
+        let mut rc: Vec2 = vec2(((uv.x * asp) * 12.0), (uv.y * 18.0));
+        let mut cell: Vec2 = floor(rc);
+        let mut ph: f32 = fract(((uni_.time * 0.8) + hash21(cell)));
+        let mut rd: f32 = length(((fract(rc) - (0.3 + (0.4 * hash22(cell)))) * vec2(1.0, 0.5)));
+        let mut ripple: f32 = (((exp(((-abs((rd - (ph * 0.45)))) / 0.02)) * (1.0 - ph))
+            * step(hash21((cell + 3.0)), (rain * 0.5)))
+            * wet);
+        col = (col + ((vec3(uni_.params.x, uni_.params.y, uni_.params.z) * ripple) * 0.4));
+        col = (col
+            + ((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z)
+                * (1.0 - smoothstep(0.0, 0.012, abs((uv.y - STREET)))))
+                * 0.25));
+        let mut haze: f32 = (0.5
+            + ((0.5 * sin(((uv.x * 5.0) + (uni_.time * 0.1))))
+                * sin(((uv.y * 7.0) - (uni_.time * 0.07)))));
+        col = (col
+            + ((vec3(uni_.tint2.x, uni_.tint2.y, uni_.tint2.z) * pow((1.0 - uv.y), 2.5))
+                * (0.05 + (0.05 * haze))));
+        let mut light: f32 = (((col.x + col.y) + col.z) * 0.333);
+        let mut lum: f32 = clamp(
+            ((1.0 - exp((((-light) * uni_.intensity) * 11.0)))
+                + ((strike.x * 0.45) * smoothstep(0.0, 0.5, suv.y))),
+            0.0,
+            1.0,
+        );
+        let mut hue: Vec3 = (col / max(max(col.x, max(col.y, col.z)), 0.0001));
+        return {
+            let c1 = clamp(
+                (((hue * lum) * 1.2) * (1.0 - (hullM * 0.85))),
+                Vec3::splat(0.0),
+                Vec3::splat(1.0),
+            );
+            vec4(
+                c1.x,
+                c1.y,
+                c1.z,
+                max(
+                    max((lum * 0.2), (occ * 0.45)),
+                    (clamp(objA, 0.0, 1.0) * 0.9),
+                ),
+            )
+        };
     }
 }

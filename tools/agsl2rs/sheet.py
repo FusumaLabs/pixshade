@@ -8,7 +8,7 @@ time = sys.argv[2] if len(sys.argv) > 2 else "3.0"
 cols = sys.argv[3] if len(sys.argv) > 3 else "3"
 src = sys.argv[4] if len(sys.argv) > 4 else "neon_city"
 chains = []
-for p in S.THEMES[theme]["programs"]:
+for p in [q for q in S.THEMES[theme]["programs"] if q["kind"] != "lib"]:
     for v in p.get("variants") or [None]:
         i = (v or {}).get("id", p["id"])
         chains.append(i if p["kind"] == "gen" else f"{src}|{i}")

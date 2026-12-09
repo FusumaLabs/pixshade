@@ -335,3 +335,107 @@ THEMES["bladerunner"] = {
              u=dict(tint2=hx(_BR_HOT), params=hx(_BR_ACCENT))),
     ],
 }
+
+
+# ---------------------------------------------------------------- batch 4
+
+# Tiles the apps take from the layout: six cards in two columns, in pixels.
+_TILES = """    let (w, h) = (c.w as f32, c.h as f32);
+    let mut tiles = [Vec4::splat(0.0); 12];
+    let mut t = 0;
+    while t < 6 {
+        let (col, row) = ((t % 2) as f32, (t / 2) as f32);
+        tiles[t] = vec4(w * (0.05 + 0.47 * col), h * (0.07 + 0.31 * row), w * 0.43, h * 0.27);
+        t += 1;
+    }"""
+
+THEMES["turbotransform"] = {
+    "title": "Turbo Transform: a red car that changes into a robot, in a metal city of blue light.",
+    "bg": 0x05070D,
+    "programs": [
+        dict(id="turbo_city", mod="p_turbo_city_main", name="Turbo city", kind="gen",
+             main="turbotransform/turbo_city_main.agsl",
+             desc="A metal city at night: towers in three layers, skyways with traffic, searchlights and hexagon plating, "
+                  "with a red car that changes into a robot every thirty seconds",
+             u=dict(tint=hx(0xD90F1A), tint2=hx(0x2E9BFF), params=hx(0xCCD4E0))),
+        dict(id="turbo_screen", name="Turbo screen change", kind="post", main="turbotransform/turbo_screen_main.agsl",
+             desc="Cards break into plates that turn and slide about, seams lit and electricity arcing, every eight seconds",
+             pre=_TILES,
+             u=dict(tint=hx(0xD90F1A), tint2=hx(0x2E9BFF), rects="tiles",
+                    params="vec4(c.time % 8.0, 6.0, c.h as f32 * 0.07, 0.0)")),
+    ],
+}
+
+THEMES["missions"] = {
+    "title": "Mission S: signal red, black and white, with a laser line for every letter.",
+    "bg": 0x0B0708,
+    "programs": [
+        dict(id="mission_screen", name="Mission S screen burn", kind="post", main="missions/mission_screen.agsl",
+             desc="Cards are burned away by a running light, tile by tile, and drawn again in lines",
+             pre=_TILES,
+             u=dict(tint=hx(0xD0202E), tint2=hx(0xD0202E), params=hx(0xF1BCC0), rects="tiles",
+                    params3="vec4(c.time % 30.0, 6.0, 14.0, 0.0)")),
+        dict(id="mission_title", name="Mission S title", kind="post", main="missions/mission_title.agsl",
+             desc="Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away",
+             u=dict(tint=hx(0xF4F2F2), tint2=hx(0xD0202E), params=hx(0xEA9BA1))),
+    ],
+}
+
+THEMES["jedi"] = {
+    "title": "Jedi: a battle above a planet, a hologram on the glass.",
+    "bg": 0x060A11,
+    "programs": [
+        dict(id="jedi_front_red", mod="p_jedi_front", name="Jedi scan (Empire)", kind="post", main="jedi/jedi_front.agsl",
+             desc="A thin holo scan band and a few ships flying in front of the interface, in red kyber",
+             u=dict(tint=hx(0xFF4D4D), tint2=hx(0x6FD2FF), params="vec4(0.0, 0.0, 0.0, 0.0)"),
+             variants=[dict(id="jedi_front_red"),
+                       dict(id="jedi_front_green", name="Jedi scan (Resistance)",
+                            desc="The same, in green kyber with the Resistance ships",
+                            u=dict(tint=hx(0x4DFF6A), params="vec4(0.0, 1.0, 0.0, 0.0)"))]),
+        dict(id="jedi_title", mod="p_jedi_title_2", name="Jedi hologram title", kind="post", main="jedi/jedi_title_2.agsl",
+             desc="Letters flicker in as a hologram, then turn to gold",
+             u=dict(tint=hx(0x6FD2FF), tint2=hx(0xFFE81F))),
+        dict(id="jedi_hologram", mod="p_jedi_projection_2", name="Jedi hologram", kind="post",
+             main="jedi/jedi_projection_2.agsl",
+             desc="The picture is projected as a scan-lined blue hologram", u=dict(tint=hx(0x6FD2FF))),
+    ],
+}
+
+
+# ---------------------------------------------------------------- batch 5: textures baked inline
+
+def _sky_pre():
+    out = ["    let aspect = c.w as f32 / c.h as f32;", "    let tpu = 0.85 * c.h as f32;",
+           "    let sky_h = floor(0.62 * tpu + 0.5);"]
+    for k, sc in enumerate((4.0, 6.6, 9.2)):
+        out += [f"    let ideal{k} = tpu / {sc};",
+                f"    let towers{k} = floor(3.0 * aspect * {sc} + 0.5).clamp(4.0, (4096.0 / ideal{k}).max(4.0));",
+                f"    let tpt{k} = floor(towers{k} * ideal{k} + 0.5) / towers{k};"]
+    return "\n".join(out)
+
+
+def _sky_bake(k):
+    return dict(mod="p_skyline_bake", set=dict(
+        resolution=f"vec2(self.skyA.{'xyz'[k]} * self.skyB.{'xyz'[k]}, self.skyB.w)", time="0.0",
+        tint="self.tint", tint2="self.tint2", params="self.params",
+        bake=f"vec4(self.skyA.{'xyz'[k]}, self.skyB.{'xyz'[k]}, self.skyA.w, {float(k)})"))
+
+
+THEMES["cyberpunk"]["programs"] += [
+    dict(id="p_skyline_bake", mod="p_skyline_bake", name="", desc="", kind="lib", main="cyberpunk/skyline_bake.agsl",
+         extra="const float STREET = 0.44;\n"),
+    dict(id="cyberpunk_night_city", mod="p_cyberpunk_backdrop", name="Night City", kind="gen",
+         main="cyberpunk/cyberpunk_backdrop.agsl",
+         desc="A skyline of towers in three layers with blinking aircraft lights, a moon, comets and flyers",
+         extra="const float STREET = 0.44;\n", pre=_sky_pre(), bake={f"sky{k}": _sky_bake(k) for k in range(3)},
+         u=dict(tint=hx(0xFCEE09), tint2=hx(0xFF003C), params=hx(0x00F0FF),
+                skyA="vec4(towers0, towers1, towers2, tpu)", skyB="vec4(tpt0, tpt1, tpt2, sky_h)",
+                **weather(cloud=0.2, daylight=0.0)),
+         variants=[dict(id="cyberpunk_night_city"),
+                   dict(id="cyberpunk_night_city_cyan", name="Night City (cyan)",
+                        desc="The same city in cyan with a yellow accent",
+                        u=dict(tint=hx(0x00F0FF), params=hx(0xFCEE09))),
+                   dict(id="cyberpunk_night_city_rain", name="Night City (rain)",
+                        desc="The same city under rain and low cloud",
+                        u=weather(cloud=0.9, dark=0.4, rain=0.8, daylight=0.0))]),
+]

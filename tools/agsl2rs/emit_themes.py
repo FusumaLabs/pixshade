@@ -85,10 +85,11 @@ def program_module(prog, pre):
     funcs = T.emit_funcs(unit, items, {main: "main_"})
     used = [n for n in sorted(unit.used) if not n.startswith("child:")]
     children = sorted(n[6:] for n in unit.used if n.startswith("child:"))
-    lt = "<'a>" if children else ""
+    frame_children = [c for c in children if c not in prog.get("bake", {})]
+    lt = "<'a>" if frame_children else ""
     out = [f"pub mod {prog['mod']} {{", "    use crate::math::glsl::*;", "    use crate::math::{Vec2, Vec3, vec2, vec3};",
            "    use super::super::th_agsl::*;"]
-    if children:
+    if frame_children:
         out.append("    use crate::frame::Frame;")
     fields = []
     for name in used:
@@ -98,34 +99,44 @@ def program_module(prog, pre):
     out.append(f"    pub struct U{lt} {{")
     for name, rt, ty, n in fields:
         out.append(f"        pub {T.rsname(name)}: {rt},")
-    for ch in children:
+    for ch in frame_children:
         out.append(f"        pub {T.rsname(ch)}: &'a Frame<'a>,")
     out.append("    }")
     out.append(f"    impl{lt} U{lt} {{")
-    args = ", ".join(f"{T.rsname(ch)}: &'a Frame<'a>" for ch in children)
+    args = ", ".join(f"{T.rsname(ch)}: &'a Frame<'a>" for ch in frame_children)
     out.append(f"        pub fn new({args}) -> Self {{")
     out.append("            Self {")
     for name, rt, ty, n in fields:
         out.append(f"                {T.rsname(name)}: {zero_of(ty, n)},")
-    for ch in children:
+    for ch in frame_children:
         out.append(f"                {T.rsname(ch)},")
     out.append("            }")
     out.append("        }")
+    baked = prog.get("bake", {})
     for ch in children:
+        if ch in baked:
+            continue
         out.append(f"        pub fn eval_{T.rsname(ch)}(&self, p: Vec2) -> Vec4 {{")
         out.append(f"            let r = self.resolution;")
         out.append(f"            let c = self.{T.rsname(ch)}.sample(vec2(p.x / r.x, p.y / r.y));")
         out.append("            vec4(c.x, c.y, c.z, 1.0)")
         out.append("        }")
+    for ch, b in baked.items():
+        out.append(f"        pub fn eval_{T.rsname(ch)}(&self, p: Vec2) -> Vec4 {{")
+        out.append(f"            let mut b = super::{b['mod']}::U::new();")
+        for k, e in b["set"].items():
+            out.append(f"            b.{T.rsname(k)} = {e};")
+        out.append(f"            super::{b['mod']}::main_(&b, p)")
+        out.append("        }")
     out.append("    }")
-    ut = "U<'_>" if children else "U"
+    ut = "U<'_>" if frame_children else "U"
     for c in consts:
         out.append("    " + c.replace("\n", "\n    "))
     for f in funcs:
         f = f.replace("&U", f"&{ut}")
         out.append("    " + f.replace("\n", "\n    "))
     out.append("}")
-    return "\n".join(out), fields, children, unit.warn
+    return "\n".join(out), fields, frame_children, unit.warn
 
 
 def wrapper(prog, fields, children, theme, variant=None):
@@ -180,6 +191,8 @@ def theme_file(tid, theme, pre):
             continue
         warns += w
         mods.append(m)
+        if prog["kind"] == "lib":
+            continue
         ctor = "post" if prog["kind"] == "post" else "generator"
         for v in prog.get("variants") or [None]:
             q = dict(prog, **(v or {}))

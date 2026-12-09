@@ -110,6 +110,12 @@ pub mod th_moebius;
 pub mod th_ghibli;
 #[path = "../../../src/shaders/th_bladerunner.rs"]
 pub mod th_bladerunner;
+#[path = "../../../src/shaders/th_turbotransform.rs"]
+pub mod th_turbotransform;
+#[path = "../../../src/shaders/th_missions.rs"]
+pub mod th_missions;
+#[path = "../../../src/shaders/th_jedi.rs"]
+pub mod th_jedi;
 // @end
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.
