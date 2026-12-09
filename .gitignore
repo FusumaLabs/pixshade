@@ -7,3 +7,4 @@
 .DS_Store
 .codegraph/
 /tools/kernels/target/
+/tools/radiance-kernels/target/
