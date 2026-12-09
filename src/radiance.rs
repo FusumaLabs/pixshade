@@ -26,8 +26,8 @@
 //! dI/ds = χ (S − I)
 //! ```
 //!
-//! `χ` is how strongly the medium absorbs per pixel of path ([`Cell::absorption`](crate::radiance::Cell::absorption)) and `S` the
-//! colour it glows with ([`Cell::source`](crate::radiance::Cell::source)). Across a stretch of length `Δs` with constant `χ`
+//! `χ` is how strongly the medium absorbs per pixel of path ([`Cell::absorption`]) and `S` the
+//! colour it glows with ([`Cell::source`]). Across a stretch of length `Δs` with constant `χ`
 //! and `S` this solves exactly to
 //!
 //! ```text
@@ -76,7 +76,7 @@
 //! cascade holds the same number of rays**. Each band is 4× longer but starts 4× further out, so
 //! the angle a light covers relative to the angle between rays stays the same in every band:
 //! that is the penumbra condition, met at every distance. Enough cascades are used for the last
-//! band to reach the far corner of the scene ([`Cascades::count`](crate::radiance::Cascades::count)).
+//! band to reach the far corner of the scene ([`Cascades::count`]).
 //!
 //! Directions are spread evenly: ray `k` of `Nᵢ` points at `θ = 2π (k + ½) / Nᵢ`. The four rays
 //! `4k … 4k+3` of cascade `i+1` split the angle of ray `k` of cascade `i` into quarters, which is
@@ -111,7 +111,7 @@
 //! **Cost.** With `P` pixels, each cascade casts `P · N₀ / Δ₀²` rays, and the march costs little in
 //! empty space thanks to the distance field. `C` cascades cost `C · P · N₀ / Δ₀²` rays, with `C`
 //! growing only with `log₄` of the scene size. A brute-force solve of the same quality needs many
-//! hundreds of rays per pixel, each running to the edge of the scene ([`reference`](crate::radiance::reference)).
+//! hundreds of rays per pixel, each running to the edge of the scene ([`reference()`](fn@reference)).
 //!
 //! **Known limit.** Plain bilinear merging lets a little light leak past thin walls and can ring
 //! slightly next to them: a cascade-`i` ray ends at its own probe's position while the
