@@ -4,6 +4,16 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.2.0](https://github.com/FusumaLabs/pixshade/compare/v0.1.2...v0.2.0) — 2026-12-09
+
+### ✨ Features
+
+- **radiance:** Radiance cascades, 2D light with soft shadows (CPU, one core where there are no threads) ([`4715df8`](https://github.com/FusumaLabs/pixshade/commit/4715df818f852d8a83e67a3b822a3a490542113c))
+
+### 📚 Documentation
+
+- Fix the radiance doc links ([`1a09b97`](https://github.com/FusumaLabs/pixshade/commit/1a09b97841debdf7fff84326998be07781db34ef))
+
 ## [0.1.2](https://github.com/FusumaLabs/pixshade/compare/v0.1.1...v0.1.2) — 2026-12-09
 
 ### ✨ Features
