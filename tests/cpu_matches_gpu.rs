@@ -17,7 +17,7 @@ fn diff(a: &[u8], b: &[u8]) -> (f64, f64) {
 }
 
 /// Shaders whose picture hangs on floored floats (random plates, columns of code): GPU and CPU round differently.
-const CHAOTIC: [&str; 2] = ["matrix_flight", "turbo_screen"];
+const CHAOTIC: [&str; 1] = ["matrix_flight"];
 
 #[test]
 fn cpu_and_gpu_render_the_same_picture() {

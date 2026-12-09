@@ -242,5 +242,5 @@ fn radiance_reads_a_painted_scene() {
 fn palettes_and_gpu_answer() {
     assert!(text(&pixshade(&["palettes"])).contains("matrix"));
     let g = text(&pixshade(&["gpu"]));
-    assert!(g.contains("CPU") && g.contains("275"), "{g}");
+    assert!(g.contains("CPU") && g.contains("267"), "{g}");
 }

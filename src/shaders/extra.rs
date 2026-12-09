@@ -183,11 +183,11 @@ pub const SHADERS: &[Info] = &[
     ),
     #[cfg(feature = "pixel")]
     Info::generator(
-        "mario_sky",
+        "platformer_sky",
         "Block sky",
         PX,
-        "Clouds, hills, bricks and floating ? blocks",
-        mario_sky,
+        "Clouds, hills, bricks and floating blocks",
+        platformer_sky,
     ),
     #[cfg(feature = "pixel")]
     Info::generator(
@@ -817,7 +817,7 @@ pub fn pixel_sea(uv: Vec2, c: &Ctx) -> Vec3 {
     }
 }
 
-pub fn mario_sky(uv: Vec2, c: &Ctx) -> Vec3 {
+pub fn platformer_sky(uv: Vec2, c: &Ctx) -> Vec3 {
     let x = uv.x * c.aspect() + c.time * 0.12; // world x, in screen heights
     let mut col = vec3(0.36, 0.58, 0.99);
     // clouds: three parallax lanes of circle unions

@@ -11,7 +11,7 @@ same files to WGSL for the GPU. No UI toolkit, no design system: pass a five-col
 and a time, get BGRA pixels. A **chain** is one generator and then post effects, like `neon_grid|crt`.
 
 About 275 shaders in ten families (cyberpunk, Material 3, Matrix, retro terminals, pixel art,
-nature, Ghostty, Ghibli, hyperspace, legendary themes): 148 generators and 127 post effects. `catalog()` lists them,
+nature, Ghostty, Ghibli, hyperspace, theme shaders): 148 generators and 127 post effects. `catalog()` lists them,
 `groups` sorts them for a gallery, `presets` are ready-made chains with a palette, and `Renderer`
 runs a chain on the GPU when there is one and on the CPU when there is not.
 
@@ -24,14 +24,14 @@ runs a chain on the GPU when there is one and on the CPU when there is not.
 | [`pixshade-cli`](crates/pixshade-cli) | the `pixshade` command: list, render, contact sheets, frames, bench, light a scene, translate AGSL (not published yet) |
 | [`pixshade-math`](crates/pixshade-math) | the vectors, noise and easing they share (`pixshade::math`) |
 
-**Legendary themes** are the shader backgrounds and foregrounds of the Porsche app's legendary themes (Cyberpunk,
-Blade Runner, Matrix, Moebius, Ghibli, Jedi, Dune, Synthwave, Mission S, Turbo Transform, Winter, Noir, Expedition 33,
-Lunar New Year, Celestial, Super Mario, Minecraft, Retro Terminal), translated from AGSL to Rust: a background is a
-generator (`moebius_desert`, `ghibli_valley`, `blade_city`, `jedi_battle`), a foreground a post effect
-(`winter_snow_front`, `matrix_rain_front`, `retro_crt_green`). They keep the theme's own colours and ignore the palette.
-What the app computes from the interface or the clock is fixed: a day of two minutes drives the hour and daylight,
-the weather is clear (rain and snow are variants), tiles are six cards. Title and screen effects act on the whole
-picture, as they do on text in the app. See `th_*.rs` in `src/shaders`; they are generated, see below.
+**Theme shaders** are the shader backgrounds and foregrounds of a set of app themes (Cyberpunk, Blade Runner, Matrix,
+Moebius, Ghibli, Jedi, Dune, Synthwave, Winter, Noir, Expedition 33, Lunar New Year, Celestial, a pixel sky and a blocky sky,
+Retro Terminal), translated from AGSL to Rust and filed in the family they look like: a background is a generator
+(`moebius_desert`, `ghibli_valley`, `blade_city`, `jedi_battle`), a foreground a post effect (`winter_snow_front`,
+`matrix_rain_front`, `retro_crt_green`). They keep the theme's own colours and ignore the palette. What the app computes
+from the interface or the clock is fixed: a day of two minutes drives the hour and daylight, the weather is clear (rain
+and snow are variants), tiles are six cards. Title and screen effects act on the whole picture, as they do on text in
+the app. See `th_*.rs` in `src/shaders`; they are generated, see below.
 
 A few to start with. Generators: `plasma`, `neon_grid`, `digital_rain`, `starfield`, `gh_meadow`,
 `platformer`, `bars`. Post effects: `crt`, `vhs`, `bloom`, `gameboy`, `vignette`, `dither`.
@@ -73,7 +73,7 @@ You keep the shaders, `Generator`, `Effect`, `Info`, `by_id` and `all()`, and dr
 `Generator::NeonGrid.info().generate(uv, &ctx)` (`Info::apply` for a post effect over a `Frame` you hold). Chains, the
 list `catalog()`, presets, groups, the CPU and GPU renderers and the light solver are the `std` layer.
 
-## The legendary themes are generated
+## The theme shaders are generated
 
 `src/shaders/th_*.rs` and `th_groups.rs` come from [agsl2rs](https://github.com/FusumaLabs/agsl2rs), a Rust translator
 from AGSL (typed, with overloads, `out` parameters and swizzles), plus its `themes.toml` spec of what each theme's Kotlin

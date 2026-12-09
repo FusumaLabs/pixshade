@@ -121,7 +121,7 @@ impl ShaderPalette {
             c: rgb8(255, 85, 85),
         }
     }
-    /// Super-Mario-ish sky/brick/coin colours.
+    /// Platformer sky, brick and coin colours.
     pub fn platformer() -> Self {
         Self {
             bg: rgb8(92, 148, 252),

@@ -83,10 +83,6 @@ pub mod retro2;
 // @themes:mods
 #[path = "../../../src/shaders/th_agsl.rs"]
 pub mod th_agsl;
-#[path = "../../../src/shaders/th_missions_tracks.rs"]
-pub mod th_missions_tracks;
-#[path = "../../../src/shaders/th_missions_sample.rs"]
-pub mod th_missions_sample;
 #[path = "../../../src/shaders/th_winter.rs"]
 pub mod th_winter;
 #[path = "../../../src/shaders/th_retroterminal.rs"]
@@ -113,16 +109,12 @@ pub mod th_moebius;
 pub mod th_ghibli;
 #[path = "../../../src/shaders/th_bladerunner.rs"]
 pub mod th_bladerunner;
-#[path = "../../../src/shaders/th_turbotransform.rs"]
-pub mod th_turbotransform;
-#[path = "../../../src/shaders/th_missions.rs"]
-pub mod th_missions;
 #[path = "../../../src/shaders/th_jedi.rs"]
 pub mod th_jedi;
-#[path = "../../../src/shaders/th_supermario.rs"]
-pub mod th_supermario;
-#[path = "../../../src/shaders/th_minecraft.rs"]
-pub mod th_minecraft;
+#[path = "../../../src/shaders/th_pixelsky.rs"]
+pub mod th_pixelsky;
+#[path = "../../../src/shaders/th_blocky.rs"]
+pub mod th_blocky;
 // @end
 
 /// Per-dispatch constants. Mirrored byte for byte by the host.

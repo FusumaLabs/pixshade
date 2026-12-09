@@ -23,6 +23,7 @@ pub mod retro2;
 // @themes:mods
 pub mod th_agsl;
 pub mod th_bladerunner;
+pub mod th_blocky;
 pub mod th_celestial;
 pub mod th_cyberpunk;
 pub mod th_dune;
@@ -31,23 +32,18 @@ pub mod th_ghibli;
 pub mod th_jedi;
 pub mod th_lunar;
 pub mod th_matrix;
-pub mod th_minecraft;
-pub mod th_missions;
-pub mod th_missions_sample;
-pub mod th_missions_tracks;
 pub mod th_moebius;
 pub mod th_noir;
+pub mod th_pixelsky;
 pub mod th_retroterminal;
-pub mod th_supermario;
 pub mod th_synthwave;
-pub mod th_turbotransform;
 pub mod th_winter;
 // @end
 
 use crate::Info;
 
 /// The tables of every file, in catalogue order (families together).
-pub const TABLES: [&[Info]; 33] = [
+pub const TABLES: [&[Info]; 31] = [
     cyberpunk::SHADERS,
     blade::SHADERS,
     ghibli::SHADERS,
@@ -77,10 +73,8 @@ pub const TABLES: [&[Info]; 33] = [
     th_moebius::SHADERS,
     th_ghibli::SHADERS,
     th_bladerunner::SHADERS,
-    th_turbotransform::SHADERS,
-    th_missions::SHADERS,
     th_jedi::SHADERS,
-    th_supermario::SHADERS,
-    th_minecraft::SHADERS,
+    th_pixelsky::SHADERS,
+    th_blocky::SHADERS,
     // @end
 ];

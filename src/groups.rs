@@ -149,7 +149,7 @@ const MEMBERS: [(&str, &[&str]); 14] = [
             "castle_hall",
             "pixel_items",
             "invaders",
-            "mario_sky",
+            "platformer_sky",
         ],
     ),
     (

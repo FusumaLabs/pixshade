@@ -1,4 +1,4 @@
-// The generated shader enums. Do not edit: `just enums` writes it from the catalogue.
+// The generated typed catalogue. Do not edit: `just enums` writes it from the catalogue.
 
 /// A background generator, one variant per catalogued shader: pick one instead of naming it by a string.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -301,9 +301,9 @@ pub enum Generator {
     #[doc = "Banded water and a broken sun reflection"]
     #[cfg(feature = "pixel")]
         PixelSea,
-    #[doc = "Clouds, hills, bricks and floating ? blocks"]
+    #[doc = "Clouds, hills, bricks and floating blocks"]
     #[cfg(feature = "pixel")]
-        MarioSky,
+        PlatformerSky,
     #[doc = "A marching grid of two-frame sprites"]
     #[cfg(feature = "pixel")]
         Invaders,
@@ -415,15 +415,6 @@ pub enum Generator {
     #[doc = "The same city on a dry night"]
     #[cfg(feature = "cyberpunk")]
         BladeCityClear,
-    #[doc = "A metal city at night: towers in three layers, skyways with traffic, searchlights and hexagon plating, with a red car that changes into a robot every thirty seconds"]
-    #[cfg(feature = "cyberpunk")]
-        TurboCity,
-    #[doc = "Silky red lines flow along the roof, belt and sill of the car, unite into the profile of a racing circuit, rise to its plan with a light racing round it and flow away again"]
-    #[cfg(feature = "nature")]
-        MissionSLines,
-    #[doc = "The same lines on the light look"]
-    #[cfg(feature = "nature")]
-        MissionSLinesLight,
     #[doc = "A fleet above a fiery planet: star destroyers, X-wings, a Death Star charging its superlaser, explosions, and a jump to hyperspace"]
     #[cfg(feature = "nature")]
         JediBattle,
@@ -432,22 +423,22 @@ pub enum Generator {
         JediBattleResistance,
     #[doc = "A pixel-art sky: stars at night, a sun by day, blocky clouds and the weather"]
     #[cfg(feature = "pixel")]
-        MarioPixelSky,
+        PixelSky,
     #[doc = "The same sky at night, with stars"]
     #[cfg(feature = "pixel")]
-        MarioPixelSkyNight,
+        PixelSkyNight,
     #[doc = "The same sky under rain"]
     #[cfg(feature = "pixel")]
-        MarioPixelSkyRain,
+        PixelSkyRain,
     #[doc = "A blocky sky: square sun and moon, stars and square clouds, with the weather"]
     #[cfg(feature = "pixel")]
-        McSky,
+        BlockySky,
     #[doc = "The same sky at night"]
     #[cfg(feature = "pixel")]
-        McSkyNight,
+        BlockySkyNight,
     #[doc = "The same sky under rain"]
     #[cfg(feature = "pixel")]
-        McSkyRain,
+        BlockySkyRain,
 }
 
 impl Generator {
@@ -652,7 +643,7 @@ impl Generator {
         #[cfg(feature = "pixel")]
         Self::PixelSea,
         #[cfg(feature = "pixel")]
-        Self::MarioSky,
+        Self::PlatformerSky,
         #[cfg(feature = "pixel")]
         Self::Invaders,
         #[cfg(feature = "nature")]
@@ -727,28 +718,22 @@ impl Generator {
         Self::BladeCity,
         #[cfg(feature = "cyberpunk")]
         Self::BladeCityClear,
-        #[cfg(feature = "cyberpunk")]
-        Self::TurboCity,
-        #[cfg(feature = "nature")]
-        Self::MissionSLines,
-        #[cfg(feature = "nature")]
-        Self::MissionSLinesLight,
         #[cfg(feature = "nature")]
         Self::JediBattle,
         #[cfg(feature = "nature")]
         Self::JediBattleResistance,
         #[cfg(feature = "pixel")]
-        Self::MarioPixelSky,
+        Self::PixelSky,
         #[cfg(feature = "pixel")]
-        Self::MarioPixelSkyNight,
+        Self::PixelSkyNight,
         #[cfg(feature = "pixel")]
-        Self::MarioPixelSkyRain,
+        Self::PixelSkyRain,
         #[cfg(feature = "pixel")]
-        Self::McSky,
+        Self::BlockySky,
         #[cfg(feature = "pixel")]
-        Self::McSkyNight,
+        Self::BlockySkyNight,
         #[cfg(feature = "pixel")]
-        Self::McSkyRain,
+        Self::BlockySkyRain,
     ];
 
     /// The id the catalogue and chains name it by.
@@ -958,7 +943,7 @@ const GENERATOR_IDS: &[&str] = &[
         #[cfg(feature = "pixel")]
         "pixel_sea",
         #[cfg(feature = "pixel")]
-        "mario_sky",
+        "platformer_sky",
         #[cfg(feature = "pixel")]
         "invaders",
         #[cfg(feature = "nature")]
@@ -1033,28 +1018,22 @@ const GENERATOR_IDS: &[&str] = &[
         "blade_city",
         #[cfg(feature = "cyberpunk")]
         "blade_city_clear",
-        #[cfg(feature = "cyberpunk")]
-        "turbo_city",
-        #[cfg(feature = "nature")]
-        "mission_s_lines",
-        #[cfg(feature = "nature")]
-        "mission_s_lines_light",
         #[cfg(feature = "nature")]
         "jedi_battle",
         #[cfg(feature = "nature")]
         "jedi_battle_resistance",
         #[cfg(feature = "pixel")]
-        "mario_pixel_sky",
+        "pixel_sky",
         #[cfg(feature = "pixel")]
-        "mario_pixel_sky_night",
+        "pixel_sky_night",
         #[cfg(feature = "pixel")]
-        "mario_pixel_sky_rain",
+        "pixel_sky_rain",
         #[cfg(feature = "pixel")]
-        "mc_sky",
+        "blocky_sky",
         #[cfg(feature = "pixel")]
-        "mc_sky_night",
+        "blocky_sky_night",
         #[cfg(feature = "pixel")]
-        "mc_sky_rain",
+        "blocky_sky_rain",
 ];
 
 /// A post effect, one variant per catalogued shader: pick one instead of naming it by a string.
@@ -1409,15 +1388,6 @@ pub enum Effect {
     #[doc = "Strips of the screen shear sideways with hot and cool ghosts"]
     #[cfg(feature = "cyberpunk")]
         BladeScreen,
-    #[doc = "Cards break into plates that turn and slide about, seams lit and electricity arcing, every eight seconds"]
-    #[cfg(feature = "cyberpunk")]
-        TurboScreen,
-    #[doc = "Cards are burned away by a running light, tile by tile, and drawn again in lines"]
-    #[cfg(feature = "nature")]
-        MissionScreen,
-    #[doc = "Each letter is drawn by its own laser line, catches a gloss, stays a while and burns away"]
-    #[cfg(feature = "nature")]
-        MissionTitle,
     #[doc = "A thin holo scan band and a few ships flying in front of the interface, in red kyber"]
     #[cfg(feature = "nature")]
         JediFrontRed,
@@ -1432,16 +1402,10 @@ pub enum Effect {
         JediHologram,
     #[doc = "Blocky clouds and the weather drifting in front of a scene"]
     #[cfg(feature = "pixel")]
-        MarioPixelClouds,
-    #[doc = "Mario runs along the ground in front of the picture, in pixels"]
-    #[cfg(feature = "pixel")]
-        MarioRunner,
+        PixelClouds,
     #[doc = "Square clouds and the weather over a picture"]
     #[cfg(feature = "pixel")]
-        McClouds,
-    #[doc = "Grass and dirt blocks along the bottom of the picture"]
-    #[cfg(feature = "pixel")]
-        McGround,
+        BlockyClouds,
 }
 
 impl Effect {
@@ -1679,12 +1643,6 @@ impl Effect {
         Self::BladeTitle,
         #[cfg(feature = "cyberpunk")]
         Self::BladeScreen,
-        #[cfg(feature = "cyberpunk")]
-        Self::TurboScreen,
-        #[cfg(feature = "nature")]
-        Self::MissionScreen,
-        #[cfg(feature = "nature")]
-        Self::MissionTitle,
         #[cfg(feature = "nature")]
         Self::JediFrontRed,
         #[cfg(feature = "nature")]
@@ -1694,13 +1652,9 @@ impl Effect {
         #[cfg(feature = "nature")]
         Self::JediHologram,
         #[cfg(feature = "pixel")]
-        Self::MarioPixelClouds,
+        Self::PixelClouds,
         #[cfg(feature = "pixel")]
-        Self::MarioRunner,
-        #[cfg(feature = "pixel")]
-        Self::McClouds,
-        #[cfg(feature = "pixel")]
-        Self::McGround,
+        Self::BlockyClouds,
     ];
 
     /// The id the catalogue and chains name it by.
@@ -1943,12 +1897,6 @@ const EFFECT_IDS: &[&str] = &[
         "blade_title",
         #[cfg(feature = "cyberpunk")]
         "blade_screen",
-        #[cfg(feature = "cyberpunk")]
-        "turbo_screen",
-        #[cfg(feature = "nature")]
-        "mission_screen",
-        #[cfg(feature = "nature")]
-        "mission_title",
         #[cfg(feature = "nature")]
         "jedi_front_red",
         #[cfg(feature = "nature")]
@@ -1958,11 +1906,7 @@ const EFFECT_IDS: &[&str] = &[
         #[cfg(feature = "nature")]
         "jedi_hologram",
         #[cfg(feature = "pixel")]
-        "mario_pixel_clouds",
+        "pixel_clouds",
         #[cfg(feature = "pixel")]
-        "mario_runner",
-        #[cfg(feature = "pixel")]
-        "mc_clouds",
-        #[cfg(feature = "pixel")]
-        "mc_ground",
+        "blocky_clouds",
 ];
