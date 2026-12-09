@@ -21,6 +21,7 @@ runs a chain on the GPU when there is one and on the CPU when there is not.
 |---|---|
 | [`pixshade`](https://crates.io/crates/pixshade) | the shader chain (this crate); re-exports the others |
 | [`pixshade-radiance`](crates/pixshade-radiance) | radiance cascades: 2D light with soft shadows, on the GPU when there is one (`pixshade::radiance`) |
+| [`pixshade-cli`](crates/pixshade-cli) | the `pixshade` command: list, render, contact sheets, frames, bench, light a scene, translate AGSL (not published yet) |
 | [`pixshade-math`](crates/pixshade-math) | the vectors, noise and easing they share (`pixshade::math`) |
 
 **Legendary themes** are the shader backgrounds and foregrounds of the Porsche app's legendary themes (Cyberpunk,
@@ -38,10 +39,16 @@ A few to start with. Generators: `plasma`, `neon_grid`, `digital_rain`, `starfie
 
 ## The legendary themes are generated
 
-`src/shaders/th_*.rs`, `th_groups.rs` and `crates/pixshade-math/src/glsl.rs` come from `agsl2rs`, a translator from
-AGSL (typed, with overloads, `out` parameters and swizzles) that lives outside this repository, plus a spec of what each
-theme's Kotlin feeds its shaders. Do not edit them by hand. Textures the app bakes once (the Death Star, the planet, the
-explosions, the Night City skyline) are computed where they are read, so the CPU and the GPU need no bake step.
+`src/shaders/th_*.rs` and `th_groups.rs` come from [agsl2rs](https://github.com/FusumaLabs/agsl2rs), a Rust translator
+from AGSL (typed, with overloads, `out` parameters and swizzles), plus its `themes.toml` spec of what each theme's Kotlin
+feeds its shaders. Do not edit them by hand: `just themes` regenerates them (needs a checkout of agsl2rs and the app's
+AGSL), then `just kernels`. Textures the app bakes once (the Death Star, the planet, the explosions, the Night City
+skyline) are computed where they are read, so the CPU and the GPU need no bake step.
+
+## The command line
+
+`cargo install --path crates/pixshade-cli` gives `pixshade`: `list`, `render`, `sheet`, `frames`, `bench`, `radiance`,
+`gpu`, `agsl` (see [its README](crates/pixshade-cli/README.md)).
 
 ## Install
 

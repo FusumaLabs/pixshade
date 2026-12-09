@@ -25,6 +25,10 @@ install-tools:
 kernels:
     nu scripts/kernels.nu
 
+# Regenerate the legendary-theme effects from the app's AGSL with agsl2rs (then `just kernels`)
+themes:
+    nu scripts/themes.nu
+
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 # Check without building

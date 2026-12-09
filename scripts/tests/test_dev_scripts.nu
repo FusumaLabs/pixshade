@@ -9,6 +9,7 @@ use ../tools.nu [TOOLS TARGETS missing install_args]
 use ../gitea_run.nu [dispatch_url]
 use ../ci/fuzz_all.nu [fuzz_args toolchains FALLBACK_DAYS]
 use ../gen-kernels.nu [rows entries]
+use ../themes.nu [agsl2rs-dir script]
 
 def "test remotes: all hosts, github first" [] {
     assert equal ($REMOTES | columns) ["origin" "gitea-starscream" "codeberg"]
@@ -60,6 +61,12 @@ def "test fuzz_all: latest nightly first then dated fallbacks" [] {
 
 def "test tools: targets are rustup target triples" [] {
     for t in $TARGETS { assert ($t =~ '^[a-z0-9_]+(-[a-z0-9_]+){1,3}$') $"($t) is a target triple" }
+}
+
+def "test themes: the agsl2rs checkout comes from the environment or the usual place" [] {
+    with-env {AGSL2RS_DIR: "/x/agsl2rs"} { assert equal (agsl2rs-dir) "/x/agsl2rs" }
+    assert ((agsl2rs-dir) | str ends-with "Projects/agsl2rs")
+    with-env {AGSL2RS_DIR: "/x/agsl2rs"} { assert equal (script) "/x/agsl2rs/scripts/agsl2rs.nu" }
 }
 
 def main [] { run-tests }

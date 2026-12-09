@@ -1,0 +1,30 @@
+[package]
+name = "pixshade-cli"
+version.workspace = true
+description = "The pixshade command line: list shaders, render chains and contact sheets, light a scene, benchmark, translate AGSL"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["shader", "cli", "pixel", "radiance-cascades"]
+categories = ["command-line-utilities", "graphics", "rendering"]
+publish = false
+
+[[bin]]
+name = "pixshade"
+path = "src/main.rs"
+
+[features]
+default = ["gpu"]
+# Render on the GPU when there is one (else the CPU, whatever the feature).
+gpu = ["pixshade/gpu"]
+
+[dependencies]
+pixshade = { path = "../..", version = "0.3.0" }
+clap = { version = "4", features = ["derive"] }
+png = "0.18"
+
+[lints]
+workspace = true
