@@ -21,7 +21,7 @@ gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
 pixshade-math.workspace = true
 wgpu     = { version = "30.0.2", optional = true, default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "vulkan", "dx12"] }
 pollster = { version = "1", optional = true }
-bytemuck = { version = "1.24", optional = true, features = ["derive"] }
+bytemuck = { version = "1.25", optional = true, features = ["derive"] }
 
 [package.metadata.docs.rs]
 all-features = true
