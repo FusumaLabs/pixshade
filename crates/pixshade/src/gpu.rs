@@ -1,6 +1,10 @@
 //! The same shaders on the GPU. `kernels.wgsl` is the output of `tools/kernels` (rust-gpu,
 //! `just kernels`); this is the wgpu host: a compute pipeline per shader, run as a chain with
-//! ping-pong buffers, packed to BGRA and read back.
+//! ping-pong buffers, packed to BGRA and read back ([`Gpu::render`]) or left on the GPU as a
+//! texture ([`Gpu::draw`]).
+//!
+//! A host that draws with wgpu itself shares its device ([`Gpu::with_device`]) and samples the
+//! texture of [`Gpu::draw`]: the picture never leaves the GPU.
 //!
 //! A pipeline takes 40 to 180 ms to compile the first time a shader is used. A host that must
 //! not stall a frame compiles ahead ([`Gpu::prewarm`], [`Gpu::warm_chain`]) and keeps its old
@@ -21,6 +25,49 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
 const WGSL: &str = include_str!("../kernels.wgsl");
+
+/// The format of the texture [`Gpu::draw`] fills: the bytes of [`Gpu::pixels`] in RGBA order, not converted
+/// (a view in this format shows them as they are).
+pub const TEXTURE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
+
+/// Copies the packed picture (binding 3 of the kernels, one `u32` a pixel) into a texture. A buffer cannot be
+/// copied to a texture unless a row is a multiple of 256 bytes, so a triangle over the target reads it instead.
+const BLIT: &str = "
+struct Params { res: vec2<f32> }
+@group(0) @binding(0) var<storage, read> params: Params;
+@group(0) @binding(1) var<storage, read> packed: array<u32>;
+
+@vertex
+fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+    let x = f32(i32(i & 1u) * 4 - 1);
+    let y = f32(i32(i >> 1u) * 4 - 1);
+    return vec4<f32>(x, y, 0.0, 1.0);
+}
+
+@fragment
+fn fs(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
+    let w = u32(params.res.x);
+    let h = u32(params.res.y);
+    let x = min(u32(at.x), w - 1u);
+    let y = min(u32(at.y), h - 1u);
+    let v = packed[y * w + x];
+    let rgba = vec4<u32>((v >> 16u) & 255u, (v >> 8u) & 255u, v & 255u, v >> 24u);
+    return vec4<f32>(rgba) / 255.0;
+}
+";
+
+/// The pipeline of [`BLIT`], made the first time [`Gpu::draw`] runs.
+struct Blit {
+    layout: wgpu::BindGroupLayout,
+    pipe: wgpu::RenderPipeline,
+}
+
+/// The texture of one size, made the first time [`Gpu::draw`] runs at that size.
+struct Picture {
+    texture: wgpu::Texture,
+    view: wgpu::TextureView,
+    group: wgpu::BindGroup,
+}
 
 /// Mirrors `pixshade_kernels::Params` byte for byte.
 #[repr(C)]
@@ -43,6 +90,7 @@ struct Targets {
     out: wgpu::Buffer,
     read: wgpu::Buffer,
     bytes: Vec<u8>,
+    picture: Option<Picture>,
     /// Bind groups for the ping-pong pair, built once per size:
     /// `[0]` reads pong and writes ping, `[1]` the reverse.
     groups: [wgpu::BindGroup; 2],
@@ -121,6 +169,7 @@ pub struct Gpu {
     pending: Arc<Mutex<std::collections::HashSet<String>>>,
     entries: Arc<HashMap<String, String>>,
     targets: Option<Targets>,
+    blit: Option<Blit>,
     /// Name of the adapter in use.
     pub adapter: String,
 }
@@ -173,7 +222,18 @@ impl Gpu {
         }
         let (device, queue) =
             pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-        let adapter = info.name;
+        Some(Self::with_device(device, queue, info.name))
+    }
+
+    /// The shaders on a device the host already has, so [`Gpu::draw`]'s texture can be sampled by the host's own
+    /// pipelines with no read-back. `adapter` is only a name for logs. The device needs nothing beyond the
+    /// defaults (compute shaders and storage buffers).
+    pub fn with_device(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        adapter: impl Into<String>,
+    ) -> Self {
+        let adapter = adapter.into();
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("pixshade"),
             source: wgpu::ShaderSource::Wgsl(WGSL.into()),
@@ -192,7 +252,7 @@ impl Gpu {
             bind_group_layouts: &[Some(&bgl)],
             immediate_size: 0,
         });
-        Some(Self {
+        Self {
             adapter,
             device,
             queue,
@@ -203,7 +263,18 @@ impl Gpu {
             pending: Arc::default(),
             entries: Arc::new(entry_names()),
             targets: None,
-        })
+            blit: None,
+        }
+    }
+
+    /// The device the shaders run on.
+    pub fn device(&self) -> &wgpu::Device {
+        &self.device
+    }
+
+    /// The queue of [`Gpu::device`].
+    pub fn queue(&self) -> &wgpu::Queue {
+        &self.queue
     }
 
     fn compiler(&self) -> Compiler {
@@ -338,7 +409,8 @@ impl Gpu {
                 px * 4,
                 wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             ),
-            bytes: vec![0; (px * 4) as usize],
+            bytes: Vec::new(),
+            picture: None,
             groups,
         });
     }
@@ -380,6 +452,97 @@ impl Gpu {
         pal: &ShaderPalette,
     ) -> Result<(), GpuError> {
         let (w, h) = (w.max(1), h.max(1));
+        let mut enc = self.encode(chain, w, h, time, intensity, pal);
+        let t = self.targets.as_mut().expect("targets");
+        let len = (w as u64) * (h as u64) * 4;
+        enc.copy_buffer_to_buffer(&t.out, 0, &t.read, 0, len);
+        self.queue.submit([enc.finish()]);
+
+        let slice = t.read.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            let _ = tx.send(r);
+        });
+        self.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .map_err(|e| GpuError(e.to_string()))?;
+        rx.recv()
+            .map_err(|e| GpuError(e.to_string()))?
+            .map_err(|e| GpuError(e.to_string()))?;
+        {
+            let data = t
+                .read
+                .slice(..)
+                .get_mapped_range()
+                .map_err(|e| GpuError(e.to_string()))?;
+            t.bytes.clear();
+            t.bytes.extend_from_slice(&data);
+        }
+        t.read.unmap();
+        Ok(())
+    }
+
+    /// Renders `chain` into a texture ([`TEXTURE_FORMAT`], `w` by `h`) and returns it: nothing is read back and
+    /// nothing waits for the GPU. The texture is this object's and is drawn over by the next call; one of another
+    /// size replaces it. It can be sampled, and copied from.
+    ///
+    /// [`Gpu::pixels`] is not changed by it.
+    pub fn draw(
+        &mut self,
+        chain: &Chain,
+        w: u32,
+        h: u32,
+        time: f32,
+        intensity: f32,
+        pal: &ShaderPalette,
+    ) -> &wgpu::Texture {
+        let (w, h) = (w.max(1), h.max(1));
+        let mut enc = self.encode(chain, w, h, time, intensity, pal);
+        self.ensure_picture(w, h);
+        let blit = self.blit.as_ref().expect("the blit pipeline");
+        let picture = self
+            .targets
+            .as_ref()
+            .and_then(|t| t.picture.as_ref())
+            .expect("the picture");
+        {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("pixshade picture"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &picture.view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+            pass.set_pipeline(&blit.pipe);
+            pass.set_bind_group(0, &picture.group, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit([enc.finish()]);
+        &picture.texture
+    }
+
+    /// The view of the texture of the last [`draw`](Self::draw); `None` before the first, and after a
+    /// [`render`](Self::render) of another size.
+    pub fn view(&self) -> Option<&wgpu::TextureView> {
+        self.targets.as_ref()?.picture.as_ref().map(|p| &p.view)
+    }
+
+    /// The chain and the packing, encoded and not submitted: the packed picture is in `targets.out`.
+    fn encode(
+        &mut self,
+        chain: &Chain,
+        w: u32,
+        h: u32,
+        time: f32,
+        intensity: f32,
+        pal: &ShaderPalette,
+    ) -> wgpu::CommandEncoder {
         self.ensure_targets(w, h);
         let comp = self.compiler();
         let pipes: Vec<wgpu::ComputePipeline> =
@@ -416,31 +579,100 @@ impl Gpu {
             pass.set_bind_group(0, &t.groups[pipes.len() % 2], &[]);
             pass.dispatch_workgroups(groups.0, groups.1, 1);
         }
-        enc.copy_buffer_to_buffer(&t.out, 0, &t.read, 0, (w as u64) * (h as u64) * 4);
-        self.queue.submit([enc.finish()]);
+        enc
+    }
 
-        let slice = t.read.slice(..);
-        let (tx, rx) = std::sync::mpsc::channel();
-        slice.map_async(wgpu::MapMode::Read, move |r| {
-            let _ = tx.send(r);
+    /// The texture of the current size and the pipeline that fills it, made once each.
+    fn ensure_picture(&mut self, w: u32, h: u32) {
+        let blit = self.blit.get_or_insert_with(|| {
+            let module = self
+                .device
+                .create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("pixshade blit"),
+                    source: wgpu::ShaderSource::Wgsl(BLIT.into()),
+                });
+            let entry = |binding| wgpu::BindGroupLayoutEntry {
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ..storage(binding, true)
+            };
+            let layout = self
+                .device
+                .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                    label: None,
+                    entries: &[entry(0), entry(1)],
+                });
+            let pipeline_layout =
+                self.device
+                    .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                        label: None,
+                        bind_group_layouts: &[Some(&layout)],
+                        immediate_size: 0,
+                    });
+            let pipe = self
+                .device
+                .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                    label: Some("pixshade blit"),
+                    layout: Some(&pipeline_layout),
+                    vertex: wgpu::VertexState {
+                        module: &module,
+                        entry_point: Some("vs"),
+                        compilation_options: Default::default(),
+                        buffers: &[],
+                    },
+                    primitive: wgpu::PrimitiveState::default(),
+                    depth_stencil: None,
+                    multisample: wgpu::MultisampleState::default(),
+                    fragment: Some(wgpu::FragmentState {
+                        module: &module,
+                        entry_point: Some("fs"),
+                        compilation_options: Default::default(),
+                        targets: &[Some(TEXTURE_FORMAT.into())],
+                    }),
+                    multiview_mask: None,
+                    cache: None,
+                });
+            Blit { layout, pipe }
         });
-        self.device
-            .poll(wgpu::PollType::wait_indefinitely())
-            .map_err(|e| GpuError(e.to_string()))?;
-        rx.recv()
-            .map_err(|e| GpuError(e.to_string()))?
-            .map_err(|e| GpuError(e.to_string()))?;
         let t = self.targets.as_mut().expect("targets");
-        {
-            let data = t
-                .read
-                .slice(..)
-                .get_mapped_range()
-                .map_err(|e| GpuError(e.to_string()))?;
-            t.bytes.copy_from_slice(&data);
+        if t.picture.is_some() {
+            return;
         }
-        t.read.unmap();
-        Ok(())
+        let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("pixshade picture"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: TEXTURE_FORMAT,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+                | wgpu::TextureUsages::TEXTURE_BINDING
+                | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &blit.layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: t.params.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: t.out.as_entire_binding(),
+                },
+            ],
+        });
+        t.picture = Some(Picture {
+            texture,
+            view,
+            group,
+        });
     }
 }
 
@@ -514,6 +746,105 @@ mod tests {
                 .to_vec();
             assert_ne!(a, b, "{id} is static");
         }
+    }
+
+    /// The bytes of a texture, read back for a test: `w` is a multiple of 64 so a row needs no padding.
+    fn read(gpu: &Gpu, texture: &wgpu::Texture, w: u32, h: u32) -> Vec<u8> {
+        let size = u64::from(w) * u64::from(h) * 4;
+        let buffer = gpu.device().create_buffer(&wgpu::BufferDescriptor {
+            label: None,
+            size,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut enc = gpu.device().create_command_encoder(&Default::default());
+        enc.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(w * 4),
+                    rows_per_image: Some(h),
+                },
+            },
+            wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+        );
+        gpu.queue().submit([enc.finish()]);
+        buffer
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, |r| r.expect("a mapped buffer"));
+        gpu.device()
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("a poll");
+        let range = buffer.slice(..).get_mapped_range().expect("a range");
+        range.to_vec()
+    }
+
+    /// The texture of `draw` holds the picture `render` reads back, in RGBA order, at an odd height and after a
+    /// change of size and of chain.
+    #[test]
+    fn the_texture_holds_the_picture_that_is_read_back() {
+        let Some(mut gpu) = gpu() else { return };
+        let pal = ShaderPalette::cyberpunk();
+        for (chain, w, h) in [
+            ("neon_grid|crt", 64u32, 27u32),
+            ("plasma", 128, 40),
+            ("bars|negative", 128, 40),
+        ] {
+            let chain = Chain::parse(chain).expect("a chain");
+            let texture = gpu.draw(&chain, w, h, 1.7, 1.0, &pal).clone();
+            assert_eq!(
+                (texture.width(), texture.height(), texture.format()),
+                (w, h, TEXTURE_FORMAT)
+            );
+            assert!(gpu.view().is_some());
+            let rgba = read(&gpu, &texture, w, h);
+            let bgra = gpu.render(&chain, w, h, 1.7, 1.0, &pal).expect("a render");
+            assert_eq!(rgba.len(), bgra.len());
+            let first = &rgba[..3];
+            assert!(
+                rgba.chunks(4)
+                    .any(|p| (0..3).any(|i| p[i].abs_diff(first[i]) > 6)),
+                "a flat picture"
+            );
+            for (i, (t, b)) in rgba.chunks(4).zip(bgra.chunks(4)).enumerate() {
+                assert_eq!(
+                    [t[0], t[1], t[2], t[3]],
+                    [b[2], b[1], b[0], b[3]],
+                    "pixel {i} of {w}x{h}"
+                );
+            }
+        }
+    }
+
+    /// `draw` leaves the bytes of the last `render` alone, and a host's own device does the same work.
+    #[test]
+    fn a_host_device_is_shared_and_drawing_leaves_the_bytes() {
+        let Some(first) = gpu() else { return };
+        let mut gpu = Gpu::with_device(first.device().clone(), first.queue().clone(), "host");
+        assert_eq!(gpu.adapter, "host");
+        assert!(gpu.view().is_none());
+        let pal = ShaderPalette::cyberpunk();
+        let chain = Chain::parse("plasma").expect("a chain");
+        let before = gpu
+            .render(&chain, 64, 16, 0.0, 1.0, &pal)
+            .expect("a render")
+            .to_vec();
+        let texture = gpu.draw(&chain, 64, 16, 2.3, 1.0, &pal).clone();
+        assert_eq!(gpu.pixels(), &before[..]);
+        let moved = read(&gpu, &texture, 64, 16);
+        assert!(
+            moved
+                .chunks(4)
+                .zip(before.chunks(4))
+                .any(|(t, b)| t[0] != b[2] || t[1] != b[1]),
+            "time did not move"
+        );
     }
 
     #[test]
