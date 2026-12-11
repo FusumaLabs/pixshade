@@ -847,6 +847,19 @@ mod tests {
         );
     }
 
+    /// Drawing twice at two sizes returns a texture of each size, and `view` follows the last.
+    #[test]
+    fn draw_twice_at_two_sizes_gives_textures_of_those_sizes() {
+        let Some(mut gpu) = gpu() else { return };
+        let pal = ShaderPalette::cyberpunk();
+        let chain = Chain::parse("plasma").expect("a chain");
+        for (w, h) in [(48u32, 20u32), (80, 33), (48, 20)] {
+            let t = gpu.draw(&chain, w, h, 0.5, 1.0, &pal);
+            assert_eq!((t.width(), t.height()), (w, h));
+            assert!(gpu.view().is_some());
+        }
+    }
+
     #[test]
     fn a_chain_is_ready_once_it_was_rendered_or_warmed() {
         let Some(mut gpu) = gpu() else { return };

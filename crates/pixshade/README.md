@@ -136,6 +136,22 @@ let rgb = Generator::NeonGrid.info().generate(uv, &ctx);
 | `std` (default) | an allocator | chains, `catalog()`, presets, groups, the CPU and GPU renderers, radiance |
 | `gpu` | `std` and wgpu | the GPU runner behind `Renderer` |
 
+## 🖼️ In a host that draws with wgpu
+
+A host that already has a `wgpu::Device` shares it and samples the picture as a texture. Nothing is read back.
+
+```rust,ignore
+use pixshade::{gpu::Gpu, Chain, ShaderPalette};
+
+let mut gpu = Gpu::with_device(device.clone(), queue.clone(), "my host");
+let chain = Chain::parse("neon_grid|crt").unwrap();
+let texture = gpu.draw(&chain, 640, 360, time, 1.0, &ShaderPalette::cyberpunk());
+// `texture`: Rgba8Unorm (gpu::TEXTURE_FORMAT), the gpu object's own; sample it in your pipeline.
+```
+
+A pipeline takes 40 to 180 ms to compile the first time: `gpu.warm_chain(&chain)` ahead of time, and keep the
+old picture until `gpu.is_ready(&chain)`. See `examples/texture.rs`.
+
 ## 💡 Related crates
 
 | Crate | What it is |
